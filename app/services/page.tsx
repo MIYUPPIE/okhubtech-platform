@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/services",
   title: "Services",
   description:
-    "Twelve practices: web, AI, data, robotics, computer vision, drones, CCTV, renewable energy, cybersecurity, networking and digital marketing, plus the domains and commerce systems built on top of them.",
+    "Twelve practices: web, AI, data, robotics, computer vision, drones, CCTV and access control, renewable energy, cybersecurity, networking and digital marketing, plus the domains and commerce systems built on top of them.",
   ogSlug: "services",
   ogAlt: "OKHub services",
 });
@@ -60,8 +60,8 @@ const services = [
     icon: Plane,
   },
   {
-    title: "CCTV & Surveillance",
-    description: "AI-ready monitoring.",
+    title: "CCTV & Access Control",
+    description: "Training, purchase and installation.",
     href: "/services/cctv-surveillance",
     icon: Video,
   },
