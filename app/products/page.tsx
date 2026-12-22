@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/products",
   title: "Products",
   description:
-    "Software OKHub has built: LogSME, PARSIL, NILERA, OKROBO, OICS, PDF Studio, Alajapa, VASIDAS, NURPAT, LOGOD and more, across commerce, mapping, health, education and security.",
+    "Software built by OKHub Technology in Ibadan: LogSME, PARSIL, NILERA, OKROBO, OICS, SmartEyes and more, for commerce, mapping, health, education and security.",
   ogSlug: "products",
   ogAlt: "Software OKHub has built",
 });

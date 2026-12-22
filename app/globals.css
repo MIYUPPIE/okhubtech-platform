@@ -162,6 +162,20 @@ body {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
 }
 
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to right, transparent 5%, black 70%, transparent 100%);
+}
+
+.dark .hero-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+}
+
 .grid-overlay::before {
   content: "";
   position: absolute;

@@ -217,6 +217,72 @@ export function checkTargets(outDir, stations) {
   return problems;
 }
 
+/**
+ * 5: the home page sells. A buyer can reach CCTV and access control and all
+ * three of its tracks, can message OKHub in one tap, and is never shown a
+ * number nothing on file backs.
+ *
+ * The staged redesign this replaced showed "500+ learners trained", "120+
+ * projects", "15+ awards" and "10+ partners", and the older ImpactSection
+ * "5,200 jobs enabled". None has a source. Every figure on the page now comes
+ * from a data file; a "N+" figure or one of those labels coming back is the
+ * symptom this catches.
+ */
+export const UNSOURCED_COMPONENTS = ["DynamicProof", "ImpactSection"];
+const UNSOURCED_TEXT = [
+  { re: /\b\d[\d,]*\+(?![\w])/, why: 'an "N+" figure' },
+  { re: /learners trained|students trained|awards? won|\bawards\b|industry partners|jobs enabled|communities impacted/i, why: "an unsourced impact claim" },
+];
+const SECURITY_ROUTE = "/services/cctv-surveillance/";
+const SECURITY_TRACKS = ["training", "purchase", "installation"];
+
+export function checkConversion(html, homeSource) {
+  const problems = [];
+  const text = textOf(html);
+
+  if (!html.includes(`href="${SECURITY_ROUTE}"`)) {
+    problems.push(problem("/", `does not link to ${SECURITY_ROUTE} (CCTV and access control)`));
+  }
+  for (const id of SECURITY_TRACKS) {
+    if (!html.includes(`href="${SECURITY_ROUTE}#${id}"`)) {
+      problems.push(problem("/", `does not link to the CCTV and access control ${id} section`));
+    }
+  }
+  if (!/access control/i.test(text)) problems.push(problem("/", 'never says "access control"'));
+  if (!/href="https:\/\/wa\.me\//.test(html)) problems.push(problem("/", "has no WhatsApp link"));
+  if (!/href="tel:/.test(html)) problems.push(problem("/", "has no phone link"));
+
+  for (const { re, why } of UNSOURCED_TEXT) {
+    const m = text.match(re);
+    if (m) problems.push(problem("/", `shows ${why}: "${m[0]}"`));
+  }
+  for (const component of UNSOURCED_COMPONENTS) {
+    if (new RegExp(`\\b${component}\\b`).test(homeSource)) {
+      problems.push(problem(HOME_FILE, `uses ${component}, whose numbers have no source`));
+    }
+  }
+  // The <h1> must ship in the HTML, not arrive from an API after load:
+  // crawlers index the first, and a swapped headline shifts the layout.
+  if (/PHP_API_URL|fetch\(/.test(homeSource)) {
+    problems.push(problem(HOME_FILE, "fetches content at runtime; the home page copy must be static"));
+  }
+
+  // FAQ structured data must match questions the page actually shows.
+  for (const block of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
+    let data;
+    try {
+      data = JSON.parse(block[1]);
+    } catch {
+      continue;
+    }
+    if (data["@type"] !== "FAQPage") continue;
+    for (const q of data.mainEntity ?? []) {
+      if (!text.includes(q.name)) problems.push(problem("/", `FAQ schema question "${q.name}" is not on the page`));
+    }
+  }
+  return problems;
+}
+
 /** /studio is a real route as far as the sitemap and the route table know. */
 export function checkRouting(root) {
   const problems = [];
@@ -240,6 +306,7 @@ export function findProblems(root, outDir) {
 
   return [
     ...checkHome(home, stations),
+    ...checkConversion(home, homeSource),
     ...checkMoveHome(home, homeSource),
     ...checkStudio(read("studio/index.html")),
     ...checkTargets(outDir, stations),

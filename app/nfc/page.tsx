@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   ogAlt: "Custom NFC cards from OKHub: design, price and order online",
   title: "Order custom NFC cards",
   description:
-    "Design your own NFC card online, choose the chip, finish and quantity, see the price update live, and send a print-ready order sheet straight to OKHub on WhatsApp.",
+    "Design your own NFC business card online in Nigeria: choose the chip, finish and quantity, see the price live, and order from OKHub on WhatsApp.",
 });
 
 export default function NfcPage() {

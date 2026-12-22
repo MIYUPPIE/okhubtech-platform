@@ -34,10 +34,12 @@ function page({
   twitterCard = "summary_large_image",
   twitterImage = `${SITE_URL}/media/og/services.png`,
   robots,
+  description = "Network design, structured cabling and Wi-Fi for campuses, offices and data centres, from OKHub Technology in Ibadan.",
   extra = "",
 } = {}) {
   return `<!DOCTYPE html><html><head>
 <title>${title}</title>
+${description === null ? "" : `<meta name="description" content="${description}"/>`}
 <link rel="canonical" href="${canonical}"/>
 <meta property="og:title" content="${ogTitle}"/>
 <meta property="og:description" content="${ogDesc}"/>
@@ -51,7 +53,7 @@ ${extra}
 }
 
 const HOME_HTML = page({
-  title: "OKHub Technology — AI, robotics and data systems, built in Ibadan",
+  title: "OKHub Technology: Tech Training, CCTV &amp; Robotics in Ibadan",
   canonical: `${SITE_URL}/`,
   ogTitle: "OKHub Technology",
   ogDesc: "Training minds. Building solutions. Powering Africa's future.",
@@ -60,7 +62,8 @@ const HOME_HTML = page({
   twitterImage: `${SITE_URL}/media/brand/og-image.png`,
   extra:
     '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"OKHub Technology"}</script>' +
-    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"OKHub Technology"}</script>',
+    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"OKHub Technology"}</script>' +
+    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"OKHub Technology"}</script>',
 });
 
 const SITE_TS = `
@@ -166,7 +169,7 @@ test(
   (root) => {
     goodTree(root);
     write(root, "out/services/networking/index.html", page({
-      title: "OKHub Technology — AI, robotics and data systems, built in Ibadan",
+      title: "OKHub Technology: Tech Training, CCTV &amp; Robotics in Ibadan",
     }));
   },
   { code: 1, contains: ["title is identical to the homepage's"] },
@@ -266,6 +269,101 @@ test(
     );
   },
   { code: 1, contains: ["known-fake YouTube embed is back", "4u5XQWkQe3g"] },
+);
+
+test(
+  "a title too long for a search result is rejected",
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({
+      title: "Luxury-grade digital products with African aesthetics and reliability | OKHub Technology",
+    }));
+  },
+  { code: 1, contains: ["title is too long", "/services/networking"] },
+);
+
+test(
+  "an entity counts as one character in a title",
+  (root) => {
+    goodTree(root);
+    // 70 visible characters, 74 with the &amp; spelled out: passes only if decoded.
+    write(root, "out/services/networking/index.html", page({
+      title: "CCTV &amp; Access Control Installation, Ibadan, Nigeria | OKHub Technology",
+    }));
+  },
+  { code: 0 },
+);
+
+test(
+  "a missing meta description is rejected",
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({ description: null }));
+  },
+  { code: 1, contains: ["no meta description", "/services/networking"] },
+);
+
+test(
+  "a description longer than 160 characters is rejected",
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({ description: "word ".repeat(40).trim() }));
+  },
+  { code: 1, contains: ["meta description length", "199 characters"] },
+);
+
+test(
+  "a description shorter than 70 characters is rejected",
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({ description: "Reliable connectivity." }));
+  },
+  { code: 1, contains: ["meta description length", "22 characters"] },
+);
+
+test(
+  'a dead href="#" link is rejected',
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({ extra: '<a href="#">Careers</a>' }));
+  },
+  { code: 1, contains: ["links that go nowhere", "/services/networking"] },
+);
+
+test(
+  "an in-page anchor link is fine",
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({ extra: '<a href="#training">Training</a>' }));
+  },
+  { code: 0 },
+);
+
+test(
+  "a JSON-LD block that does not parse is rejected",
+  (root) => {
+    goodTree(root);
+    write(root, "out/services/networking/index.html", page({ extra: '<script type="application/ld+json">{"@type":</script>' }));
+  },
+  { code: 1, contains: ["JSON-LD block does not parse"] },
+);
+
+test(
+  "a homepage with no LocalBusiness JSON-LD is rejected",
+  (root) => {
+    goodTree(root);
+    write(root, "out/index.html", HOME_HTML.replace('"@type":"ProfessionalService"', '"@type":"Thing"'));
+  },
+  { code: 1, contains: ["no LocalBusiness JSON-LD"] },
+);
+
+test(
+  "an @type array counts each of its types",
+  (root) => {
+    goodTree(root);
+    write(root, "out/index.html", HOME_HTML.replace('"@type":"ProfessionalService"', '"@type":["Thing","LocalBusiness"]'));
+  },
+  { code: 0 },
 );
 
 test(

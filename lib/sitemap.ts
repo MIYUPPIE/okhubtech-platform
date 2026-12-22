@@ -1,0 +1,45 @@
+/**
+ * Which source files make up each public route, so the sitemap can say when a
+ * page last changed instead of stamping every URL with the build time.
+ *
+ * A sitemap where every <lastmod> is "now" tells search engines nothing, and
+ * Google says it ignores lastmod from sites where it is not consistently
+ * accurate. Dating each page by the last commit that touched its own source
+ * makes the field honest, and lets a crawler re-fetch only what changed.
+ *
+ * Import-free and pure so scripts/verify-sitemap.test.mjs can load it
+ * directly; app/sitemap.ts asks git for the dates.
+ */
+
+/** Data files that feed more than one page, keyed by the route they belong to. */
+const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
+  "": ["app/page.tsx", "lib/home.ts", "lib/security.ts", "lib/kits.ts", "lib/nfc.ts", "lib/products.ts"],
+  "/services/cctv-surveillance": ["lib/security.ts"],
+  "/schools": ["lib/schools.ts", "lib/kits.ts"],
+  "/kits": ["lib/kits.ts"],
+  "/nfc": ["lib/nfc.ts"],
+  "/lab": ["lib/lab.ts"],
+  "/bootcamp": ["lib/bootcamp.ts"],
+  "/products": ["lib/products.ts"],
+};
+
+/** Top-level routes rendered by the shared app/[page]/page.tsx template. */
+const TEMPLATE_PAGES = new Set(["/about", "/contact", "/ai", "/web", "/robotics"]);
+
+/**
+ * Source files for one route, most specific first. Every route gets at least
+ * one file, so app/sitemap.ts can always ask git about something.
+ */
+export function sourcesFor(route: string): string[] {
+  const own = route === "" ? [] : route.startsWith("/products/") ? ["app/products/[slug]/page.tsx", "lib/products.ts"]
+    : TEMPLATE_PAGES.has(route) ? ["app/[page]/page.tsx"]
+    : [`app${route}/page.tsx`];
+  return [...new Set([...own, ...(EXTRA_SOURCES[route] ?? [])])];
+}
+
+/** Latest of several ISO dates, or undefined when there are none. */
+export function latest(dates: readonly (string | undefined)[]): string | undefined {
+  const valid = dates.filter((d): d is string => typeof d === "string" && !Number.isNaN(Date.parse(d)));
+  if (valid.length === 0) return undefined;
+  return valid.reduce((a, b) => (Date.parse(a) >= Date.parse(b) ? a : b));
+}

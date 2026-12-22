@@ -13,13 +13,18 @@ import {
   SERVICE_TITLE,
   type SecurityTrackId,
 } from "@/lib/security";
-import { pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, courseJsonLd, pageMetadata, serviceJsonLd } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
+
+const DESCRIPTION =
+  "CCTV and access control installation, equipment and training in Ibadan, Nigeria. Site survey, supply, install and handover, plus installer and operator courses.";
+const PATH = "/services/cctv-surveillance";
 
 export const metadata: Metadata = pageMetadata({
   path: "/services/cctv-surveillance",
   title: SERVICE_TITLE,
-  description:
-    "CCTV and access control training, purchase and installation from OKHub Technology, Ibadan. Installer and operator courses, equipment matched to your site, and installs handed over with your staff trained.",
+  description: DESCRIPTION,
   ogSlug: "services",
   ogAlt: "CCTV and access control at OKHub",
 });
@@ -78,6 +83,31 @@ function TrackHeader({ id }: { id: SecurityTrackId }) {
 export default function CctvAccessControlPage() {
   return (
     <main className="pb-16">
+      <JsonLd
+        data={serviceJsonLd(SITE_URL, {
+          name: SERVICE_TITLE,
+          path: PATH,
+          description: DESCRIPTION,
+          serviceType: ["CCTV installation", "Access control installation", "Security equipment supply", "CCTV training"],
+        })}
+      />
+      {COURSES.map((c) => (
+        <JsonLd
+          key={c.slug}
+          data={courseJsonLd(SITE_URL, {
+            name: `CCTV and access control ${c.title.toLowerCase()}`,
+            description: `${c.audience} ${c.outcome}`,
+            path: `${PATH}/#training`,
+          })}
+        />
+      ))}
+      <JsonLd
+        data={breadcrumbJsonLd(SITE_URL, [
+          { name: "Home", path: "" },
+          { name: "Services", path: "/services" },
+          { name: SERVICE_TITLE, path: PATH },
+        ])}
+      />
       {/* ---------------------------------------------------------------- hero */}
       <section className="container-default pt-12">
         <p className="flex items-center gap-2 text-xs uppercase tracking-[0.35em] text-black/50 dark:text-white/50">

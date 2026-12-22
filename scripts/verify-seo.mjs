@@ -99,6 +99,35 @@ function tag(html, name) {
   return html.match(new RegExp(`<${name}[^>]*>([^<]*)</${name}>`, "i"))?.[1] ?? null;
 }
 
+/** Visible length of an attribute or text node: entities count as one character. */
+function decoded(text) {
+  return text
+    .replace(/&(?:amp|lt|gt|quot|apos|#39|#x27);/g, "x")
+    .replace(/&#x?[0-9a-f]+;/gi, "x");
+}
+
+/** Every application/ld+json block, parsed; unparseable ones come back as null. */
+function jsonLd(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => {
+    try {
+      return JSON.parse(m[1]);
+    } catch {
+      return null;
+    }
+  });
+}
+
+/** @type values across blocks, flattened: "@type" may be a string or an array. */
+function ldTypes(blocks) {
+  return blocks.filter(Boolean).flatMap((b) => [b["@type"]].flat());
+}
+
+// Google shows about 60 characters of title and 160 of description. Titles
+// carry a 20-character " | OKHub Technology" suffix, hence 70.
+const TITLE_MAX = 70;
+const DESCRIPTION_MIN = 70;
+const DESCRIPTION_MAX = 160;
+
 function canonicalHref(html) {
   return html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1] ?? null;
 }
@@ -156,6 +185,31 @@ for (const route of routes) {
     fail("B: title is missing the site suffix", `${label}: "${title}"`);
   }
 
+  if (title && decoded(title).length > TITLE_MAX) {
+    fail("I: title is too long for a search result", `${label}: ${decoded(title).length} characters (max ${TITLE_MAX}): "${title}"`);
+  }
+
+  // --- J: meta description ------------------------------------------------
+  const description = metaContent(html, "name", "description");
+  if (!description) {
+    fail("J: no meta description", label);
+  } else {
+    const n = decoded(description).length;
+    if (n > DESCRIPTION_MAX || n < DESCRIPTION_MIN) {
+      fail(
+        "J: meta description length",
+        `${label}: ${n} characters (want ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX}): "${description.slice(0, 80)}..."`,
+      );
+    }
+  }
+
+  // --- K: no dead "#" links -------------------------------------------------
+  const deadLinks = (html.match(/href="#"/g) ?? []).length;
+  if (deadLinks > 0) fail("K: links that go nowhere", `${label}: ${deadLinks} href="#"`);
+
+  // --- L: structured data parses --------------------------------------------
+  if (jsonLd(html).some((b) => b === null)) fail("L: a JSON-LD block does not parse", label);
+
   // --- C: canonical -----------------------------------------------------
   const canonical = canonicalHref(html);
   const expectedCanonical = route === "" ? `${SITE_URL}/` : `${SITE_URL}${route}/`;
@@ -211,21 +265,13 @@ for (const route of noindex) {
 }
 
 // --- G: JSON-LD structured data on the homepage --------------------------
-const ldBlocks = [...home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(
-  (m) => m[1],
-);
-const types = ldBlocks
-  .map((block) => {
-    try {
-      return JSON.parse(block)["@type"];
-    } catch {
-      return null;
-    }
-  })
-  .filter(Boolean);
+const types = ldTypes(jsonLd(home));
 
 if (!types.includes("Organization")) fail("G: no Organization JSON-LD on the homepage", "");
 if (!types.includes("WebSite")) fail("G: no WebSite JSON-LD on the homepage", "");
+if (!types.some((t) => t === "LocalBusiness" || t === "ProfessionalService")) {
+  fail("G: no LocalBusiness JSON-LD on the homepage", "local search (\"CCTV installation Ibadan\") needs it");
+}
 
 // --- H: no fabricated YouTube embeds survived ----------------------------
 // Nine service/expertise pages carried "Watch Our Overview" embeds pointing
@@ -252,7 +298,8 @@ for (const route of routes) {
 if (failures.length === 0) {
   console.log(`PASS  ${checked} routes carry their own title, description, canonical and share card`);
   console.log(`      ${noindex.length} gated route(s) confirmed noindex`);
-  console.log("      Organization + WebSite JSON-LD present on the homepage");
+  console.log("      Organization + WebSite + LocalBusiness JSON-LD present on the homepage");
+  console.log(`      titles <= ${TITLE_MAX} chars, descriptions ${DESCRIPTION_MIN}-${DESCRIPTION_MAX}, no href="#", JSON-LD parses`);
   console.log("      no fabricated video embeds in the export");
   process.exit(0);
 }

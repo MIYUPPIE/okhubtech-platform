@@ -21,6 +21,7 @@ import { dirname, join } from "node:path";
 import process from "node:process";
 
 import {
+  checkConversion,
   checkHome,
   checkMoveHome,
   checkRouting,
@@ -135,6 +136,49 @@ const goodHome = () => {
   if (checkStudio(null).length === 0) problems.push("a missing /studio should fail");
 
   check("the move happened in both directions", problems);
+}
+
+// ---------------------------------------------------------------------------
+// checkConversion: the home page sells, and claims nothing it cannot back
+// ---------------------------------------------------------------------------
+{
+  const problems = [];
+  const source = 'import OfficeStage from "@/components/office3d/OfficeStage";';
+  const faq = (questions) =>
+    `<script type="application/ld+json">${JSON.stringify({
+      "@type": "FAQPage",
+      mainEntity: questions.map((q) => ({ "@type": "Question", name: q, acceptedAnswer: { text: "a" } })),
+    })}</script>`;
+  const sells =
+    goodHome().replace("</body>", "") +
+    '<a href="/services/cctv-surveillance/">CCTV and access control</a>' +
+    ["training", "purchase", "installation"].map((t) => `<a href="/services/cctv-surveillance/#${t}">${t}</a>`).join("") +
+    '<a href="https://wa.me/2340000000000">WhatsApp</a><a href="tel:+2340000000000">Call</a>' +
+    "<p>Where is OKHub?</p>" + faq(["Where is OKHub?"]) + "<p>29 products you can use today</p></body>";
+
+  const ok = checkConversion(sells, source);
+  if (ok.length !== 0) problems.push(`a selling home page reported: ${JSON.stringify(ok)}`);
+
+  const fail = (name, html, src = source) => {
+    if (checkConversion(html, src).length === 0) problems.push(`${name} should have failed`);
+  };
+  fail("no CCTV link", sells.replace('<a href="/services/cctv-surveillance/">CCTV and access control</a>', ""));
+  fail("a CCTV track missing", sells.replace('#purchase"', '#buy"'));
+  fail("no access control wording", sells.replaceAll("access control", "security"));
+  fail("no WhatsApp link", sells.replace("https://wa.me/2340000000000", "/contact/"));
+  fail("no phone link", sells.replace("tel:+2340000000000", "/contact/"));
+  fail("an N+ figure", sells.replace("<p>29 products", "<p>500+ learners"));
+  fail("an N+ figure with a comma", sells.replace("<p>29 products", "<p>5,200+ jobs"));
+  fail("an awards claim", sells.replace("<p>29 products", "<p>15 Awards"));
+  fail("the impact strip re-imported", sells, `${source}\nimport DynamicProof from "@/components/DynamicProof";`);
+  fail("the old impact section re-imported", sells, `${source}\nimport ImpactSection from "x";`);
+  fail("runtime fetch of the copy", sells, `${source}\nfetch(\`\${PHP_API_URL}/api\`);`);
+  fail("FAQ schema that the page does not show", sells.replace(faq(["Where is OKHub?"]), faq(["Do you fly drones?"])));
+  // A plain count is fine; the check is for "N+", not for numbers.
+  if (checkConversion(sells.replace("<p>29 products", "<p>Kits from 38,000 naira, 8 kits"), source).length !== 0) {
+    problems.push("a plain price or count was mistaken for an unsourced claim");
+  }
+  check("checkConversion", problems);
 }
 
 // ---------------------------------------------------------------------------

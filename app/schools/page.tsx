@@ -29,7 +29,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/schools",
   title: "For secondary schools",
   description:
-    "A robotics and AI lab for JSS1 to SS3, teacher training as a 3-day intensive or a ten-session academy, and tested kits with lab packs. From OKHub Technology, Ibadan.",
+    "A robotics and AI lab for JSS1 to SS3, teacher training as a 3-day intensive or ten-session academy, and tested kits. From OKHub Technology, Ibadan.",
   ogSlug: "schools",
   ogAlt: "Secondary school students in a computer lab during an OKHub block-programming lesson",
 });

@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/portfolio/serving-robot",
   title: "Restaurant Serving Robot",
   description:
-    "An Arduino Mega and ESP32 serving robot that takes orders from a browser form in Yoruba, English, Igbo or Hausa, navigates around obstacles to the table, and plays the order back in the diner's language.",
+    "An Arduino Mega and ESP32 restaurant robot that takes orders in Yoruba, English, Igbo or Hausa, avoids obstacles to the table, and reads the order back.",
   ogSlug: "portfolio-serving-robot",
   ogAlt: "The assembled restaurant serving robot",
 });

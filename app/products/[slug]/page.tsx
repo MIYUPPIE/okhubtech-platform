@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { PRODUCTS, productBySlug } from "@/lib/products";
 import { REELS } from "@/lib/contact";
 import { ReelCard } from "@/components/ReelsSection";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, productDescription } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return pageMetadata({
     path: `/products/${product.slug}`,
     title: product.name,
-    description: product.tagline,
+    description: productDescription(product.tagline, product.sector),
     ogSlug: "products",
     ogAlt: `${product.name}, a product built by OKHub`,
   });

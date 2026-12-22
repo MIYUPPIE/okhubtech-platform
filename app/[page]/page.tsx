@@ -558,6 +558,41 @@ export function generateStaticParams() {
 // dynamic segment for those exact paths, so those two entries never render -
 // dead content, left as-is since removing it is a content decision, not an
 // SEO one. No card is needed for either.
+/**
+ * Search titles and descriptions for the routes this template serves. The
+ * on-page headline (config.title) is written for a reader already on the
+ * page; a search result needs the words people type, and has to fit: under
+ * 70 characters of title with the site suffix, 70 to 160 of description.
+ * scripts/verify-seo.mjs enforces both lengths on the exported HTML.
+ */
+const PAGE_SEO: Partial<Record<PageKey, { title: string; description: string }>> = {
+  about: {
+    title: "About Us",
+    description:
+      "OKHub Technology is a training and engineering company in Mokola, Ibadan, building AI, robotics, security and software systems for Nigeria.",
+  },
+  contact: {
+    title: "Contact",
+    description:
+      "Call, WhatsApp or email OKHub Technology in Mokola, Ibadan, for training places, CCTV and access control quotes, kits, or a system you need built.",
+  },
+  ai: {
+    title: "AI & Machine Learning Solutions",
+    description:
+      "AI roadmaps, machine learning models and language model deployments for Nigerian businesses and institutions, from OKHub Technology, Ibadan.",
+  },
+  web: {
+    title: "Web & App Development",
+    description:
+      "Websites, web apps and platforms built for Nigerian users and real network conditions, from OKHub Technology, Ibadan.",
+  },
+  robotics: {
+    title: "Robotics & Automation",
+    description:
+      "Robots, automation and IoT systems designed and built in Ibadan for Nigerian industry, agriculture, schools and public services.",
+  },
+};
+
 const PAGE_OG_SLUGS: Partial<Record<PageKey, string>> = {
   about: "about",
   contact: "contact",
@@ -574,10 +609,11 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
     return {};
   }
 
+  const seo = PAGE_SEO[key];
   return pageMetadata({
     path: `/${key}`,
-    title: config.title,
-    description: config.description,
+    title: seo?.title ?? config.title,
+    description: seo?.description ?? config.description,
     ogSlug: PAGE_OG_SLUGS[key],
     ogAlt: config.title,
   });

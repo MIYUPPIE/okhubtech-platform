@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/portfolio/hydroponics",
   title: "Hydroponics Automation",
   description:
-    "An Arduino Nano hydroponics controller reading pH, water level, gas, temperature and light, driving a pump and grow light, and reporting over GSM where there is no broadband.",
+    "An Arduino Nano hydroponics controller that reads pH, water level, gas, temperature and light, runs a pump and grow light, and reports over GSM.",
   ogSlug: "portfolio-hydroponics",
   ogAlt: "The hydroponics automation schematic",
 });

@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/bootcamp",
   title: BOOTCAMP_NAME,
   description:
-    "The current OKHub 4IR Bootcamp cohort builds six working systems: a dual-mode robotic car, an obstacle-avoidance robot, classroom automation, a deaf-blind obstacle alert, a smart water pump and a railway crossing safety system.",
+    "Robotics and AI training in Ibadan. The OKHub 4IR Bootcamp cohort builds six working systems, from a self-driving robot car to a smart water pump.",
   ogSlug: "bootcamp",
   ogAlt: "Students building a robotics project in the OKHub 4IR Bootcamp",
 });

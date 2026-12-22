@@ -95,6 +95,28 @@ export function pageMetadata({
   };
 }
 
+/** Search results show about 160 characters of description; under 70 wastes the space. */
+export const DESCRIPTION_MIN = 70;
+export const DESCRIPTION_MAX = 160;
+
+/**
+ * A product page's description: its tagline, plus who made it and where when
+ * the tagline alone is too short to fill a search result. Never longer than
+ * DESCRIPTION_MAX: a tagline that is already long enough is returned as is.
+ */
+export function productDescription(tagline: string, sector: string): string {
+  const t = tagline.trim();
+  const base = /[.!?]$/.test(t) ? t : `${t}.`;
+  if (base.length >= DESCRIPTION_MIN) return base;
+  for (const suffix of [
+    ` A ${sector.toLowerCase()} product built by OKHub Technology in Ibadan, Nigeria.`,
+    ` Built by OKHub Technology in Ibadan, Nigeria.`,
+  ]) {
+    if ((base + suffix).length <= DESCRIPTION_MAX) return base + suffix;
+  }
+  return base;
+}
+
 /**
  * For pages that must never be indexed or shared: /admin, /login, /register,
  * /unauthorized. robots.txt already disallows crawling these; this is the
@@ -119,19 +141,100 @@ export function organizationJsonLd(siteUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
     name: SITE_NAME,
     url: siteUrl,
     logo: `${siteUrl}/media/brand/okhub-wordmark-dark.png`,
     email: EMAIL,
     telephone: PHONE_E164,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Ibadan",
-      addressRegion: "Oyo State",
-      addressCountry: "NG",
-      streetAddress: LOCATION,
-    },
+    address: postalAddress(),
     sameAs: [YOUTUBE_CHANNEL, INSTAGRAM, FACEBOOK],
+  };
+}
+
+/** The one postal address every schema block uses. `LOCATION` is the human form. */
+function postalAddress() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: LOCATION.split(",")[0]?.trim() ?? LOCATION,
+    addressLocality: "Ibadan",
+    addressRegion: "Oyo State",
+    addressCountry: "NG",
+  };
+}
+
+/**
+ * LocalBusiness schema for the homepage: what makes OKHub eligible for the
+ * local pack and map results for searches like "CCTV installation Ibadan" or
+ * "robotics training Ibadan". It points at the Organization by @id rather
+ * than repeating it, and lists only what OKHub actually offers, each as a
+ * link to the page that sells it. No opening hours, geo coordinates, rating
+ * or price range: none of them is on file, and a wrong one is worse than
+ * none.
+ */
+export function localBusinessJsonLd(siteUrl: string, offers: readonly { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": `${siteUrl}/#business`,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    image: `${siteUrl}/media/brand/og-image.png`,
+    email: EMAIL,
+    telephone: PHONE_E164,
+    address: postalAddress(),
+    areaServed: { "@type": "Country", name: "Nigeria" },
+    parentOrganization: { "@id": `${siteUrl}/#organization` },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "OKHub services, training and products",
+      itemListElement: offers.map((o) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: o.name, url: `${siteUrl}${o.path}/` },
+      })),
+    },
+  };
+}
+
+/** A service page's schema: what it is, who provides it, where. */
+export function serviceJsonLd(
+  siteUrl: string,
+  s: { name: string; path: string; description: string; serviceType: readonly string[] },
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: s.name,
+    description: s.description,
+    url: `${siteUrl}${s.path}/`,
+    serviceType: s.serviceType,
+    provider: { "@id": `${siteUrl}/#organization` },
+    areaServed: { "@type": "Country", name: "Nigeria" },
+  };
+}
+
+/** A course OKHub teaches. No dates, fees or length: they are quoted per group. */
+export function courseJsonLd(siteUrl: string, c: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: c.name,
+    description: c.description,
+    url: `${siteUrl}${c.path}`,
+    provider: { "@type": "Organization", name: SITE_NAME, sameAs: siteUrl },
+  };
+}
+
+/** Question and answer pairs that are also rendered, word for word, on the page. */
+export function faqJsonLd(items: readonly { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
   };
 }
 

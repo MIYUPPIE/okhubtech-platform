@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/services",
   title: "Services",
   description:
-    "Twelve practices: web, AI, data, robotics, computer vision, drones, CCTV and access control, renewable energy, cybersecurity, networking and digital marketing, plus the domains and commerce systems built on top of them.",
+    "CCTV and access control, AI, data, web, robotics, drones, computer vision, solar, cybersecurity, networking and digital marketing from OKHub Technology, Ibadan.",
   ogSlug: "services",
   ogAlt: "OKHub services",
 });

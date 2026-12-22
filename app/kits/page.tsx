@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/kits",
   title: "Kits",
   description:
-    "Arduino, ESP32, Raspberry Pi Pico, RFID and robot car kits from OKHub, from ₦38,000. Every component tested, with a free tutorial, code and a year of WhatsApp support.",
+    "Arduino, ESP32, Raspberry Pi Pico, RFID and robot car kits from ₦38,000. Every part tested, with a free tutorial, code and a year of WhatsApp support.",
   ogSlug: "kits",
   ogAlt: "An OKHub electronics starter kit laid out on white",
 });

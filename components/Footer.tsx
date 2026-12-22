@@ -12,13 +12,14 @@ const footerLinks = [
     links: [
       { label: "About", href: "/about" },
       { label: "Leadership", href: "/about#leadership" },
-      { label: "Careers", href: "#" },
-      { label: "Newsroom", href: "#" },
+      { label: "Studio", href: "/studio" },
+      { label: "Bootcamp", href: "/bootcamp" },
     ],
   },
   {
     title: "Practices",
     links: [
+      { label: "CCTV & Access Control", href: "/services/cctv-surveillance" },
       { label: "AI & ML", href: "/ai" },
       { label: "Data Science", href: "/data" },
       { label: "Web Engineering", href: "/web" },
@@ -34,7 +35,6 @@ const footerLinks = [
       { label: "Schools", href: "/schools" },
       { label: "Lab", href: "/lab" },
       { label: "Portfolio", href: "/portfolio" },
-      { label: "Security", href: "#" },
       { label: "Contact", href: "/contact" },
     ],
   },

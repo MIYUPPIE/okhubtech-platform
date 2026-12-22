@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/studio",
   title: "The Studio",
   description:
-    "The robotics and training floor at OKHub: the build log, the showreel, the current bootcamp cohort, the services that come out of the bench, and the numbers behind them.",
+    "The robotics and training floor at OKHub, Ibadan: the build log, the showreel, the current bootcamp cohort and the services that come out of the bench.",
   ogSlug: "studio",
   ogAlt: "The OKHub robotics and training floor",
 });
