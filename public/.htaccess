@@ -49,6 +49,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^expertise/data-science/?$ /services/data-analytics-science/ [R=301,L]
   RewriteRule ^robotics/?$ /services/robotics-automation/ [R=301,L]
   RewriteRule ^expertise/robotics/?$ /services/robotics-automation/ [R=301,L]
+  RewriteRule ^services/computer-vision-nlp/?$ /services/ai-machine-learning/ [R=301,L]
 </IfModule>
 
 # --- Caching ---------------------------------------------------------------

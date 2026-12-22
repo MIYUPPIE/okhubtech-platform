@@ -15,7 +15,7 @@ import { knownRoutes } from "./verify-lab.mjs";
 import { checkExport, checkRedirects, readRedirects, readRules } from "./verify-redirects.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
-const COPY = ["lib/site.ts", "lib/products.ts", "public/.htaccess", "components/Header.tsx", "components/Footer.tsx", "components/office3d/stations.ts"];
+const COPY = ["lib/site.ts", "lib/products.ts", "public/.htaccess", "components/Header.tsx", "components/Footer.tsx", "components/office3d/stations.ts", "lib/home.ts", "app/services/page.tsx"];
 
 /** Runs fn in a fixture tree after applying edits: [path, from, to] or [path, null, wholeFile]. */
 function inTree(edits, fn) {
@@ -40,7 +40,7 @@ const RULE = "  RewriteRule ^ai/?$ /services/ai-machine-learning/ [R=301,L]\n";
 
 const cases = [
   ["baseline passes", () => inTree([], check), 0],
-  ["REDIRECTS parsed", () => (readRedirects(ROOT).length === 8 ? [] : [`parsed ${readRedirects(ROOT).length} redirects, expected 8`]), 0],
+  ["REDIRECTS parsed", () => (readRedirects(ROOT).length === 9 ? [] : [`parsed ${readRedirects(ROOT).length} redirects, expected 9`]), 0],
   ["rules parsed", () => (readRules(readFileSync(join(ROOT, "public/.htaccess"), "utf8"))?.length === readRedirects(ROOT).length ? [] : ["rule count differs from REDIRECTS"]), 0],
 
   ["rule missing", () => inTree([["public/.htaccess", RULE, ""]], check), /no 301 from \/ai to/],
@@ -58,6 +58,10 @@ const cases = [
   ["a longer path is not a match", () => inTree([["app/fixture/page.tsx", null, '<a href="/aid/">x</a><a href="/database/">y</a>']], check), 0],
   ["an anchor on an old route is caught", () => inTree([["app/fixture/page.tsx", null, '<a href="/data#stack">x</a>']], check), /links to \/data/],
   ["the 3D station links the old data route", () => inTree([["components/office3d/stations.ts", 'href: "/services/data-analytics-science"', 'href: "/data"']], check), /stations.ts links to \/data/],
+  ["home chip links the retired vision page", () => inTree([["lib/home.ts", '"/services/ai-machine-learning#vision"', '"/services/computer-vision-nlp"']], check), /home.ts links to \/services\/computer-vision-nlp/],
+  ["services grid links the retired vision page", () => inTree([["app/services/page.tsx", 'href: "/services/drone-technology"', 'href: "/services/computer-vision-nlp"']], check), /page.tsx links to \/services\/computer-vision-nlp/],
+  ["retired vision page file back", () => inTree([["app/services/computer-vision-nlp/page.tsx", null, "export default function P() { return null; }\n"]], check), /computer-vision-nlp\/page.tsx exists/],
+  ["vision rule dropped", () => inTree([["public/.htaccess", "  RewriteRule ^services/computer-vision-nlp/?$ /services/ai-machine-learning/ [R=301,L]\n", ""]], check), /no 301 from \/services\/computer-vision-nlp/],
   ["an old /web rule dropped", () => inTree([["public/.htaccess", "  RewriteRule ^web/?$ /services/web-design-development/ [R=301,L]\n", ""]], check), /no 301 from \/web/],
 
   ["exported old page", () => inTree([["out/ai/index.html", null, "<html></html>"], ["out/.htaccess", null, readFileSync(join(ROOT, "public/.htaccess"), "utf8")]], (d) => checkExport(d, join(d, "out"), readRedirects(d))), /was exported/],

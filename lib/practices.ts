@@ -88,7 +88,7 @@ export const PRACTICES: readonly Practice[] = [
     headline: "AI that speaks our languages and runs where the work is.",
     intro:
       "We build AI that works where our clients are: in Nigerian languages, on cameras already on the wall, on hardware that keeps running when the internet does not. Everything below is something we have built and run.",
-    serviceType: ["Machine learning", "Speech recognition", "Computer vision", "Language models"],
+    serviceType: ["Machine learning", "Speech recognition", "Computer vision", "Natural language processing", "Language models"],
     groups: [
       {
         slug: "speech",

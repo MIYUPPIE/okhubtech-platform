@@ -48,12 +48,6 @@ const services = [
     icon: Bot,
   },
   {
-    title: "Computer Vision & NLP",
-    description: "Perception + language copilots.",
-    href: "/services/computer-vision-nlp",
-    icon: Video,
-  },
-  {
     title: "Drone Technology",
     description: "Aerial intelligence + training.",
     href: "/services/drone-technology",

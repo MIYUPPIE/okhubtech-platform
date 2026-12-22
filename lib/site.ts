@@ -32,7 +32,6 @@ export const SERVICE_SLUGS = [
   "3d-technologies",
   "ai-machine-learning",
   "cctv-surveillance",
-  "computer-vision-nlp",
   "cybersecurity",
   "data-analytics-science",
   "digital-marketing",
@@ -94,6 +93,8 @@ export const PUBLIC_ROUTES: string[] = [
  *
  * Each practice (AI, web, data, robotics) had three pages on one topic,
  * splitting its search ranking three ways; the /services page is the one kept.
+ * /services/computer-vision-nlp repeated the vision and language work that
+ * /services/ai-machine-learning already shows, so it went the same way.
  */
 export const REDIRECTS: readonly { readonly from: string; readonly to: string }[] = [
   { from: "/ai", to: "/services/ai-machine-learning" },
@@ -104,6 +105,7 @@ export const REDIRECTS: readonly { readonly from: string; readonly to: string }[
   { from: "/expertise/data-science", to: "/services/data-analytics-science" },
   { from: "/robotics", to: "/services/robotics-automation" },
   { from: "/expertise/robotics", to: "/services/robotics-automation" },
+  { from: "/services/computer-vision-nlp", to: "/services/ai-machine-learning" },
 ];
 
 /** Routes that exist in the export but must never be indexed. */

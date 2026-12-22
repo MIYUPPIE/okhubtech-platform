@@ -111,7 +111,7 @@ export const PRACTICES: readonly HomeLink[] = [
   { label: "Data analytics", href: "/services/data-analytics-science" },
   { label: "Web & app development", href: "/services/web-design-development" },
   { label: "Robotics & automation", href: "/services/robotics-automation" },
-  { label: "Computer vision", href: "/services/computer-vision-nlp" },
+  { label: "Computer vision", href: "/services/ai-machine-learning#vision" },
   { label: "Drones", href: "/services/drone-technology" },
   { label: "Networking", href: "/services/networking" },
   { label: "Cybersecurity", href: "/services/cybersecurity" },

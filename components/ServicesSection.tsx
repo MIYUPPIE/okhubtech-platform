@@ -111,15 +111,6 @@ const serviceCatalog = [
     icon: Bot,
   },
   {
-    title: "Computer Vision & NLP",
-    tagline: "Perception + language copilots",
-    highlights: [
-      "Image/video intelligence for safety and logistics",
-      "NLP layers elevating citizen services",
-    ],
-    icon: Video,
-  },
-  {
     title: "Drone Technology",
     tagline: "Aerial intelligence + training",
     highlights: [
@@ -281,7 +272,6 @@ const ServicesSection = () => (
               "AI & Machine Learning": "ai-machine-learning",
               "3D Technologies": "3d-technologies",
               "Robotics & Automation": "robotics-automation",
-              "Computer Vision & NLP": "computer-vision-nlp",
               "Drone Technology": "drone-technology",
               "CCTV & Access Control": "cctv-surveillance",
               "Renewable Energy": "renewable-energy",
