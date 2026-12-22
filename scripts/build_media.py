@@ -444,7 +444,7 @@ OG_CARDS: list[OGCardSpec] = [
                photo="projects/health-monitor/02-block-diagram.webp"),
     OGCardSpec("portfolio-hydroponics", "Portfolio · Agriculture", "Hydroponics Automation",
                photo="projects/hydroponics/01-schematic.webp"),
-    OGCardSpec("ai", "AI Practice", "Policy-aligned roadmaps to sovereign LLM deployment."),
+    OGCardSpec("ai", "AI & Machine Learning", "Speech, vision and offline AI, built in Ibadan."),
     OGCardSpec("web", "Web Practice", "Luxury-grade digital products, built for reliability."),
     OGCardSpec("robotics", "Robotics Practice", "Automation for African terrain and industry."),
 ]

@@ -17,7 +17,6 @@ export const TOP_LEVEL_PAGES = [
   "services",
   "portfolio",
   "contact",
-  "ai",
   "web",
   "robotics",
 ] as const;
@@ -68,7 +67,6 @@ export type PortfolioSlug = (typeof PORTFOLIO_SLUGS)[number];
 
 /** Mirrors the directories under app/expertise/. */
 export const EXPERTISE_SLUGS = [
-  "ai-ml",
   "data-science",
   "robotics",
   "web-engineering",
@@ -92,6 +90,19 @@ export const PUBLIC_ROUTES: string[] = [
   ...SERVICE_SLUGS.map((s) => `/services/${s}`),
   ...PORTFOLIO_SLUGS.map((s) => `/portfolio/${s}`),
   ...EXPERTISE_SLUGS.map((s) => `/expertise/${s}`),
+];
+
+/**
+ * Retired routes and where they went. Each one is a 301 in public/.htaccess,
+ * is not exported, and is linked from nowhere on the site;
+ * scripts/verify-redirects.mjs checks all three.
+ *
+ * /ai and /expertise/ai-ml duplicated /services/ai-machine-learning and split
+ * its search ranking three ways.
+ */
+export const REDIRECTS: readonly { readonly from: string; readonly to: string }[] = [
+  { from: "/ai", to: "/services/ai-machine-learning" },
+  { from: "/expertise/ai-ml", to: "/services/ai-machine-learning" },
 ];
 
 /** Routes that exist in the export but must never be indexed. */

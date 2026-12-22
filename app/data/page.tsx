@@ -216,7 +216,7 @@ export default function DataPracticePage() {
             Data science expertise
           </Link>
           <Link
-            href="/ai"
+            href="/services/ai-machine-learning"
             className="text-gold-ink underline underline-offset-4 hover:opacity-80"
           >
             AI &amp; ML practice

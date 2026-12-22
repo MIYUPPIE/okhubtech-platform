@@ -22,7 +22,7 @@ const primaryNav = [
 ];
 
 const serviceDropdown = [
-  { label: "AI & ML", href: "/expertise/ai-ml" },
+  { label: "AI & ML", href: "/services/ai-machine-learning" },
   { label: "Data Science", href: "/expertise/data-science" },
   { label: "Web Engineering", href: "/expertise/web-engineering" },
   { label: "Robotics", href: "/expertise/robotics" },

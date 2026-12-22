@@ -356,68 +356,6 @@ const pageContent: Record<string, PageContent> = {
     ],
     cta: { label: `Email ${EMAIL}`, href: MAILTO },
   },
-  ai: {
-    badge: "AI & ML Studio",
-    title: "From policy-aligned AI roadmaps to sovereign LLM deployment.",
-    description:
-      "We craft localized models, evaluation harnesses, and operating standards that respect African data residency, language diversity, and cultural nuance.",
-    accent: "from-[#7f00ff] via-[#e100ff] to-[#ff8c37]",
-    highlights: [
-      { label: "Custom LLMs", value: "9", caption: "Arabic, Hausa, Kiswahili, Amharic, Yoruba, and French corpora." },
-      { label: "Edge Sites", value: "42", caption: "AI workloads tuned for hospitals, ports, and mini-grid deployments." },
-      { label: "Responsible AI", value: "100%", caption: "Scorecards covering governance, bias, and audit readiness." },
-    ],
-    sections: [
-      {
-        eyebrow: "Strategy",
-        title: "AI readiness sprints",
-        description:
-          "Policy, data, and infra assessments feed a prioritized backlog spanning copilots, automation, and citizen-facing services.",
-        bullets: [
-          "AI governance charters aligned with continental data policies.",
-          "Capability academies for executives, product teams, and regulators.",
-          "Vendor and open-source stack assessments with TCO modeling.",
-        ],
-      },
-      {
-        eyebrow: "Build",
-        title: "Model engineering",
-        description:
-          "Our ML engineers fine-tune foundation models, build retrieval pipelines, and wire evaluation harnesses for mission-critical use cases.",
-        bullets: [
-          "Domain-adapted LLMs with Guardrails + policy enforcement.",
-          "Speech, vision, and geospatial models for defense, agri, and health.",
-          "Automated evaluation labs with red-teaming and audit trails.",
-        ],
-      },
-      {
-        eyebrow: "Operate",
-        title: "MLOps & assurance",
-        description:
-          "We deploy observability, drift detection, and continuous training loops while keeping data sovereign and secure.",
-        bullets: [
-          "Hybrid cloud, sovereign cloud, and offline-capable options.",
-          "Operational playbooks for regulators and compliance officers.",
-          "Cyber, privacy, and ethics review boards chaired by OKHub.",
-        ],
-      },
-    ],
-    spotlight: {
-      title: "Delivery accelerators",
-      description: "Reusable assets cut launch timelines by half.",
-      items: [
-        { title: "ModelOps control plane", detail: "Opinionated pipelines for training, evaluation, and approvals." },
-        { title: "Multilingual data engine", detail: "Curated corpora across dialects, sectors, and civic datasets." },
-        { title: "AI assurance toolkit", detail: "Bias, fairness, privacy, and safety test suites." },
-        { title: "Edge deployment kits", detail: "Ruggedized hardware + offline orchestration." },
-      ],
-    },
-    resources: [
-      { label: "AI readiness checklist", href: "/contact" },
-      { label: "Book an AI deep-dive", href: "/contact" },
-    ],
-    cta: { label: "Engage AI architects", href: "/contact" },
-  },
   web: {
     badge: "Web Engineering",
     title: "Luxury-grade digital products with African aesthetics and reliability.",
@@ -576,11 +514,6 @@ const PAGE_SEO: Partial<Record<PageKey, { title: string; description: string }>>
     description:
       "Call, WhatsApp or email OKHub Technology in Mokola, Ibadan, for training places, CCTV and access control quotes, kits, or a system you need built.",
   },
-  ai: {
-    title: "AI & Machine Learning Solutions",
-    description:
-      "AI roadmaps, machine learning models and language model deployments for Nigerian businesses and institutions, from OKHub Technology, Ibadan.",
-  },
   web: {
     title: "Web & App Development",
     description:
@@ -596,7 +529,6 @@ const PAGE_SEO: Partial<Record<PageKey, { title: string; description: string }>>
 const PAGE_OG_SLUGS: Partial<Record<PageKey, string>> = {
   about: "about",
   contact: "contact",
-  ai: "ai",
   web: "web",
   robotics: "robotics",
 };

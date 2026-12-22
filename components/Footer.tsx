@@ -20,7 +20,7 @@ const footerLinks = [
     title: "Practices",
     links: [
       { label: "CCTV & Access Control", href: "/services/cctv-surveillance" },
-      { label: "AI & ML", href: "/ai" },
+      { label: "AI & ML", href: "/services/ai-machine-learning" },
       { label: "Data Science", href: "/data" },
       { label: "Web Engineering", href: "/web" },
       { label: "Robotics", href: "/robotics" },

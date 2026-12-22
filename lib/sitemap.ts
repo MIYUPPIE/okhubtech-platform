@@ -21,10 +21,11 @@ const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "/lab": ["lib/lab.ts"],
   "/bootcamp": ["lib/bootcamp.ts"],
   "/products": ["lib/products.ts"],
+  "/services/ai-machine-learning": ["lib/ai.ts", "lib/products.ts"],
 };
 
 /** Top-level routes rendered by the shared app/[page]/page.tsx template. */
-const TEMPLATE_PAGES = new Set(["/about", "/contact", "/ai", "/web", "/robotics"]);
+const TEMPLATE_PAGES = new Set(["/about", "/contact", "/web", "/robotics"]);
 
 /**
  * Source files for one route, most specific first. Every route gets at least
