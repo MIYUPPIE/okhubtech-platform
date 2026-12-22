@@ -23,9 +23,9 @@ const primaryNav = [
 
 const serviceDropdown = [
   { label: "AI & ML", href: "/services/ai-machine-learning" },
-  { label: "Data Science", href: "/expertise/data-science" },
-  { label: "Web Engineering", href: "/expertise/web-engineering" },
-  { label: "Robotics", href: "/expertise/robotics" },
+  { label: "Data Science", href: "/services/data-analytics-science" },
+  { label: "Web Engineering", href: "/services/web-design-development" },
+  { label: "Robotics", href: "/services/robotics-automation" },
 ];
 
 const Header = () => {

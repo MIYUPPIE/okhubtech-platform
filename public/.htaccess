@@ -43,6 +43,12 @@ ErrorDocument 404 /404.html
   # scripts/verify-redirects.mjs fails the build if the two disagree.
   RewriteRule ^ai/?$ /services/ai-machine-learning/ [R=301,L]
   RewriteRule ^expertise/ai-ml/?$ /services/ai-machine-learning/ [R=301,L]
+  RewriteRule ^web/?$ /services/web-design-development/ [R=301,L]
+  RewriteRule ^expertise/web-engineering/?$ /services/web-design-development/ [R=301,L]
+  RewriteRule ^data/?$ /services/data-analytics-science/ [R=301,L]
+  RewriteRule ^expertise/data-science/?$ /services/data-analytics-science/ [R=301,L]
+  RewriteRule ^robotics/?$ /services/robotics-automation/ [R=301,L]
+  RewriteRule ^expertise/robotics/?$ /services/robotics-automation/ [R=301,L]
 </IfModule>
 
 # --- Caching ---------------------------------------------------------------

@@ -1,49 +1,20 @@
 import type { Metadata } from "next";
 
+import PracticePage from "@/components/PracticePage";
+import { practiceById } from "@/lib/practices";
 import { pageMetadata } from "@/lib/seo";
 
+const practice = practiceById("data");
+
 export const metadata: Metadata = pageMetadata({
-  path: "/services/data-analytics-science",
-  title: "Data Analytics & Science",
-  description:
-    "Big data pipelines with realtime dashboards, and advanced science workflows for problems that need real answers.",
-  ogSlug: "services",
-  ogAlt: "Data Analytics & Science at OKHub",
+  path: practice.path,
+  title: practice.title,
+  description: practice.description,
+  ogSlug: practice.ogSlug,
+  ogAlt: `${practice.title} at OKHub`,
 });
 
-
-import Link from "next/link";
-import React from "react";
-
-const DataAnalyticsSciencePage = () => (
-  <main className="container-default py-12">
-    <h1 className="text-4xl font-bold mb-6 text-black dark:text-white">Data Analytics & Science</h1>
-    <section className="mb-8">
-      <p className="text-lg text-black/80 dark:text-white/80 mb-4">
-        Our Data Analytics & Science service empowers organizations to make informed decisions from complex signals. We leverage advanced analytics, machine learning, and scientific workflows to transform raw data into actionable insights.
-      </p>
-      <ul className="list-disc ml-6 text-lg text-black/70 dark:text-white/70 mb-4">
-        <li>Big data pipelines with realtime dashboards</li>
-        <li>Advanced science workflows for deep problem solving</li>
-        <li>Predictive analytics for strategic planning</li>
-        <li>Data visualization and reporting</li>
-        <li>Custom solutions for industry-specific challenges</li>
-        <li>Data governance and security best practices</li>
-      </ul>
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold text-black dark:text-white mb-2">Why Choose Us?</h2>
-        <p className="text-black/70 dark:text-white/70 mb-2">
-          Our team combines domain expertise with technical excellence to deliver analytics solutions that drive growth and innovation. We partner with you to unlock the full potential of your data, ensuring accuracy, reliability, and strategic value.
-        </p>
-      </div>
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold text-black dark:text-white mb-2">Get Started</h2>
-        <p className="text-black/70 dark:text-white/70">
-          Ready to harness the power of your data? <Link href="/contact" className="text-gold-ink underline underline-offset-4 hover:opacity-80">Contact our analytics team</Link>, or read the <Link href="/data" className="text-gold-ink underline underline-offset-4 hover:opacity-80">data practice page</Link> for the projects behind this work.
-        </p>
-      </div>
-    </section>
-  </main>
-);
-
-export default DataAnalyticsSciencePage;
+/** Content in lib/practices.ts; layout in components/PracticePage.tsx. */
+export default function Page() {
+  return <PracticePage practice={practice} />;
+}

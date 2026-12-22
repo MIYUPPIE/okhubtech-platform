@@ -17,8 +17,6 @@ export const TOP_LEVEL_PAGES = [
   "services",
   "portfolio",
   "contact",
-  "web",
-  "robotics",
 ] as const;
 
 /**
@@ -27,7 +25,7 @@ export const TOP_LEVEL_PAGES = [
  * that template paints a permanent black gradient, so anything living in it
  * ignores the light theme.
  */
-export const STANDALONE_PAGES = ["bootcamp", "data", "kits", "lab", "nfc", "products", "schools", "studio"] as const;
+export const STANDALONE_PAGES = ["bootcamp", "kits", "lab", "nfc", "products", "schools", "studio"] as const;
 
 /** Mirrors the directories under app/services/. */
 export const SERVICE_SLUGS = [
@@ -66,11 +64,8 @@ export const PORTFOLIO_SLUGS = [
 export type PortfolioSlug = (typeof PORTFOLIO_SLUGS)[number];
 
 /** Mirrors the directories under app/expertise/. */
-export const EXPERTISE_SLUGS = [
-  "data-science",
-  "robotics",
-  "web-engineering",
-] as const;
+/** Every /expertise page was merged into its /services page; see REDIRECTS. */
+export const EXPERTISE_SLUGS = [] as const;
 
 /**
  * Every publicly indexable route, as a site-root path with a leading slash and
@@ -97,12 +92,18 @@ export const PUBLIC_ROUTES: string[] = [
  * is not exported, and is linked from nowhere on the site;
  * scripts/verify-redirects.mjs checks all three.
  *
- * /ai and /expertise/ai-ml duplicated /services/ai-machine-learning and split
- * its search ranking three ways.
+ * Each practice (AI, web, data, robotics) had three pages on one topic,
+ * splitting its search ranking three ways; the /services page is the one kept.
  */
 export const REDIRECTS: readonly { readonly from: string; readonly to: string }[] = [
   { from: "/ai", to: "/services/ai-machine-learning" },
   { from: "/expertise/ai-ml", to: "/services/ai-machine-learning" },
+  { from: "/web", to: "/services/web-design-development" },
+  { from: "/expertise/web-engineering", to: "/services/web-design-development" },
+  { from: "/data", to: "/services/data-analytics-science" },
+  { from: "/expertise/data-science", to: "/services/data-analytics-science" },
+  { from: "/robotics", to: "/services/robotics-automation" },
+  { from: "/expertise/robotics", to: "/services/robotics-automation" },
 ];
 
 /** Routes that exist in the export but must never be indexed. */

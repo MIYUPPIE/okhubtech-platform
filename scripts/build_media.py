@@ -429,7 +429,7 @@ OG_CARDS: list[OGCardSpec] = [
     OGCardSpec("portfolio", "Portfolio", "Systems we have shipped."),
     OGCardSpec("products", "Products", "Software OKHub has built."),
     OGCardSpec("bootcamp", "Running now", "4IR Bootcamp", photo="video/students-actuator-class-poster.webp"),
-    OGCardSpec("data", "Data & Analytics", "Signals into decisions."),
+    OGCardSpec("data", "Data Analytics & Science", "Models that run on the data you actually have."),
     OGCardSpec("contact", "Get in touch", "Talk to OKHub."),
     OGCardSpec("studio", "The Studio", "The robotics and training floor."),
     OGCardSpec("lab", "Lab", "Research, prototypes and the tools behind our work."),
@@ -445,8 +445,8 @@ OG_CARDS: list[OGCardSpec] = [
     OGCardSpec("portfolio-hydroponics", "Portfolio · Agriculture", "Hydroponics Automation",
                photo="projects/hydroponics/01-schematic.webp"),
     OGCardSpec("ai", "AI & Machine Learning", "Speech, vision and offline AI, built in Ibadan."),
-    OGCardSpec("web", "Web Practice", "Luxury-grade digital products, built for reliability."),
-    OGCardSpec("robotics", "Robotics Practice", "Automation for African terrain and industry."),
+    OGCardSpec("web", "Web & App Development", "Software for the phones and networks people actually have."),
+    OGCardSpec("robotics", "Robotics & Automation", "Machines that move, sense and act, built on our own bench."),
 ]
 
 

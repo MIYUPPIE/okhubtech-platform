@@ -21,9 +21,9 @@ const footerLinks = [
     links: [
       { label: "CCTV & Access Control", href: "/services/cctv-surveillance" },
       { label: "AI & ML", href: "/services/ai-machine-learning" },
-      { label: "Data Science", href: "/data" },
-      { label: "Web Engineering", href: "/web" },
-      { label: "Robotics", href: "/robotics" },
+      { label: "Data Science", href: "/services/data-analytics-science" },
+      { label: "Web Engineering", href: "/services/web-design-development" },
+      { label: "Robotics", href: "/services/robotics-automation" },
     ],
   },
   {

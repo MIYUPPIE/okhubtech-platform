@@ -11,6 +11,9 @@
  * directly; app/sitemap.ts asks git for the dates.
  */
 
+/** What every practice page (components/PracticePage.tsx) is made of. */
+const PRACTICE_SOURCES = ["lib/practices.ts", "components/PracticePage.tsx", "lib/products.ts"];
+
 /** Data files that feed more than one page, keyed by the route they belong to. */
 const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "": ["app/page.tsx", "lib/home.ts", "lib/security.ts", "lib/kits.ts", "lib/nfc.ts", "lib/products.ts"],
@@ -21,11 +24,14 @@ const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "/lab": ["lib/lab.ts"],
   "/bootcamp": ["lib/bootcamp.ts"],
   "/products": ["lib/products.ts"],
-  "/services/ai-machine-learning": ["lib/ai.ts", "lib/products.ts"],
+  "/services/ai-machine-learning": PRACTICE_SOURCES,
+  "/services/web-design-development": PRACTICE_SOURCES,
+  "/services/data-analytics-science": PRACTICE_SOURCES,
+  "/services/robotics-automation": PRACTICE_SOURCES,
 };
 
 /** Top-level routes rendered by the shared app/[page]/page.tsx template. */
-const TEMPLATE_PAGES = new Set(["/about", "/contact", "/web", "/robotics"]);
+const TEMPLATE_PAGES = new Set(["/about", "/contact"]);
 
 /**
  * Source files for one route, most specific first. Every route gets at least

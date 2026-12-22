@@ -106,7 +106,7 @@ export const STATIONS: readonly [Station, ...Station[]] = [
     eyebrow: "Data wall",
     blurb:
       "Rack, pipelines and the boards that read off them. Data that stays in the country it was collected in.",
-    href: "/data",
+    href: "/services/data-analytics-science",
     cta: "See the data practice",
     camera: [4.6, 1.9, -0.9],
     target: [7.2, 1.4, -3.6],

@@ -34,7 +34,7 @@
 import process from "node:process";
 import { checkContrast, checkConflicts, checkGradientOverColour, checkGround, checkGoldText, classNames, findProblems } from "./verify-theme.mjs";
 
-const CONTENT = "app/expertise/data-science/page.tsx";
+const CONTENT = "app/services/networking/page.tsx";
 const COMPONENT = "components/AboutSection.tsx";
 
 const contrastCases = [

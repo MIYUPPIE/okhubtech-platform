@@ -15,7 +15,7 @@ import { knownRoutes } from "./verify-lab.mjs";
 import { checkExport, checkRedirects, readRedirects, readRules } from "./verify-redirects.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
-const COPY = ["lib/site.ts", "lib/products.ts", "public/.htaccess", "components/Header.tsx", "components/Footer.tsx", "app/data/page.tsx"];
+const COPY = ["lib/site.ts", "lib/products.ts", "public/.htaccess", "components/Header.tsx", "components/Footer.tsx", "components/office3d/stations.ts"];
 
 /** Runs fn in a fixture tree after applying edits: [path, from, to] or [path, null, wholeFile]. */
 function inTree(edits, fn) {
@@ -40,8 +40,8 @@ const RULE = "  RewriteRule ^ai/?$ /services/ai-machine-learning/ [R=301,L]\n";
 
 const cases = [
   ["baseline passes", () => inTree([], check), 0],
-  ["REDIRECTS parsed", () => (readRedirects(ROOT).length === 2 ? [] : ["did not parse 2 redirects"]), 0],
-  ["rules parsed", () => (readRules(readFileSync(join(ROOT, "public/.htaccess"), "utf8"))?.length === 2 ? [] : ["did not parse 2 rules"]), 0],
+  ["REDIRECTS parsed", () => (readRedirects(ROOT).length === 8 ? [] : [`parsed ${readRedirects(ROOT).length} redirects, expected 8`]), 0],
+  ["rules parsed", () => (readRules(readFileSync(join(ROOT, "public/.htaccess"), "utf8"))?.length === readRedirects(ROOT).length ? [] : ["rule count differs from REDIRECTS"]), 0],
 
   ["rule missing", () => inTree([["public/.htaccess", RULE, ""]], check), /no 301 from \/ai to/],
   ["rule to the wrong place", () => inTree([["public/.htaccess", RULE, RULE.replace("/services/ai-machine-learning/", "/services/")]], check), /no 301 from \/ai/],
@@ -54,8 +54,11 @@ const cases = [
   ["old page file back", () => inTree([["app/expertise/ai-ml/page.tsx", null, "export default function P() { return null; }\n"]], check), /app\/expertise\/ai-ml\/page.tsx exists/],
   ["header links the old route", () => inTree([["components/Header.tsx", '"/services/ai-machine-learning"', '"/expertise/ai-ml"']], check), /Header.tsx links to \/expertise\/ai-ml/],
   ["footer links the old route", () => inTree([["components/Footer.tsx", 'href: "/services/ai-machine-learning"', 'href: "/ai"']], check), /Footer.tsx links to \/ai/],
-  ["JSX attribute link with slash", () => inTree([["app/data/page.tsx", 'href="/services/ai-machine-learning"', 'href="/ai/"']], check), /page.tsx links to \/ai/],
-  ["a longer path is not a match", () => inTree([["app/data/page.tsx", 'href="/services/ai-machine-learning"', 'href="/aid/"']], check), 0],
+  ["JSX attribute link with slash", () => inTree([["app/fixture/page.tsx", null, '<a href="/ai/">AI</a>']], check), /page.tsx links to \/ai/],
+  ["a longer path is not a match", () => inTree([["app/fixture/page.tsx", null, '<a href="/aid/">x</a><a href="/database/">y</a>']], check), 0],
+  ["an anchor on an old route is caught", () => inTree([["app/fixture/page.tsx", null, '<a href="/data#stack">x</a>']], check), /links to \/data/],
+  ["the 3D station links the old data route", () => inTree([["components/office3d/stations.ts", 'href: "/services/data-analytics-science"', 'href: "/data"']], check), /stations.ts links to \/data/],
+  ["an old /web rule dropped", () => inTree([["public/.htaccess", "  RewriteRule ^web/?$ /services/web-design-development/ [R=301,L]\n", ""]], check), /no 301 from \/web/],
 
   ["exported old page", () => inTree([["out/ai/index.html", null, "<html></html>"], ["out/.htaccess", null, readFileSync(join(ROOT, "public/.htaccess"), "utf8")]], (d) => checkExport(d, join(d, "out"), readRedirects(d))), /was exported/],
   ["old route in sitemap", () => inTree([["out/sitemap.xml", null, "<loc>https://okhubtech.com/ai/</loc>"]], (d) => checkExport(d, join(d, "out"), readRedirects(d))), /sitemap.xml still lists \/ai\//],

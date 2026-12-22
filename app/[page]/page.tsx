@@ -356,124 +356,6 @@ const pageContent: Record<string, PageContent> = {
     ],
     cta: { label: `Email ${EMAIL}`, href: MAILTO },
   },
-  web: {
-    badge: "Web Engineering",
-    title: "Luxury-grade digital products with African aesthetics and reliability.",
-    description:
-      "We craft omni-channel experiences, commerce ecosystems, and digital public services that feel cinematic, performant, and trustworthy.",
-    accent: "from-[#1d976c] via-[#93f9b9] to-[var(--gold-primary)]",
-    highlights: [
-      { label: "Experience Blueprints", value: "50+", caption: "User journeys crafted for citizen, enterprise, and culture brands." },
-      { label: "Performance", value: "<1s", caption: "Median load time across core experiences on 3G networks." },
-      { label: "Accessibility", value: "AA+", caption: "Inclusive standards across language, ability, and connectivity." },
-    ],
-    sections: [
-      {
-        eyebrow: "Product Vision",
-        title: "Narratives, systems, and craft",
-        description:
-          "Strategy partners translate brand purpose or public mandate into modular design languages, content systems, and experimentation roadmaps.",
-        bullets: [
-          "Design research across multiple cities and diasporas.",
-          "Component libraries with localization, dark mode, and offline states.",
-          "Content ops with storytelling, editorial governance, and immersive media.",
-        ],
-      },
-      {
-        eyebrow: "Engineering",
-        title: "Full-stack delivery",
-        description:
-          "We build with Next.js, edge networks, headless CMS, and composable commerce while integrating legacy or sovereign systems.",
-        bullets: [
-          "Streaming, personalization, and AI-assisted customer journeys.",
-          "DevSecOps, automated testing, and observability baked in.",
-          "VR/AR extensions, voice interfaces, and immersive retail.",
-        ],
-      },
-      {
-        eyebrow: "Growth",
-        title: "Lifecycle operations",
-        description:
-          "Cross-functional pods manage experimentation, SEO, performance marketing, and community activation.",
-        bullets: [
-          "Experimentation pipelines with analytics and CRM integration.",
-          "Commerce ops: payments, logistics, local compliance.",
-          "Playbooks for ambassadors, creators, and loyalty ecosystems.",
-        ],
-      },
-    ],
-    resources: [
-      { label: "View flagship builds", href: "/portfolio" },
-      { label: "Brief the studio", href: "/contact" },
-    ],
-    cta: { label: "Launch a digital flagship", href: "/contact" },
-  },
-  robotics: {
-    badge: "Robotics & Intelligent Hardware",
-    title: "Automation built for African terrain, industries, and civic needs.",
-    description:
-      "From agritech to defense, we prototype, test, and deploy rugged hardware integrated with AI, IoT, and cloud orchestration.",
-    accent: "from-[#0f2027] via-[#203a43] to-[#2c5364]",
-    highlights: [
-      { label: "Field Pilots", value: "68", caption: "Across agriculture, mining, healthcare, and mobility." },
-      {
-        label: "Manufacturing Partners",
-        value: "22",
-        caption: "Local fabs, OEM alliances, and rapid prototyping labs.",
-      },
-      { label: "Autonomy Stack", value: "Level 4", caption: "Mission planning, sensor fusion, and control systems." },
-    ],
-    sections: [
-      {
-        eyebrow: "Discovery",
-        title: "Terrain-aware research",
-        description:
-          "We co-create with field operators to understand payload, power, and connectivity constraints before a single chassis is welded.",
-        bullets: [
-          "On-site diagnostics across farms, factories, and ports.",
-          "Safety, compliance, and export-readiness reviews.",
-          "Supply chain modeling for components and servicing.",
-        ],
-      },
-      {
-        eyebrow: "Engineering",
-        title: "Robotics stack",
-        description:
-          "Electrical, mechanical, and software teams iterate on digital twins before fabricating modular hardware ready for harsh environments.",
-        bullets: [
-          "Navigation, perception, and manipulation systems tuned to local conditions.",
-          "Interchangeable payloads for inspection, delivery, and manufacturing.",
-          "Secure command centers with live teleoperation capabilities.",
-        ],
-      },
-      {
-        eyebrow: "Commercialization",
-        title: "Scale and sustain",
-        description:
-          "We secure certifications, structure service models, and train technicians through OKHub academies and partner universities.",
-        bullets: [
-          "Financing models including leasing, PPPs, and revenue share.",
-          "Field maintenance networks and spare-part logistics.",
-          "Export playbooks for other emerging markets.",
-        ],
-      },
-    ],
-    spotlight: {
-      title: "Reference deployments",
-      description: "Sample missions currently in production.",
-      items: [
-        { title: "Agro Swarm", detail: "Autonomous planters, soil analytics, and drone scouting for climate-smart farms." },
-        { title: "Sentry Grid", detail: "Border security and emergency response rovers with mesh comms." },
-        { title: "MedExpress", detail: "Cold-chain delivery bots servicing peri-urban clinics." },
-        { title: "Atlas Mine", detail: "Inspection and haulage robotics operating 24/7 in subterranean environments." },
-      ],
-    },
-    resources: [
-      { label: "Download hardware spec", href: "/contact" },
-      { label: "Tour the mechatronics lab", href: "/contact" },
-    ],
-    cta: { label: "Prototype with OKHub", href: "/contact" },
-  },
 };
 
 type PageKey = keyof typeof pageContent;
@@ -514,23 +396,11 @@ const PAGE_SEO: Partial<Record<PageKey, { title: string; description: string }>>
     description:
       "Call, WhatsApp or email OKHub Technology in Mokola, Ibadan, for training places, CCTV and access control quotes, kits, or a system you need built.",
   },
-  web: {
-    title: "Web & App Development",
-    description:
-      "Websites, web apps and platforms built for Nigerian users and real network conditions, from OKHub Technology, Ibadan.",
-  },
-  robotics: {
-    title: "Robotics & Automation",
-    description:
-      "Robots, automation and IoT systems designed and built in Ibadan for Nigerian industry, agriculture, schools and public services.",
-  },
 };
 
 const PAGE_OG_SLUGS: Partial<Record<PageKey, string>> = {
   about: "about",
   contact: "contact",
-  web: "web",
-  robotics: "robotics",
 };
 
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
