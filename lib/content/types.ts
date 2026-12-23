@@ -4,12 +4,15 @@
  */
 
 import type { BootcampProject } from "@/lib/bootcamp";
+import type { SiteContact } from "@/lib/contact";
 import type { HomeContent } from "@/lib/home";
 import type { Kit } from "@/lib/kits";
 import type { LabItem } from "@/lib/lab";
 import type { Practice } from "@/lib/practices";
+import type { CompanyPages } from "@/lib/pages";
 import type { Product } from "@/lib/products";
 import type { SecurityContent } from "@/lib/security";
+import type { ServicePage } from "@/lib/service-pages";
 
 export type ContentMap = {
   products: readonly Product[];
@@ -19,6 +22,9 @@ export type ContentMap = {
   "bootcamp-projects": readonly BootcampProject[];
   security: SecurityContent;
   home: HomeContent;
+  services: readonly ServicePage[];
+  pages: CompanyPages;
+  site: SiteContact;
 };
 
 export type ContentName = keyof ContentMap;
@@ -32,4 +38,4 @@ export type Loaded<K extends ContentName> = {
   readonly source: "api" | "local";
 };
 
-export const DOCUMENTS: ReadonlySet<ContentName> = new Set<ContentName>(["security", "home"]);
+export const DOCUMENTS: ReadonlySet<ContentName> = new Set<ContentName>(["security", "home", "pages", "site"]);

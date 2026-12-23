@@ -3,6 +3,8 @@ import { ArrowUpRight, Facebook, Instagram, Landmark, Mail, MapPin, MessageCircl
 import SectionHeader from "@/components/site/SectionHeader";
 
 export type Channel = {
+  /** Picks the icon (lib/pages.ts ContactChannel). Without one, the title does. */
+  kind?: string;
   title: string;
   detail: string;
   meta: string;
@@ -21,6 +23,16 @@ const ICONS: Record<string, LucideIcon> = {
   "Bank transfer": Landmark,
 };
 
+const ICONS_BY_KIND: Record<string, LucideIcon> = {
+  email: Mail,
+  phone: Phone,
+  whatsapp: MessageCircle,
+  visit: MapPin,
+  instagram: Instagram,
+  facebook: Facebook,
+  bank: Landmark,
+};
+
 /**
  * Every direct way to reach OKHub, as a plain two-column list on hairlines
  * (docs/design/industrial-clarity.md: lists are rows, not card grids). The
@@ -33,7 +45,7 @@ export default function ChannelGrid({ channels }: { channels: readonly Channel[]
       <SectionHeader id="channels" eyebrow="Contact" title="Direct channels" />
       <ul className="mt-10 grid gap-x-10 border-b border-[#d6d6d1] sm:grid-cols-2 dark:border-white/10">
         {channels.map((channel) => {
-          const Icon = ICONS[channel.title] ?? ArrowUpRight;
+          const Icon = (channel.kind !== undefined ? ICONS_BY_KIND[channel.kind] : undefined) ?? ICONS[channel.title] ?? ArrowUpRight;
           const body = (
             <div className="grid grid-cols-[2rem_1fr_auto] items-start gap-x-4">
               <Icon className="mt-0.5 h-5 w-5 text-black/60 dark:text-white/60" aria-hidden="true" />
@@ -59,7 +71,7 @@ export default function ChannelGrid({ channels }: { channels: readonly Channel[]
             <li
               key={channel.title}
               className={`border-t border-[#d6d6d1] py-7 dark:border-white/10 ${
-                channel.title === "Bank transfer" ? "sm:col-span-2" : ""
+                channel.kind === "bank" || channel.title === "Bank transfer" ? "sm:col-span-2" : ""
               }`}
             >
               {channel.href !== undefined ? (

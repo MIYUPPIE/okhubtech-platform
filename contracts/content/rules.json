@@ -154,6 +154,62 @@
         "flags": "",
         "why": "a typed naira price (use {kitFrom} or {nfcFrom})"
       }
+    ],
+    "services": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}",
+        "flags": "i",
+        "why": "a typed email address (write {email})"
+      },
+      {
+        "pattern": "\\+?234\\d{6,}|\\b0[789]\\d{9}\\b",
+        "flags": "",
+        "why": "a typed phone number (write {phone})"
+      }
+    ],
+    "pages": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}",
+        "flags": "i",
+        "why": "a typed email address (write {email})"
+      },
+      {
+        "pattern": "\\+?234\\d{6,}|\\b0[789]\\d{9}\\b",
+        "flags": "",
+        "why": "a typed phone number (write {phone})"
+      }
+    ],
+    "site": [
+      {
+        "pattern": "okhub\\.tech\\b",
+        "flags": "i",
+        "why": "the okhub.tech domain, which OKHub does not own"
+      },
+      {
+        "pattern": "\\+?234[\\s-]?808[\\s-]?113[\\s-]?0222",
+        "flags": "",
+        "why": "the retired second phone number"
+      }
     ]
   },
   "tokens": {
@@ -171,6 +227,25 @@
       "location",
       "phone",
       "email"
+    ],
+    "pages": [
+      "productCount",
+      "sectorCount",
+      "sectors",
+      "bootcampCount",
+      "guideSize",
+      "email",
+      "phone",
+      "location",
+      "locationShort",
+      "bankName",
+      "bankAccountName",
+      "bankAccountNumber",
+      "mailto",
+      "tel",
+      "whatsapp",
+      "instagram",
+      "facebook"
     ]
   }
 }

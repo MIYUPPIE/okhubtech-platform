@@ -109,6 +109,9 @@ final class ContentValidator
             'security' => $this->securityRules($data),
             'home' => $this->homeRules($data),
             'products' => $this->productRules($data),
+            'services' => $this->servicePageRules($data),
+            'pages' => $this->companyPagesRules($data),
+            'site' => $this->siteContactRules($data),
             default => [],
         };
     }
@@ -162,6 +165,113 @@ final class ContentValidator
         }
 
         return array_values(array_unique($problems));
+    }
+
+    /**
+     * One of the six older service pages. Mirrors checkServicePages in the
+     * site's scripts/verify-pages.mjs; whether a linked page exists needs the
+     * site's route list, so the build checks that.
+     *
+     * @return list<string>
+     */
+    private function servicePageRules(array $page): array
+    {
+        $problems = [];
+        foreach (array_count_values($page['offers']) as $offer => $count) {
+            if ($count > 1) {
+                $problems[] = "offers: \"{$offer}\" appears twice";
+            }
+        }
+        foreach ($page['notes'] ?? [] as $i => $note) {
+            preg_match_all('/\[([^\]]+)\]\(([^)\s]*)\)/', $note['body'], $m, PREG_SET_ORDER);
+            foreach ($m as [, $label, $href]) {
+                if (! str_starts_with($href, '/')) {
+                    $problems[] = "notes[{$i}]: [{$label}]({$href}) must link to a page on this site, e.g. (/contact)";
+                }
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * The /about and /contact document. Mirrors checkCompanyPages in the
+     * site's scripts/verify-pages.mjs.
+     *
+     * @return list<string>
+     */
+    private function companyPagesRules(array $doc): array
+    {
+        $problems = [];
+        $known = $this->rules()['tokens']['pages'] ?? [];
+        $linkTokens = ['mailto', 'tel', 'whatsapp', 'instagram', 'facebook'];
+
+        $walk = function (mixed $value, string $path) use (&$walk, &$problems, $known, $linkTokens): void {
+            if (is_array($value)) {
+                foreach ($value as $key => $inner) {
+                    $walk($inner, $path === '' ? (string) $key : "{$path}.{$key}");
+                }
+
+                return;
+            }
+            if (! is_string($value)) {
+                return;
+            }
+            $isHref = str_ends_with($path, '.href');
+            preg_match_all('/\{([^{}]*)\}/', $value, $m);
+            foreach ($m[1] as $name) {
+                if (! in_array($name, $known, true)) {
+                    $problems[] = "{$path}: {{$name}} is not a known value; use one of {".implode('}, {', $known).'}';
+                } elseif (in_array($name, $linkTokens, true) && ! $isHref) {
+                    $problems[] = "{$path}: {{$name}} is a link; put it in a link field";
+                }
+            }
+        };
+        $walk($doc, '');
+
+        $dupes = static function (string $label, array $values) use (&$problems): void {
+            foreach (array_count_values(array_map('strval', $values)) as $value => $count) {
+                if ($count > 1) {
+                    $problems[] = "{$label}: \"{$value}\" appears twice";
+                }
+            }
+        };
+        foreach (['about', 'contact'] as $key) {
+            $page = $doc[$key];
+            $dupes("{$key}.highlights", array_column($page['highlights'], 'label'));
+            $dupes("{$key}.sections", array_column($page['sections'], 'title'));
+            $dupes("{$key}.resources", array_column($page['resources'], 'label'));
+            if ($page['cta']['href'] === $page['secondaryCta']['href']) {
+                $problems[] = "{$key}: both buttons open the same link";
+            }
+        }
+        $dupes('about.story.statements', array_column($doc['about']['story']['statements'], 'heading'));
+        $dupes('about.story.signals', array_column($doc['about']['story']['signals'], 'title'));
+        $dupes('contact.channels', array_column($doc['contact']['channels'], 'kind'));
+        $dupes('contact.channels', array_column($doc['contact']['channels'], 'title'));
+        $dupes('contact.form.options', array_column($doc['contact']['form']['options'], 'value'));
+        $dupes('contact.form.options', array_column($doc['contact']['form']['options'], 'label'));
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * The contact details the site applies at build. Mirrors
+     * checkSiteContact in the site's scripts/verify-pages.mjs.
+     *
+     * @return list<string>
+     */
+    private function siteContactRules(array $doc): array
+    {
+        $digits = static fn (string $s): string => (string) preg_replace('/\D/', '', $s);
+        if ($digits($doc['phoneDisplay']) !== $digits($doc['phoneE164'])) {
+            return ["phoneDisplay: \"{$doc['phoneDisplay']}\" is not the same number as phoneE164 \"{$doc['phoneE164']}\""];
+        }
+        if (str_starts_with($doc['phoneDisplay'], '+') !== str_starts_with($doc['phoneE164'], '+')) {
+            return ['phoneDisplay: show the number with its country code, as dialled'];
+        }
+
+        return [];
     }
 
     /** @return list<string> */

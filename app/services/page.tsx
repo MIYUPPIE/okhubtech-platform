@@ -106,7 +106,15 @@ const featured = services.find((s) => s.href === CCTV_HREF);
 const practiceTiles = services.filter((s) => groupsOf(s.href).length > 0);
 const otherTiles = services.filter((s) => s.href !== CCTV_HREF && groupsOf(s.href).length === 0);
 
-const ordered = [...(featured === undefined ? [] : [featured]), ...practiceTiles, ...otherTiles];
+// The six older services take their title and line from the admin's
+// "services" content (lib/service-pages.ts), the same copy their pages show.
+const servicePages = new Map(getContent("services").data.map((p) => [`/services/${p.slug}`, p]));
+const withPageCopy = (s: Service): Service => {
+  const page = servicePages.get(s.href);
+  return page === undefined ? s : { ...s, title: page.title, description: page.tagline };
+};
+
+const ordered = [...(featured === undefined ? [] : [featured]), ...practiceTiles, ...otherTiles.map(withPageCopy)];
 const anchor = (href: string) => href.replace("/services/", "");
 
 function ServiceRow({ service, index }: { service: Service; index: number }) {

@@ -1,0 +1,506 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CompanyPages",
+  "definitions": {
+    "CompanyPages": {
+      "type": "object",
+      "properties": {
+        "about": {
+          "$ref": "#/definitions/AboutPage"
+        },
+        "contact": {
+          "$ref": "#/definitions/ContactPage"
+        }
+      },
+      "required": [
+        "about",
+        "contact"
+      ],
+      "additionalProperties": false
+    },
+    "AboutPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "photo": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "description": "A file under public/media/.",
+              "pattern": "^/media/.+\\.(webp|jpg|jpeg|png|avif)$"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 10
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "caption": {
+              "type": "string",
+              "minLength": 5
+            }
+          },
+          "required": [
+            "src",
+            "alt",
+            "eyebrow",
+            "caption"
+          ],
+          "additionalProperties": false,
+          "description": "The hero picture."
+        },
+        "story": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "body": {
+              "type": "string",
+              "minLength": 40
+            },
+            "statements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "heading": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "heading",
+                  "detail"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Mission, vision and the like.",
+              "minItems": 1
+            },
+            "signals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "copy": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "copy"
+                ],
+                "additionalProperties": false
+              },
+              "description": "What makes OKHub different, numbered.",
+              "minItems": 1
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "body",
+            "statements",
+            "signals"
+          ],
+          "additionalProperties": false,
+          "description": "The story section under the two lists."
+        },
+        "closing": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "contactLabel": {
+              "type": "string",
+              "description": "The second button, to /contact.",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "title",
+            "contactLabel"
+          ],
+          "additionalProperties": false,
+          "description": "The closing panel. Its first button is the page's main button."
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Browser tab and search result title, before \" | OKHub Technology\".",
+              "minLength": 2,
+              "maxLength": 45
+            },
+            "description": {
+              "type": "string",
+              "description": "Search result snippet. Takes effect on the next build.",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "badge": {
+          "type": "string",
+          "description": "Small line above the heading.",
+          "minLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 10
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20
+        },
+        "cta": {
+          "$ref": "#/definitions/PageLink"
+        },
+        "secondaryCta": {
+          "$ref": "#/definitions/PageLink"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PageFigure"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PageSection"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PageLink"
+          },
+          "description": "\"Keep reading\" rows."
+        }
+      },
+      "required": [
+        "badge",
+        "closing",
+        "cta",
+        "description",
+        "highlights",
+        "photo",
+        "resources",
+        "secondaryCta",
+        "sections",
+        "seo",
+        "story",
+        "title"
+      ]
+    },
+    "PageLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "href": {
+          "type": "string",
+          "description": "A page on this site (/products), a file under public/, or one of {mailto}, {tel}, {whatsapp}, {instagram}, {facebook}.",
+          "pattern": "^(/|\\{(mailto|tel|whatsapp|instagram|facebook)\\}$)"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "additionalProperties": false,
+      "description": "A button or row link."
+    },
+    "PageFigure": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "value": {
+          "type": "string",
+          "description": "Use a token for a count or a contact detail, e.g. {productCount}, {phone}.",
+          "minLength": 1
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 2
+        },
+        "href": {
+          "type": "string",
+          "description": "Makes the row a link. Leave out for none.",
+          "pattern": "^(/|\\{(mailto|tel|whatsapp|instagram|facebook)\\}$)"
+        }
+      },
+      "required": [
+        "label",
+        "value",
+        "caption"
+      ],
+      "additionalProperties": false,
+      "description": "A large value with a label and a caption: the about figures, the contact hero rows."
+    },
+    "PageSection": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "minLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20
+        },
+        "bullets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "eyebrow",
+        "title",
+        "description",
+        "bullets"
+      ],
+      "additionalProperties": false,
+      "description": "A heading, a paragraph and numbered points."
+    },
+    "ContactPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "whatsappMessage": {
+          "type": "string",
+          "description": "The message WhatsApp opens with, wherever {whatsapp} links. The site adds one space after it, so the visitor carries on typing.",
+          "minLength": 5
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 20
+            },
+            "fallback": {
+              "type": "string",
+              "description": "Starts the line that offers the email address and phone number instead.",
+              "minLength": 5
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "PARTNER",
+                      "ENROLL",
+                      "SUPPORT"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 10
+                  }
+                },
+                "required": [
+                  "value",
+                  "label",
+                  "summary"
+                ],
+                "additionalProperties": false
+              },
+              "description": "What the message is about. The value is what the API files it under.",
+              "minItems": 1,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "fallback",
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "The message form (also on /studio). Its field names are the API's and stay fixed."
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ContactChannel"
+          },
+          "description": "\"Direct channels\".",
+          "minItems": 1
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Browser tab and search result title, before \" | OKHub Technology\".",
+              "minLength": 2,
+              "maxLength": 45
+            },
+            "description": {
+              "type": "string",
+              "description": "Search result snippet. Takes effect on the next build.",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "badge": {
+          "type": "string",
+          "description": "Small line above the heading.",
+          "minLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 10
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20
+        },
+        "cta": {
+          "$ref": "#/definitions/PageLink"
+        },
+        "secondaryCta": {
+          "$ref": "#/definitions/PageLink"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PageFigure"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PageSection"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PageLink"
+          },
+          "description": "\"Keep reading\" rows."
+        }
+      },
+      "required": [
+        "badge",
+        "channels",
+        "cta",
+        "description",
+        "form",
+        "highlights",
+        "resources",
+        "secondaryCta",
+        "sections",
+        "seo",
+        "title",
+        "whatsappMessage"
+      ]
+    },
+    "ContactChannel": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "email",
+            "phone",
+            "whatsapp",
+            "visit",
+            "instagram",
+            "facebook",
+            "bank"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 2
+        },
+        "meta": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "detail",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "description": "A way to reach OKHub; the kind picks the icon and the link."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/pages.schema.json",
+  "title": "About and Contact pages"
+}

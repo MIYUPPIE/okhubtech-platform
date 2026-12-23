@@ -233,6 +233,44 @@ for (const [input, want] of unitCases) {
   }
 }
 
+// The admin-editable form: values typed once, as fields of CONTACT_DEFAULTS,
+// and exported from the applied copy. The gate must read the same truth and
+// still catch a second copy of it.
+{
+  const root = mkdtempSync(join(tmpdir(), "contact-gate-"));
+  const problems = [];
+  try {
+    write(
+      root,
+      "lib/contact.ts",
+      [
+        "export const CONTACT_DEFAULTS = {",
+        '  email: "info@okhubtech.com",',
+        '  phoneE164: "+2349069958990",',
+        '  phoneDisplay: "+234 906 995 8990",',
+        '  location: "Mokola, Ibadan, Oyo State, Nigeria",',
+        '  locationShort: "Ibadan, Nigeria",',
+        '  facebook: "https://www.facebook.com/okhubtech",',
+        '  instagram: "https://www.instagram.com/okhubtech",',
+        '  bank: { name: "Paystack MFB", accountName: "OKHUB TECHNOLOGY", accountNumber: "0102106463" },',
+        "};",
+        "export const EMAIL = SITE_CONTACT.email;",
+      ].join("\n"),
+    );
+    const truth = readSourceOfTruth(root);
+    if (truth.EMAIL !== "info@okhubtech.com" || truth.PHONE_E164 !== "+2349069958990" || truth.LOCATION_SHORT !== "Ibadan, Nigeria") {
+      problems.push(`read ${JSON.stringify(truth)}`);
+    }
+    if (truth.BANK.accountNumber !== "0102106463") problems.push("bank account number not read");
+    write(root, "components/Thing.tsx", 'export const X = () => "+234 906 995 8990";');
+    if (!findViolations(root).some((v) => v.literal === "+234 906 995 8990")) problems.push("a second copy of the display number was not caught");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  if (problems.length) failed.push({ name: "CONTACT_DEFAULTS form is read and enforced", problems });
+  else passed += 1;
+}
+
 // Finally: the real repository must be clean.
 {
   const violations = findViolations(new URL("..", import.meta.url).pathname.replace(/\/$/, ""));
@@ -240,7 +278,7 @@ for (const [input, want] of unitCases) {
   else failed.push({ name: "repository is clean", problems: violations.map((v) => `${v.file}: ${v.literal}`) });
 }
 
-const total = cases.length + unitCases.length + 3;
+const total = cases.length + unitCases.length + 4;
 if (failed.length === 0) {
   console.log(`PASS  ${passed}/${total} contact-detail tests`);
   process.exit(0);

@@ -45,6 +45,9 @@ Three promises hold the design together:
 | bootcamp-projects | collection | yes | /bootcamp, /studio, /schools |
 | security | document | n/a | /services/cctv-surveillance |
 | home | document | n/a | the whole of /: hero, lanes, CCTV band, order cards, numbers, office, services, reels heading, FAQ, closing panel, search title |
+| services | collection | no (each is a route) | /services/{3d-technologies,cybersecurity,digital-marketing,drone-technology,networking,renewable-energy}, and their title and line on /services |
+| pages | document | n/a | /about and /contact: hero, figures, the two lists, the story, the message form (also on /studio), direct channels, further reading, search titles |
+| site | document | n/a | the contact details on every page (phone, email, address, social pages, bank details), applied at the next build |
 
 The home page never takes a typed price or count. Copy writes a token such
 as `From {kitFrom}` and the site fills it from the catalogue; the numbers
@@ -56,6 +59,23 @@ and the build keeps the last good copy. The line above the headline is
 optional: clear the field and the page shows none. The search title and
 description take effect on the next build; everything else also updates
 on the live page within a minute.
+
+/about and /contact follow the same rule: counts and contact details are
+`{tokens}` (`{productCount}`, `{phone}`, `{email}`, listed under each box and
+generated from `PAGE_TOKENS` in `lib/pages.ts`), and a link is a page on the
+site, a file under `public/`, or one of `{mailto}`, `{tel}`, `{whatsapp}`,
+`{instagram}`, `{facebook}`. A note on a service page links with
+`[label](/path)`. The gate for all three is `scripts/verify-pages.mjs`.
+
+The contact details ("site") are not refreshed in the browser: they sit in
+every page, the footer, the search engines' business data and the NFC order
+PDF. The prebuild sync checks the API's copy (schema, the display number is
+the dialled number, no retired number or okhub.tech address), writes it to
+`.content/snapshot.json`, `next.config.ts` passes it to the build as
+`OKHUB_SITE_CONTACT`, and `lib/contact.ts` applies it. With no API or a
+refused copy the build uses `CONTACT_DEFAULTS` in `lib/contact.ts`, which
+stays the only place a contact detail is typed (`scripts/verify-contact.mjs`).
+After changing them, rebuild and redeploy the site.
 
 Keys (slug or id) are locked after creation: URLs, photos and
 cross-references point at them.

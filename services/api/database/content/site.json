@@ -1,0 +1,14 @@
+{
+  "email": "info@okhubtech.com",
+  "phoneE164": "+2349069958990",
+  "phoneDisplay": "+234 906 995 8990",
+  "location": "Mokola, Ibadan, Oyo State, Nigeria",
+  "locationShort": "Ibadan, Nigeria",
+  "facebook": "https://www.facebook.com/okhubtech",
+  "instagram": "https://www.instagram.com/okhubtech",
+  "bank": {
+    "name": "Paystack MFB",
+    "accountName": "OKHUB TECHNOLOGY",
+    "accountNumber": "0102106463"
+  }
+}

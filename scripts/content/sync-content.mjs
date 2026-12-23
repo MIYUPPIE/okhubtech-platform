@@ -79,6 +79,20 @@ export async function gateProblems(name, data, root = ROOT, context = {}) {
       for (const slug of context.productSlugs ?? []) routes.add(`/products/${slug}`);
       return checkHomeDocument(data, routes, Object.keys(HOME_TOKENS));
     }
+    case "services": {
+      const { checkServicePages, contextFor } = await gate("verify-pages.mjs");
+      return checkServicePages(data, await contextFor(root));
+    }
+    case "pages": {
+      const { checkCompanyPages, contextFor } = await gate("verify-pages.mjs");
+      const ctx = await contextFor(root);
+      for (const slug of context.productSlugs ?? []) ctx.routes.add(`/products/${slug}`);
+      return checkCompanyPages(data, ctx);
+    }
+    case "site": {
+      const { checkSiteContact } = await gate("verify-pages.mjs");
+      return checkSiteContact(data);
+    }
     default:
       return [];
   }

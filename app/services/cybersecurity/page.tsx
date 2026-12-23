@@ -1,35 +1,25 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
 
-import LegacyServicePage from "@/components/services/LegacyServicePage";
+import LegacyServiceLive from "@/components/services/LegacyServiceLive";
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { servicePageBySlug } from "@/lib/service-pages";
 
-const DESCRIPTION =
-  "Threat modelling, SOC design and zero-trust architecture, plus resilience testing for national-scale platforms.";
+// The admin's copy from the build snapshot when it has this page, else the
+// copy in lib/service-pages.ts. The page body refreshes it again after load.
+const services = getContent("services");
+const fallback = servicePageBySlug("cybersecurity");
+const service = services.data.find((s) => s.slug === fallback.slug) ?? fallback;
 
 export const metadata: Metadata = pageMetadata({
-  path: "/services/cybersecurity",
-  title: "Cybersecurity",
-  description: DESCRIPTION,
+  path: `/services/${service.slug}`,
+  title: service.title,
+  description: service.description,
   ogSlug: "services",
-  ogAlt: "Cybersecurity at OKHub",
+  ogAlt: `${service.title} at OKHub`,
 });
 
-/** Copy as the page has always carried it; layout in components/services/LegacyServicePage.tsx. */
+/** Copy in lib/service-pages.ts and the admin ("services"); layout in components/services/LegacyServicePage.tsx. */
 export default function CybersecurityPage() {
-  return (
-    <LegacyServicePage
-      service={{
-        title: "Cybersecurity",
-        path: "/services/cybersecurity",
-        description: DESCRIPTION,
-        tagline: "Secure-by-design posture.",
-        icon: ShieldCheck,
-        offers: [
-          "Threat modeling, SOC design, and zero-trust",
-          "Resilience testing for national platforms",
-        ],
-      }}
-    />
-  );
+  return <LegacyServiceLive slug={service.slug} initial={services} fallback={service} />;
 }

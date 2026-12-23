@@ -73,6 +73,35 @@
       "export": "HOME",
       "gate": "home",
       "creatable": false
+    },
+    "services": {
+      "kind": "collection",
+      "label": "Service pages",
+      "type": "ServicePagesItem",
+      "key": "slug",
+      "titleField": "title",
+      "module": "lib/service-pages.ts",
+      "export": "SERVICE_PAGES",
+      "gate": "pages",
+      "creatable": false
+    },
+    "pages": {
+      "kind": "document",
+      "label": "About and Contact pages",
+      "type": "CompanyPagesDocument",
+      "module": "lib/pages.ts",
+      "export": "PAGES",
+      "gate": "pages",
+      "creatable": false
+    },
+    "site": {
+      "kind": "document",
+      "label": "Contact details",
+      "type": "SiteDocument",
+      "module": "lib/contact.ts",
+      "export": "CONTACT_DEFAULTS",
+      "gate": "pages",
+      "creatable": false
     }
   }
 }

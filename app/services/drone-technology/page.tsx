@@ -1,35 +1,25 @@
 import type { Metadata } from "next";
-import { Plane } from "lucide-react";
 
-import LegacyServicePage from "@/components/services/LegacyServicePage";
+import LegacyServiceLive from "@/components/services/LegacyServiceLive";
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { servicePageBySlug } from "@/lib/service-pages";
 
-const DESCRIPTION =
-  "Aerial intelligence and training: surveys, inspections and precision agriculture, plus certified pilot training.";
+// The admin's copy from the build snapshot when it has this page, else the
+// copy in lib/service-pages.ts. The page body refreshes it again after load.
+const services = getContent("services");
+const fallback = servicePageBySlug("drone-technology");
+const service = services.data.find((s) => s.slug === fallback.slug) ?? fallback;
 
 export const metadata: Metadata = pageMetadata({
-  path: "/services/drone-technology",
-  title: "Drone Technology",
-  description: DESCRIPTION,
+  path: `/services/${service.slug}`,
+  title: service.title,
+  description: service.description,
   ogSlug: "services",
-  ogAlt: "Drone Technology at OKHub",
+  ogAlt: `${service.title} at OKHub`,
 });
 
-/** Copy as the page has always carried it; layout in components/services/LegacyServicePage.tsx. */
+/** Copy in lib/service-pages.ts and the admin ("services"); layout in components/services/LegacyServicePage.tsx. */
 export default function DroneTechnologyPage() {
-  return (
-    <LegacyServicePage
-      service={{
-        title: "Drone Technology",
-        path: "/services/drone-technology",
-        description: DESCRIPTION,
-        tagline: "Aerial intelligence + training.",
-        icon: Plane,
-        offers: [
-          "Surveys, inspections, precision agriculture",
-          "Certified training for professional pilots",
-        ],
-      }}
-    />
-  );
+  return <LegacyServiceLive slug={service.slug} initial={services} fallback={service} />;
 }
