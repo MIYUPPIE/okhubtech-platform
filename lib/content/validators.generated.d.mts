@@ -7,3 +7,7 @@ export declare const validate_practices: Validator;
 export declare const validate_bootcamp_projects: Validator;
 export declare const validate_security: Validator;
 export declare const validate_home: Validator;
+export declare const validate_nfc: Validator;
+export declare const validate_bootcamp: Validator;
+export declare const validate_schools: Validator;
+export declare const validate_studio: Validator;

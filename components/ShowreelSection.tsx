@@ -1,6 +1,7 @@
 import MediaFrame from "@/components/media/MediaFrame";
 import VideoLoop from "@/components/media/VideoLoop";
 import { BRANDED_SHOWREEL, WORKBENCH_LOOP } from "@/lib/media";
+import type { StudioContent } from "@/lib/studio";
 
 /**
  * The branded showreel leads: it is the one clip OKHub produced as marketing,
@@ -15,18 +16,18 @@ import { BRANDED_SHOWREEL, WORKBENCH_LOOP } from "@/lib/media";
  * loop that stops when it scrolls out of view and stays on its poster for
  * reduced motion.
  */
-const ShowreelSection = () => (
+const ShowreelSection = ({ copy }: { copy: StudioContent["showreel"] }) => (
   <section className="container-default section-shell" aria-labelledby="showreel">
     <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
       <div className="flex flex-col lg:col-span-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">In the classroom</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{copy.eyebrow}</p>
         <h2
           id="showreel"
           className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
         >
-          Taught with hardware in hand.
+          {copy.title}
         </h2>
-        <p className="mt-4 text-lg text-black/65 dark:text-white/65">Sound on for the showreel.</p>
+        <p className="mt-4 text-lg text-black/65 dark:text-white/65">{copy.intro}</p>
         <div className="relative mt-8 aspect-[16/10] overflow-hidden rounded-xl bg-black/90 lg:mt-auto">
           <VideoLoop item={WORKBENCH_LOOP} fill />
         </div>

@@ -37,7 +37,7 @@ const with_ = (key, value) => ({ ...base(), [key]: value });
 function wiring(edit) {
   const dir = mkdtempSync(join(tmpdir(), "verify-security-"));
   try {
-    for (const p of ["app/services/cctv-surveillance/page.tsx", "app/services/page.tsx", "components/ServicesSection.tsx", "lib/site.ts"]) {
+    for (const p of ["app/services/cctv-surveillance/page.tsx", "app/services/page.tsx", "lib/studio.ts", "lib/site.ts"]) {
       cpSync(join(ROOT, p), join(dir, p), { recursive: true });
     }
     if (edit) {
@@ -116,8 +116,8 @@ const cases = [
   ["page stops importing data", () => wiring(["app/services/cctv-surveillance/page.tsx", 'from "@/lib/security"', 'from "@/lib/other"']), /does not import/],
   ["page loses a section", () => wiring(["app/services/cctv-surveillance/page.tsx", 'id="purchase"', 'id="buy"']), /no #purchase section/],
   ["index keeps old name", () => wiring(["app/services/page.tsx", 'title: "CCTV & Access Control"', 'title: "CCTV & Surveillance"']), /does not list/],
-  ["catalog keeps old name", () => wiring(["components/ServicesSection.tsx", 'title: "CCTV & Access Control"', 'title: "CCTV & Surveillance"']), /still says|does not list/],
-  ["catalog slug map breaks", () => wiring(["components/ServicesSection.tsx", '"CCTV & Access Control": "cctv-surveillance"', '"CCTV": "cctv-surveillance"']), /slugMap/],
+  ["catalog keeps old name", () => wiring(["lib/studio.ts", 'title: "CCTV & Access Control"', 'title: "CCTV & Surveillance"']), /still says|does not list/],
+  ["catalog link breaks", () => wiring(["lib/studio.ts", 'href: "/services/cctv-surveillance"', 'href: "/services/cctv"']), /does not link/],
   ["slug removed from site", () => wiring(["lib/site.ts", '  "cctv-surveillance",\n', ""]), /SERVICE_SLUGS/],
 ];
 

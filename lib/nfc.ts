@@ -8,9 +8,16 @@
  * PRICES: whole naira, per-form quantity price breaks anchored to Nigerian
  * listings seen in Nov 2026 (Quikprint metal NFC N11,500 / N9,500 / N6,000 at
  * 50 / 100 / 250+, Hazken printed PVC about N3,000 a card per 100, Jumia blank
- * NFC about N500). Edit PRICING below and nothing else; the page, the PDF and
- * the gate follow. The gate fails on a fractional price or a price break that
- * costs more than the one before it.
+ * NFC about N500). The prices and the page copy are one content document,
+ * "nfc" (NFC below is its seed): the admin edits it under Site content > NFC
+ * cards page. The page, the PDF and the WhatsApp caption all price from the
+ * one copy the page accepted (Order.catalogue), so they always agree. The
+ * gate, the API and the page (pricingProblems) refuse a fractional price, a
+ * break that costs more than the one before it, or a form left unpriced.
+ *
+ * What is NOT editable, because it is physics or wiring rather than copy:
+ * card sizes (FORM_SHAPES), chip memory (CHIP_SPECS), which forms take which
+ * extra (EXTRA_FORMS), the tap actions, delivery options and promises.
  *
  * NDEF: memoryReport() sizes what each tap action writes to the chip, byte for
  * byte, and checks it against NTAG213/215/216 so an order that cannot fit is
@@ -30,36 +37,42 @@ export type ActionId = "website" | "contact" | "whatsapp" | "wifi" | "social" | 
 export type ExtraId = "serial" | "hole" | "magstripe";
 export type DesignBy = "self" | "okhub";
 
-export type Form = {
-  id: FormId;
-  label: string;
-  blurb: string;
+/** The physical card: what the designer draws and the PDF prints. Fixed in code, not in the admin. */
+export type FormShape = {
   /** Printed face size in millimetres. */
   widthMm: number;
   heightMm: number;
   shape: "rect" | "circle";
   /** Corner radius in mm for rect shapes. */
   radiusMm: number;
+};
+
+export const FORM_SHAPES: Readonly<Record<FormId, FormShape>> = {
+  "pvc-card": { widthMm: 85.6, heightMm: 54, shape: "rect", radiusMm: 3.2 },
+  "wood-card": { widthMm: 85.6, heightMm: 54, shape: "rect", radiusMm: 3.2 },
+  "metal-card": { widthMm: 85.6, heightMm: 54, shape: "rect", radiusMm: 3.2 },
+  keyfob: { widthMm: 40, heightMm: 30, shape: "rect", radiusMm: 5 },
+  sticker: { widthMm: 35, heightMm: 35, shape: "circle", radiusMm: 0 },
+  wristband: { widthMm: 60, heightMm: 20, shape: "rect", radiusMm: 4 },
+};
+
+/** A form as the page, the designer and the PDF use it: the admin's copy joined to its shape. */
+export type Form = FormShape & {
+  id: FormId;
+  label: string;
+  blurb: string;
   /** Fewest units we will make of this form. */
   minQty: number;
 };
 
-export const FORMS: readonly Form[] = [
-  { id: "pvc-card", label: "PVC card", blurb: "Standard bank-card size. The everyday choice.", widthMm: 85.6, heightMm: 54, shape: "rect", radiusMm: 3.2, minQty: 5 },
-  { id: "wood-card", label: "Wooden card", blurb: "Laser-engraved bamboo. Warm, premium feel.", widthMm: 85.6, heightMm: 54, shape: "rect", radiusMm: 3.2, minQty: 5 },
-  { id: "metal-card", label: "Metal card", blurb: "Brushed steel, engraved. Executive grade.", widthMm: 85.6, heightMm: 54, shape: "rect", radiusMm: 3.2, minQty: 2 },
-  { id: "keyfob", label: "Key fob", blurb: "Hangs on a key ring. Access control and loyalty.", widthMm: 40, heightMm: 30, shape: "rect", radiusMm: 5, minQty: 10 },
-  { id: "sticker", label: "Round sticker", blurb: "35 mm adhesive tag for phones, desks and products.", widthMm: 35, heightMm: 35, shape: "circle", radiusMm: 0, minQty: 10 },
-  { id: "wristband", label: "Wristband", blurb: "Silicone band for events and gyms.", widthMm: 60, heightMm: 20, shape: "rect", radiusMm: 4, minQty: 20 },
+/** NTAG chip capacities are physics, not copy: memoryReport() counts against them. Smallest first. */
+export const CHIP_SPECS: readonly { id: ChipId; label: string; bytes: number }[] = [
+  { id: "ntag213", label: "NTAG213", bytes: 144 },
+  { id: "ntag215", label: "NTAG215", bytes: 504 },
+  { id: "ntag216", label: "NTAG216", bytes: 888 },
 ];
 
 export type Chip = { id: ChipId; label: string; bytes: number; blurb: string };
-
-export const CHIPS: readonly Chip[] = [
-  { id: "ntag213", label: "NTAG213", bytes: 144, blurb: "One link or a short text. Cheapest." },
-  { id: "ntag215", label: "NTAG215", bytes: 504, blurb: "A full contact card or a longer message." },
-  { id: "ntag216", label: "NTAG216", bytes: 888, blurb: "Most memory. Rich contact cards and Wi-Fi." },
-];
 
 export type ActionField = { key: string; label: string; placeholder: string; optional?: boolean };
 
@@ -91,15 +104,17 @@ export const ACTIONS: readonly { id: ActionId; label: string; placeholder: strin
 ];
 
 /** Which forms can take each extra. A stripe needs a flat card body; a hole needs a card or fob that is not already drilled. */
-export const EXTRAS: readonly { id: ExtraId; label: string; blurb: string; forms: readonly FormId[] }[] = [
-  { id: "serial", label: "Printed serial numbers", blurb: "A unique number on every card, for tracking.", forms: ["pvc-card", "wood-card", "metal-card", "keyfob", "sticker", "wristband"] },
-  { id: "hole", label: "Punched hole", blurb: "For lanyards. Slot or round hole near the top edge.", forms: ["pvc-card", "wood-card", "metal-card"] },
-  { id: "magstripe", label: "Magnetic stripe", blurb: "A stripe on the back that swipe readers can read, as well as the tap chip. You give us the number to encode.", forms: ["pvc-card"] },
-];
+export const EXTRA_FORMS: Readonly<Record<ExtraId, readonly FormId[]>> = {
+  serial: ["pvc-card", "wood-card", "metal-card", "keyfob", "sticker", "wristband"],
+  hole: ["pvc-card", "wood-card", "metal-card"],
+  magstripe: ["pvc-card"],
+};
+
+export type Extra = { id: ExtraId; label: string; blurb: string; forms: readonly FormId[] };
 
 /** Extras that are real for this form, de-duplicated. Anything else the selection carries is ignored. */
 export const activeExtras = (form: FormId, extras: readonly ExtraId[]): ExtraId[] =>
-  [...new Set(extras)].filter((e) => EXTRAS.find((x) => x.id === e)?.forms.includes(form));
+  [...new Set(extras)].filter((e) => EXTRA_FORMS[e]?.includes(form));
 
 /** Track 2 holds digits only, 37 of them at most. */
 export const STRIPE_MAX = 37;
@@ -117,32 +132,254 @@ export const DELIVERY_BACKORDER = "If the product is not available, delivery tak
 export const DELIVERY_FEE_NOTE = "The delivery fee is not in the total. OKHub will tell you the fee before you pay.";
 
 
-/** Whole naira. Edit here; everything else follows. */
-export const PRICING = {
-  /**
-   * Per-card price by quantity, before chip, sides and extras. Highest
-   * minQty not above the order wins. Must start at minQty 1 and never rise.
-   */
-  breaks: {
-    "pvc-card": [{ minQty: 1, unit: 9000 }, { minQty: 25, unit: 7500 }, { minQty: 50, unit: 6000 }, { minQty: 100, unit: 5000 }, { minQty: 250, unit: 4200 }, { minQty: 500, unit: 3800 }],
-    "wood-card": [{ minQty: 1, unit: 14000 }, { minQty: 25, unit: 12000 }, { minQty: 50, unit: 10000 }, { minQty: 100, unit: 8500 }, { minQty: 250, unit: 7500 }, { minQty: 500, unit: 7000 }],
-    "metal-card": [{ minQty: 1, unit: 14000 }, { minQty: 50, unit: 11500 }, { minQty: 100, unit: 9500 }, { minQty: 250, unit: 6000 }],
-    keyfob: [{ minQty: 1, unit: 6000 }, { minQty: 25, unit: 5000 }, { minQty: 50, unit: 4000 }, { minQty: 100, unit: 3200 }, { minQty: 250, unit: 2800 }, { minQty: 500, unit: 2500 }],
-    sticker: [{ minQty: 1, unit: 1500 }, { minQty: 25, unit: 1200 }, { minQty: 50, unit: 1000 }, { minQty: 100, unit: 800 }, { minQty: 250, unit: 700 }, { minQty: 500, unit: 600 }],
-    wristband: [{ minQty: 1, unit: 3500 }, { minQty: 25, unit: 3200 }, { minQty: 50, unit: 3000 }, { minQty: 100, unit: 2800 }, { minQty: 250, unit: 2600 }, { minQty: 500, unit: 2500 }],
-  } satisfies Record<FormId, readonly { minQty: number; unit: number }[]>,
-  /** Per unit, added to the break price. */
-  chip: { ntag213: 0, ntag215: 300, ntag216: 700 } satisfies Record<ChipId, number>,
-  /** Per unit, for printing the back as well as the front. */
-  doubleSided: 300,
-  extra: { serial: 150, hole: 100, magstripe: 500 } satisfies Record<ExtraId, number>,
-  /** One-off, covers print plates and setup. Waived from SETUP_WAIVED_FROM units. */
-  setupFee: 3000,
-  /** One-off, when OKHub does the artwork instead of the customer. */
-  designService: 7500,
-} as const;
+// ---------------------------------------------------------------------------
+// The "nfc" content document: page copy, catalogue copy and every price
+// ---------------------------------------------------------------------------
 
-export const SETUP_WAIVED_FROM = 50;
+/** Whole naira, zero allowed (an option that costs nothing extra).
+ * @asType integer
+ * @minimum 0 */
+export type NairaOrZero = number;
+
+/** Whole naira, more than zero.
+ * @asType integer
+ * @minimum 1 */
+export type NairaPrice = number;
+
+/** A whole count of units.
+ * @asType integer
+ * @minimum 1 */
+export type UnitCount = number;
+
+export type PriceBreak = {
+  /** The break applies from this many units. The first break starts at 1. */
+  readonly minQty: UnitCount;
+  /** Price per unit from minQty, before chip, sides and extras. Never above the break before it. */
+  readonly unit: NairaPrice;
+};
+
+/** @minItems 1 */
+export type PriceBreaks = readonly PriceBreak[];
+
+/** Every price on /nfc. The gate and the API refuse a table whose breaks rise, skip 1 unit, or miss a form. */
+export type NfcPricing = {
+  /** Per-card price by quantity, per form. Highest minQty not above the order wins. */
+  readonly breaks: {
+    readonly "pvc-card": PriceBreaks;
+    readonly "wood-card": PriceBreaks;
+    readonly "metal-card": PriceBreaks;
+    readonly keyfob: PriceBreaks;
+    readonly sticker: PriceBreaks;
+    readonly wristband: PriceBreaks;
+  };
+  /** Per unit, added to the break price. */
+  readonly chip: { readonly ntag213: NairaOrZero; readonly ntag215: NairaOrZero; readonly ntag216: NairaOrZero };
+  /** Per unit, for printing the back as well as the front. */
+  readonly doubleSided: NairaOrZero;
+  /** Per unit, for each extra. */
+  readonly extra: { readonly serial: NairaOrZero; readonly hole: NairaOrZero; readonly magstripe: NairaOrZero };
+  /** One-off, covers print plates and setup. Waived from setupWaivedFrom units. */
+  readonly setupFee: NairaOrZero;
+  /** Orders of this many units or more pay no setup fee. */
+  readonly setupWaivedFrom: UnitCount;
+  /** One-off, when OKHub does the artwork instead of the customer. */
+  readonly designService: NairaOrZero;
+};
+
+export type NfcFormCopy = {
+  /** Which card. Each of the six appears exactly once. */
+  readonly id: FormId;
+  /** @minLength 2 */
+  readonly label: string;
+  /** @minLength 5 */
+  readonly blurb: string;
+  /** Fewest units we will make of this form. */
+  readonly minQty: UnitCount;
+};
+
+export type NfcChipCopy = {
+  /** Which chip. Its name and memory size are fixed. */
+  readonly id: ChipId;
+  /** @minLength 5 */
+  readonly blurb: string;
+};
+
+export type NfcExtraCopy = {
+  /** Which extra. Which forms can take it is fixed. */
+  readonly id: ExtraId;
+  /** @minLength 2 */
+  readonly label: string;
+  /** @minLength 5 */
+  readonly blurb: string;
+};
+
+export type NfcStep = {
+  /** Picks the icon. */
+  readonly icon: "tag" | "palette" | "zap" | "file";
+  /** @minLength 2 */
+  readonly label: string;
+};
+
+export type NfcContent = {
+  readonly seo: {
+    /** Browser tab and search result title. @minLength 5 @maxLength 60 */
+    readonly title: string;
+    /** Search result snippet. @minLength 70 @maxLength 160 */
+    readonly description: string;
+  };
+  readonly hero: {
+    /** Small uppercase line above the headline. @minLength 2 */
+    readonly eyebrow: string;
+    /** @minLength 5 */
+    readonly title: string;
+    /** @minLength 20 */
+    readonly intro: string;
+    /** The button that scrolls to the designer. @minLength 2 */
+    readonly cta: string;
+    /** The numbered steps under the intro. @minItems 1 @maxItems 6 */
+    readonly steps: readonly NfcStep[];
+  };
+  /** @minItems 6 @maxItems 6 */
+  readonly forms: readonly NfcFormCopy[];
+  /** @minItems 3 @maxItems 3 */
+  readonly chips: readonly NfcChipCopy[];
+  /** @minItems 3 @maxItems 3 */
+  readonly extras: readonly NfcExtraCopy[];
+  readonly pricing: NfcPricing;
+};
+
+/**
+ * Prices are whole naira, anchored to Nigerian listings seen in Nov 2026
+ * (see the file header). This is the seed the API imports and the copy the
+ * build falls back to; the admin edits it under Site content > NFC cards page.
+ */
+export const NFC: NfcContent = {
+  seo: {
+    title: "Order custom NFC cards",
+    description:
+      "Design your own NFC business card online in Nigeria: choose the chip, finish and quantity, see the price live, and order from OKHub on WhatsApp.",
+  },
+  hero: {
+    eyebrow: "NFC cards",
+    title: "Design it. Price it. Order it.",
+    intro:
+      "Pick your card, lay out the artwork right here, and say what a tap should do. The price updates as you choose. When you finish, we build a PDF order sheet with your name on it and send it to OKHub on WhatsApp.",
+    cta: "Start designing",
+    steps: [
+      { icon: "tag", label: "Pick your card" },
+      { icon: "palette", label: "Lay out the artwork" },
+      { icon: "zap", label: "Say what a tap should do" },
+      { icon: "file", label: "PDF order sheet to WhatsApp" },
+    ],
+  },
+  forms: [
+    { id: "pvc-card", label: "PVC card", blurb: "Standard bank-card size. The everyday choice.", minQty: 5 },
+    { id: "wood-card", label: "Wooden card", blurb: "Laser-engraved bamboo. Warm, premium feel.", minQty: 5 },
+    { id: "metal-card", label: "Metal card", blurb: "Brushed steel, engraved. Executive grade.", minQty: 2 },
+    { id: "keyfob", label: "Key fob", blurb: "Hangs on a key ring. Access control and loyalty.", minQty: 10 },
+    { id: "sticker", label: "Round sticker", blurb: "35 mm adhesive tag for phones, desks and products.", minQty: 10 },
+    { id: "wristband", label: "Wristband", blurb: "Silicone band for events and gyms.", minQty: 20 },
+  ],
+  chips: [
+    { id: "ntag213", blurb: "One link or a short text. Cheapest." },
+    { id: "ntag215", blurb: "A full contact card or a longer message." },
+    { id: "ntag216", blurb: "Most memory. Rich contact cards and Wi-Fi." },
+  ],
+  extras: [
+    { id: "serial", label: "Printed serial numbers", blurb: "A unique number on every card, for tracking." },
+    { id: "hole", label: "Punched hole", blurb: "For lanyards. Slot or round hole near the top edge." },
+    { id: "magstripe", label: "Magnetic stripe", blurb: "A stripe on the back that swipe readers can read, as well as the tap chip. You give us the number to encode." },
+  ],
+  pricing: {
+    breaks: {
+      "pvc-card": [{ minQty: 1, unit: 9000 }, { minQty: 25, unit: 7500 }, { minQty: 50, unit: 6000 }, { minQty: 100, unit: 5000 }, { minQty: 250, unit: 4200 }, { minQty: 500, unit: 3800 }],
+      "wood-card": [{ minQty: 1, unit: 14000 }, { minQty: 25, unit: 12000 }, { minQty: 50, unit: 10000 }, { minQty: 100, unit: 8500 }, { minQty: 250, unit: 7500 }, { minQty: 500, unit: 7000 }],
+      "metal-card": [{ minQty: 1, unit: 14000 }, { minQty: 50, unit: 11500 }, { minQty: 100, unit: 9500 }, { minQty: 250, unit: 6000 }],
+      keyfob: [{ minQty: 1, unit: 6000 }, { minQty: 25, unit: 5000 }, { minQty: 50, unit: 4000 }, { minQty: 100, unit: 3200 }, { minQty: 250, unit: 2800 }, { minQty: 500, unit: 2500 }],
+      sticker: [{ minQty: 1, unit: 1500 }, { minQty: 25, unit: 1200 }, { minQty: 50, unit: 1000 }, { minQty: 100, unit: 800 }, { minQty: 250, unit: 700 }, { minQty: 500, unit: 600 }],
+      wristband: [{ minQty: 1, unit: 3500 }, { minQty: 25, unit: 3200 }, { minQty: 50, unit: 3000 }, { minQty: 100, unit: 2800 }, { minQty: 250, unit: 2600 }, { minQty: 500, unit: 2500 }],
+    },
+    chip: { ntag213: 0, ntag215: 300, ntag216: 700 },
+    doubleSided: 300,
+    extra: { serial: 150, hole: 100, magstripe: 500 },
+    setupFee: 3000,
+    setupWaivedFrom: 50,
+    designService: 7500,
+  },
+};
+
+/** Everything the pricing engine, the designer and the PDF read: one accepted copy of the document, joined to the fixed specs. */
+export type NfcCatalogue = {
+  readonly forms: readonly Form[];
+  readonly chips: readonly Chip[];
+  readonly extras: readonly Extra[];
+  readonly pricing: NfcPricing;
+};
+
+/** The document as the engine uses it. Ids the document lacks fall back to the seed, so a partial copy never breaks a lookup. */
+export function catalogueOf(doc: NfcContent): NfcCatalogue {
+  const formCopy = (id: FormId) => doc.forms.find((f) => f.id === id) ?? NFC.forms.find((f) => f.id === id)!;
+  const formIds = [...new Set([...doc.forms.map((f) => f.id), ...NFC.forms.map((f) => f.id)])].filter((id) => id in FORM_SHAPES);
+  return {
+    forms: formIds.map((id) => ({ ...FORM_SHAPES[id], ...formCopy(id), id })),
+    chips: CHIP_SPECS.map((spec) => ({ ...spec, blurb: (doc.chips.find((c) => c.id === spec.id) ?? NFC.chips.find((c) => c.id === spec.id)!).blurb })),
+    extras: (Object.keys(EXTRA_FORMS) as ExtraId[])
+      .map((id) => ({ ...(doc.extras.find((e) => e.id === id) ?? NFC.extras.find((e) => e.id === id)!), id, forms: EXTRA_FORMS[id] }))
+      .sort((a, b) => doc.extras.findIndex((e) => e.id === a.id) - doc.extras.findIndex((e) => e.id === b.id)),
+    pricing: doc.pricing,
+  };
+}
+
+/**
+ * Why a copy of the document must not price an order, or [] when it may.
+ * The same invariants scripts/verify-nfc.mjs checks on the seed and the PHP
+ * API checks on every save; the page runs it again on what the API sends, so
+ * a table that slipped past both still never reaches the order PDF.
+ */
+export function pricingProblems(doc: NfcContent): string[] {
+  const out: string[] = [];
+  const whole = (v: unknown, min: number) => typeof v === "number" && Number.isInteger(v) && v >= min;
+  const formIds = Object.keys(FORM_SHAPES) as FormId[];
+  for (const [label, ids, list] of [
+    ["forms", formIds, doc.forms.map((f) => f.id)],
+    ["chips", CHIP_SPECS.map((c) => c.id), doc.chips.map((c) => c.id)],
+    ["extras", Object.keys(EXTRA_FORMS), doc.extras.map((e) => e.id)],
+  ] as const) {
+    for (const id of ids) {
+      const n = (list as readonly string[]).filter((x) => x === id).length;
+      if (n !== 1) out.push(`${label}: "${id}" appears ${n} times; each must appear once`);
+    }
+  }
+  for (const f of doc.forms) if (!whole(f.minQty, 1)) out.push(`forms.${f.id}: minimum order ${f.minQty} is not a whole number of at least 1`);
+  const p = doc.pricing;
+  for (const id of formIds) {
+    const br = p.breaks?.[id];
+    if (!Array.isArray(br) || br.length === 0) {
+      out.push(`pricing.breaks.${id}: no price breaks`);
+      continue;
+    }
+    if (br[0]!.minQty !== 1) out.push(`pricing.breaks.${id}: the first break must start at 1 unit`);
+    br.forEach((b, i) => {
+      if (!whole(b.minQty, 1) || !whole(b.unit, 1)) out.push(`pricing.breaks.${id}[${i}]: quantity and price must be whole numbers above 0`);
+      if (i > 0 && b.minQty <= br[i - 1]!.minQty) out.push(`pricing.breaks.${id}[${i}]: minQty is not above the break before it`);
+      if (i > 0 && b.unit > br[i - 1]!.unit) out.push(`pricing.breaks.${id}[${i}]: costs more per card than the break before it`);
+    });
+  }
+  for (const c of CHIP_SPECS) if (!whole(p.chip?.[c.id], 0)) out.push(`pricing.chip.${c.id}: not a whole naira amount`);
+  for (const e of Object.keys(EXTRA_FORMS) as ExtraId[]) if (!whole(p.extra?.[e], 0)) out.push(`pricing.extra.${e}: not a whole naira amount`);
+  for (const k of ["doubleSided", "setupFee", "designService"] as const) if (!whole(p[k], 0)) out.push(`pricing.${k}: not a whole naira amount`);
+  if (!whole(p.setupWaivedFrom, 1)) out.push("pricing.setupWaivedFrom: not a whole number of at least 1");
+  return out;
+}
+
+export const CATALOGUE: NfcCatalogue = catalogueOf(NFC);
+
+/** The seed's catalogue, under the names the gate and older callers use. */
+export const FORMS: readonly Form[] = CATALOGUE.forms;
+export const CHIPS: readonly Chip[] = CATALOGUE.chips;
+export const EXTRAS: readonly Extra[] = CATALOGUE.extras;
+export const PRICING: NfcPricing = NFC.pricing;
+export const SETUP_WAIVED_FROM = NFC.pricing.setupWaivedFrom;
 export const MAX_QTY = 10000;
 
 export type Selection = {
@@ -174,34 +411,36 @@ export type Quote = {
   problems: string[];
 };
 
-export const formById = (id: FormId): Form => FORMS.find((f) => f.id === id) ?? FORMS[0]!;
-export const chipById = (id: ChipId): Chip => CHIPS.find((c) => c.id === id) ?? CHIPS[0]!;
+export const formById = (id: FormId, cat: NfcCatalogue = CATALOGUE): Form => cat.forms.find((f) => f.id === id) ?? cat.forms[0]!;
+export const chipById = (id: ChipId, cat: NfcCatalogue = CATALOGUE): Chip => cat.chips.find((c) => c.id === id) ?? cat.chips[0]!;
 
 export const naira = (n: number): string => `₦${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 /** For the PDF, whose built-in fonts have no naira glyph. */
 export const nairaPlain = (n: number): string => `NGN ${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 
 /** The price-break unit price for this form at this quantity. */
-export const breakPrice = (form: FormId, qty: number): number => {
-  let unit = PRICING.breaks[form][0]!.unit;
-  for (const b of PRICING.breaks[form]) if (qty >= b.minQty) unit = b.unit;
+export const breakPrice = (form: FormId, qty: number, cat: NfcCatalogue = CATALOGUE): number => {
+  const breaks = cat.pricing.breaks[form];
+  let unit = breaks[0]!.unit;
+  for (const b of breaks) if (qty >= b.minQty) unit = b.unit;
   return unit;
 };
 
 /** Per-card price at the selection's quantity: break price plus chip, sides and extras. */
-export const unitPrice = (s: Selection): number =>
-  breakPrice(s.form, s.qty) +
-  PRICING.chip[s.chip] +
-  (s.sides === "double" ? PRICING.doubleSided : 0) +
-  activeExtras(s.form, s.extras).reduce((sum, e) => sum + PRICING.extra[e], 0);
+export const unitPrice = (s: Selection, cat: NfcCatalogue = CATALOGUE): number =>
+  breakPrice(s.form, s.qty, cat) +
+  cat.pricing.chip[s.chip] +
+  (s.sides === "double" ? cat.pricing.doubleSided : 0) +
+  activeExtras(s.form, s.extras).reduce((sum, e) => sum + cat.pricing.extra[e], 0);
 
 /**
  * The whole quote. An invalid quantity still returns lines (priced at the
  * nearest valid quantity) with `problems` filled in, so the UI can keep
  * showing a number while telling the customer what to fix.
  */
-export function quote(s: Selection): Quote {
-  const form = formById(s.form);
+export function quote(s: Selection, cat: NfcCatalogue = CATALOGUE): Quote {
+  const form = formById(s.form, cat);
+  const waivedFrom = cat.pricing.setupWaivedFrom;
   const problems: string[] = [];
   let qty = Number.isFinite(s.qty) ? Math.floor(s.qty) : 0;
   if (qty < form.minQty) {
@@ -213,14 +452,14 @@ export function quote(s: Selection): Quote {
     qty = MAX_QTY;
   }
 
-  const unit = unitPrice({ ...s, qty });
+  const unit = unitPrice({ ...s, qty }, cat);
   const subtotal = unit * qty;
 
   const lines: PriceLine[] = [
     { label: `${form.label} x ${qty}`, amount: subtotal, each: unit },
   ];
-  if (qty < SETUP_WAIVED_FROM) lines.push({ label: "Print setup", amount: PRICING.setupFee, note: `Free from ${SETUP_WAIVED_FROM} units` });
-  if (s.designBy === "okhub") lines.push({ label: "OKHub designs it for you", amount: PRICING.designService });
+  if (qty < waivedFrom) lines.push({ label: "Print setup", amount: cat.pricing.setupFee, note: `Free from ${waivedFrom} units` });
+  if (s.designBy === "okhub") lines.push({ label: "OKHub designs it for you", amount: cat.pricing.designService });
   const deliveryTbc = s.delivery !== "pickup";
   lines.push({
     label: DELIVERY.find((d) => d.id === s.delivery)?.label ?? "Delivery",
@@ -255,7 +494,16 @@ export type Order = {
   /** In tap order: phones act on the first one. */
   actions: TapAction[];
   customer: Customer;
+  /**
+   * The prices and copy the customer saw. Set by the page from the document
+   * it accepted, so the total on screen, in the PDF and in the WhatsApp
+   * caption come from the same table. Absent means the seed (lib/nfc.ts).
+   */
+  catalogue?: NfcCatalogue;
 };
+
+/** The catalogue an order was priced with. */
+export const catalogueFor = (o: Order): NfcCatalogue => o.catalogue ?? CATALOGUE;
 
 /** NFC-YYMMDD-XXXX. Date and random bytes are injected so tests are exact. */
 export function orderRef(date: Date, bytes: ArrayLike<number>): string {
@@ -436,15 +684,15 @@ export function validateOrder(o: Order): string[] {
         : `Your details need ${mem.used} bytes. The largest chip we sell holds ${CHIPS[CHIPS.length - 1]!.bytes}. Remove something.`,
     );
   }
-  const q = quote(o.selection);
+  const q = quote(o.selection, catalogueFor(o));
   errors.push(...q.problems);
   return errors;
 }
 
 /** Plain-text caption sent with the PDF. */
 export function whatsappCaption(o: Order): string {
-  const q = quote(o.selection);
-  const f = formById(o.selection.form);
+  const q = quote(o.selection, catalogueFor(o));
+  const f = formById(o.selection.form, catalogueFor(o));
   const c = chipById(o.selection.chip);
   const mem = memoryReport(o.actions, o.selection.chip);
   return [

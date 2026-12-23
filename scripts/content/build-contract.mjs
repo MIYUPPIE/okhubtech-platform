@@ -46,6 +46,10 @@ const RULE_SOURCES = {
   security: ["verify-security.mjs", "FORBIDDEN"],
   kits: ["verify-kits.mjs", "BANNED"],
   home: ["verify-home.mjs", "FORBIDDEN"],
+  nfc: ["verify-pages.mjs", "NFC_FORBIDDEN"],
+  bootcamp: ["verify-pages.mjs", "BOOTCAMP_FORBIDDEN"],
+  schools: ["verify-pages.mjs", "SCHOOLS_FORBIDDEN"],
+  studio: ["verify-pages.mjs", "STUDIO_FORBIDDEN"],
 };
 
 /**
@@ -54,6 +58,9 @@ const RULE_SOURCES = {
  */
 const TOKEN_SOURCES = {
   home: ["lib/home.ts", "HOME_TOKENS"],
+  bootcamp: ["lib/bootcamp-page.ts", "BOOTCAMP_TOKENS"],
+  schools: ["lib/schools.ts", "SCHOOLS_TOKENS"],
+  studio: ["lib/studio.ts", "STUDIO_TOKENS"],
 };
 
 export function readRegistry(root = ROOT) {

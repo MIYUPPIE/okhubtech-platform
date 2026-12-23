@@ -50,15 +50,21 @@ const HOME_SOURCES = [HOME_FILE, "components/home/HomePage.tsx"];
  */
 const MIN_WORDS = 180;
 
-/** Sections that moved to /studio. Each is identified by text it renders. */
+/**
+ * Sections that moved to /studio. On the home page each is identified by
+ * text it renders (`marker`); on /studio by the element id it renders
+ * (`studioId`), because the studio's words are an admin-editable content
+ * document and may be reworded. The hero has no id of its own: it is the
+ * page's one <h1>.
+ */
 const MOVED_SECTIONS = [
-  { name: "build log", marker: "Build log" },
-  { name: "showreel", marker: "In the classroom" },
+  { name: "build log", marker: "Build log", studioId: "build-log" },
+  { name: "showreel", marker: "In the classroom", studioId: "showreel" },
   // Not "4IR Bootcamp": the training-floor station blurb names the cohort on
   // the home page quite legitimately. This is the teaser's own line.
-  { name: "bootcamp teaser", marker: "Six builds this cohort" },
-  { name: "impact metrics", marker: "Impact Metrics" },
-  { name: "hero", marker: "build the machines" },
+  { name: "bootcamp teaser", marker: "Six builds this cohort", studioId: "bootcamp-teaser" },
+  { name: "impact metrics", marker: "Impact Metrics", studioId: "impact" },
+  { name: "hero", marker: "build the machines", studioId: null },
 ];
 
 /**
@@ -195,10 +201,10 @@ export function checkStudio(html) {
   if (html === null) {
     return [problem("/studio", "out/studio/index.html does not exist")];
   }
-  const text = textOf(html);
-  for (const { name, marker } of MOVED_SECTIONS) {
-    if (!text.includes(marker)) {
-      problems.push(problem("/studio", `is missing the ${name} section (looked for "${marker}")`));
+  for (const { name, studioId } of MOVED_SECTIONS) {
+    const found = studioId === null ? /<h1[\s>]/i.test(html) : html.includes(`id="${studioId}"`);
+    if (!found) {
+      problems.push(problem("/studio", `is missing the ${name} section (looked for ${studioId === null ? "its <h1>" : `id="${studioId}"`})`));
     }
   }
   return problems;
@@ -232,7 +238,7 @@ export function checkTargets(outDir, stations) {
  */
 export const UNSOURCED_COMPONENTS = ["DynamicProof", "ImpactSection"];
 /** Claims the rendered home page must never make. */
-const UNSOURCED_TEXT = [
+export const UNSOURCED_TEXT = [
   { re: /\b\d[\d,]*\+(?![\w])/, why: 'an "N+" figure' },
   { re: /learners trained|students trained|awards? won|\bawards\b|industry partners|jobs enabled|communities impacted/i, why: "an unsourced impact claim" },
 ];

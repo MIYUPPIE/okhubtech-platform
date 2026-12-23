@@ -73,6 +73,42 @@
       "export": "HOME",
       "gate": "home",
       "creatable": false
+    },
+    "nfc": {
+      "kind": "document",
+      "label": "NFC cards page",
+      "type": "NfcDocument",
+      "module": "lib/nfc.ts",
+      "export": "NFC",
+      "gate": "nfc",
+      "creatable": false
+    },
+    "bootcamp": {
+      "kind": "document",
+      "label": "Bootcamp page",
+      "type": "BootcampDocument",
+      "module": "lib/bootcamp-page.ts",
+      "export": "BOOTCAMP_PAGE",
+      "gate": "bootcamp",
+      "creatable": false
+    },
+    "schools": {
+      "kind": "document",
+      "label": "Schools page",
+      "type": "SchoolsDocument",
+      "module": "lib/schools.ts",
+      "export": "SCHOOLS",
+      "gate": "schools",
+      "creatable": false
+    },
+    "studio": {
+      "kind": "document",
+      "label": "Studio page",
+      "type": "StudioDocument",
+      "module": "lib/studio.ts",
+      "export": "STUDIO",
+      "gate": "studio",
+      "creatable": false
     }
   }
 }

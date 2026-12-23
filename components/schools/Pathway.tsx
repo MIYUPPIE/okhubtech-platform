@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { PATHWAY, TOOLS } from "@/lib/schools";
+import type { PathwayStage, SchoolsTool } from "@/lib/schools";
 
 import { body, eyebrow, row, rowNumber, rowTitle, type KitNames } from "./styles";
 
@@ -8,10 +8,10 @@ import { body, eyebrow, row, rowNumber, rowTitle, type KitNames } from "./styles
  * JSS1 to SS3 as numbered rows between hairlines: one stage per row, each
  * with its book chapters and the kits it uses.
  */
-export function PathwayTimeline({ kitNames }: { kitNames: KitNames }) {
+export function PathwayTimeline({ kitNames, stages }: { kitNames: KitNames; stages: readonly PathwayStage[] }) {
   return (
     <ol>
-      {PATHWAY.map((s, i) => (
+      {stages.map((s, i) => (
         <li key={s.stage} className={row}>
           <span className={rowNumber} aria-hidden="true">
             {String(i + 1).padStart(2, "0")}
@@ -52,10 +52,10 @@ export function PathwayTimeline({ kitNames }: { kitNames: KitNames }) {
 }
 
 /** The tools students meet, in the order they meet them: three plain columns, each under a hairline. */
-export function ToolStrip() {
+export function ToolStrip({ tools }: { tools: readonly SchoolsTool[] }) {
   return (
     <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {TOOLS.map((t, i) => (
+      {tools.map((t, i) => (
         <li key={t.tool} className="border-t border-[#d6d6d1] pt-5 dark:border-white/10">
           <p className="flex items-baseline justify-between gap-3">
             <span className={rowNumber}>{String(i + 1).padStart(2, "0")}</span>

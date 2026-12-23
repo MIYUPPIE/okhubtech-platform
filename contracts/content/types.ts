@@ -15,6 +15,10 @@ import type { LabItem } from "../../lib/lab";
 import type { Practice } from "../../lib/practices";
 import type { Product } from "../../lib/products";
 import type { SecurityContent } from "../../lib/security";
+import type { NfcContent } from "../../lib/nfc";
+import type { BootcampContent } from "../../lib/bootcamp-page";
+import type { SchoolsContent } from "../../lib/schools";
+import type { StudioContent } from "../../lib/studio";
 
 export type ProductsItem = Product;
 export type KitsItem = Kit;
@@ -23,3 +27,7 @@ export type PracticesItem = Practice;
 export type BootcampProjectsItem = BootcampProject;
 export type SecurityDocument = SecurityContent;
 export type HomeDocument = HomeContent;
+export type NfcDocument = NfcContent;
+export type BootcampDocument = BootcampContent;
+export type SchoolsDocument = SchoolsContent;
+export type StudioDocument = StudioContent;

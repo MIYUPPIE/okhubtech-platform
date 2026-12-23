@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import SectionHeader from "@/components/site/SectionHeader";
 import { ASSISTANT_PROOF, BUILD_LOG } from "@/lib/media";
+import type { StudioContent } from "@/lib/studio";
 
 /**
  * Photographs instead of adjectives.
@@ -11,13 +12,13 @@ import { ASSISTANT_PROOF, BUILD_LOG } from "@/lib/media";
  * show a thing working rather than a thing existing; the rest of the log
  * sits under them as plain squares.
  */
-const BuildLogSection = () => (
+const BuildLogSection = ({ copy }: { copy: StudioContent["buildLog"] }) => (
   <section className="container-default section-shell" aria-labelledby="build-log">
     <SectionHeader
       id="build-log"
-      eyebrow="Build log"
-      title="What leaves the bench."
-      intro="Offline AI assistants, sensor rigs, and rovers, built and tested in house."
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      intro={copy.intro}
     />
 
     <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">

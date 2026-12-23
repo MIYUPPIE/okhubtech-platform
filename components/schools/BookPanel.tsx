@@ -1,4 +1,4 @@
-import { BOOK, CHAPTERS } from "@/lib/schools";
+import { BOOK, CHAPTERS, SCHOOLS, type SchoolsContent } from "@/lib/schools";
 
 import { body, eyebrow } from "./styles";
 
@@ -7,7 +7,7 @@ import { body, eyebrow } from "./styles";
  * and its numbers on the left, the description and full chapter list on the
  * right, on the 12-column grid.
  */
-export default function BookPanel() {
+export default function BookPanel({ copy = SCHOOLS.book }: { copy?: SchoolsContent["book"] }) {
   const stats = [
     { value: BOOK.pages, label: "pages" },
     { value: BOOK.chapters, label: "chapters" },
@@ -43,7 +43,7 @@ export default function BookPanel() {
       </div>
 
       <div className="lg:col-span-8">
-        <p className={eyebrow}>The textbook</p>
+        <p className={eyebrow}>{copy.eyebrow}</p>
         <h2
           id="the-book-title"
           className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
@@ -51,12 +51,11 @@ export default function BookPanel() {
           {BOOK.title}
         </h2>
         <p className="mt-3 text-lg text-black/60 dark:text-white/60">
-          {BOOK.subtitle}. By {BOOK.author}, founder of OKHub Technology.
+          {BOOK.subtitle}. By {BOOK.author}
+          {copy.bylineSuffix}
         </p>
         <p className={`mt-5 max-w-3xl text-lg ${body}`}>
-          Written for people with no degree and no programming background, and tested on real beginners with simple
-          kits. Teachers work through it in training; students then meet the same projects in the same order. Every
-          chapter ends with a review and an answer key, so each stage has an assessment ready.
+          {copy.description}
         </p>
 
         <ol className="mt-10 grid gap-x-6 border-b border-[#d6d6d1] sm:grid-cols-2 dark:border-white/10">

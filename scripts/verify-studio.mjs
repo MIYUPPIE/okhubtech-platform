@@ -34,18 +34,11 @@ const GROUP_FLOORS = {
 };
 
 /**
- * Each level's title, as rendered by TrainingLevelsSection. The bootcamp
- * title is split around its apostrophe rather than asserted verbatim, since
- * how React's static renderer escapes `'` in text nodes is an implementation
- * detail this check has no business depending on.
+ * Each level's anchor, as rendered by TrainingLevelsSection. Checked by id,
+ * not by title: the titles are an admin-editable content document ("studio")
+ * and may be reworded, but every level must still render.
  */
-const LEVEL_TITLES = [
-  "Building the first robot.",
-  "Block code driving real hardware.",
-  "The 4IR cohort",
-  "own builds.",
-  "The wider archive.",
-];
+const LEVEL_IDS = ["level-primary", "level-secondary", "level-bootcamp", "level-training"];
 
 const problem = (where, detail) => ({ where, detail });
 
@@ -104,9 +97,9 @@ export function checkRendered(html, groups) {
       }
     }
   }
-  for (const title of LEVEL_TITLES) {
-    if (!html.includes(title)) {
-      problems.push(problem("/studio", `level heading "${title}" is missing from the exported HTML`));
+  for (const id of LEVEL_IDS) {
+    if (!html.includes(`id="${id}"`)) {
+      problems.push(problem("/studio", `level "${id}" is missing from the exported HTML`));
     }
   }
   return problems;

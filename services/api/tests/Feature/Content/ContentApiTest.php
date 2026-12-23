@@ -29,6 +29,9 @@ final class ContentApiTest extends TestCase
         }
         $this->assertSame(1, ContentEntry::query()->inCollection('security')->count());
         $this->assertSame(1, ContentEntry::query()->inCollection('home')->count());
+        foreach (['nfc', 'bootcamp', 'schools', 'studio'] as $document) {
+            $this->assertSame(1, ContentEntry::query()->inCollection($document)->count(), $document);
+        }
 
         $before = ContentEntry::query()->sum('revision');
         $this->artisan('okhub:content-import')->assertSuccessful();
@@ -74,6 +77,33 @@ final class ContentApiTest extends TestCase
             ->assertJsonPath('kind', 'document')
             ->assertJsonPath('document', $this->seedOf('home'))
             ->assertJsonMissingPath('document.hero.eyebrow');
+    }
+
+    public function test_serves_the_nfc_bootcamp_schools_and_studio_documents_as_seeded(): void
+    {
+        foreach (['nfc', 'bootcamp', 'schools', 'studio'] as $document) {
+            $this->getJson("/api/v1/content/{$document}")
+                ->assertOk()
+                ->assertJsonPath('collection', $document)
+                ->assertJsonPath('kind', 'document')
+                ->assertJsonPath('document', $this->seedOf($document));
+        }
+        // Prices reach the browser as whole naira, keyed by card.
+        $this->getJson('/api/v1/content/nfc')
+            ->assertJsonPath('document.pricing.breaks.pvc-card.0', ['minQty' => 1, 'unit' => 9000])
+            ->assertJsonPath('document.pricing.setupWaivedFrom', 50);
+    }
+
+    public function test_an_nfc_price_change_reaches_the_api_with_a_new_version(): void
+    {
+        $before = $this->getJson('/api/v1/content/nfc')->json('version');
+        $entry = ContentEntry::query()->inCollection('nfc')->firstOrFail();
+        $data = $entry->data;
+        $data['pricing']['breaks']['pvc-card'][0]['unit'] = 9500;
+        app(ContentRepository::class)->save('nfc', $data, $entry);
+
+        $after = $this->getJson('/api/v1/content/nfc')->assertJsonPath('document.pricing.breaks.pvc-card.0.unit', 9500);
+        $this->assertNotSame($before, $after->json('version'));
     }
 
     public function test_unknown_collection_is_404_json(): void

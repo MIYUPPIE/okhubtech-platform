@@ -1,0 +1,265 @@
+{
+  "seo": {
+    "title": "Order custom NFC cards",
+    "description": "Design your own NFC business card online in Nigeria: choose the chip, finish and quantity, see the price live, and order from OKHub on WhatsApp."
+  },
+  "hero": {
+    "eyebrow": "NFC cards",
+    "title": "Design it. Price it. Order it.",
+    "intro": "Pick your card, lay out the artwork right here, and say what a tap should do. The price updates as you choose. When you finish, we build a PDF order sheet with your name on it and send it to OKHub on WhatsApp.",
+    "cta": "Start designing",
+    "steps": [
+      {
+        "icon": "tag",
+        "label": "Pick your card"
+      },
+      {
+        "icon": "palette",
+        "label": "Lay out the artwork"
+      },
+      {
+        "icon": "zap",
+        "label": "Say what a tap should do"
+      },
+      {
+        "icon": "file",
+        "label": "PDF order sheet to WhatsApp"
+      }
+    ]
+  },
+  "forms": [
+    {
+      "id": "pvc-card",
+      "label": "PVC card",
+      "blurb": "Standard bank-card size. The everyday choice.",
+      "minQty": 5
+    },
+    {
+      "id": "wood-card",
+      "label": "Wooden card",
+      "blurb": "Laser-engraved bamboo. Warm, premium feel.",
+      "minQty": 5
+    },
+    {
+      "id": "metal-card",
+      "label": "Metal card",
+      "blurb": "Brushed steel, engraved. Executive grade.",
+      "minQty": 2
+    },
+    {
+      "id": "keyfob",
+      "label": "Key fob",
+      "blurb": "Hangs on a key ring. Access control and loyalty.",
+      "minQty": 10
+    },
+    {
+      "id": "sticker",
+      "label": "Round sticker",
+      "blurb": "35 mm adhesive tag for phones, desks and products.",
+      "minQty": 10
+    },
+    {
+      "id": "wristband",
+      "label": "Wristband",
+      "blurb": "Silicone band for events and gyms.",
+      "minQty": 20
+    }
+  ],
+  "chips": [
+    {
+      "id": "ntag213",
+      "blurb": "One link or a short text. Cheapest."
+    },
+    {
+      "id": "ntag215",
+      "blurb": "A full contact card or a longer message."
+    },
+    {
+      "id": "ntag216",
+      "blurb": "Most memory. Rich contact cards and Wi-Fi."
+    }
+  ],
+  "extras": [
+    {
+      "id": "serial",
+      "label": "Printed serial numbers",
+      "blurb": "A unique number on every card, for tracking."
+    },
+    {
+      "id": "hole",
+      "label": "Punched hole",
+      "blurb": "For lanyards. Slot or round hole near the top edge."
+    },
+    {
+      "id": "magstripe",
+      "label": "Magnetic stripe",
+      "blurb": "A stripe on the back that swipe readers can read, as well as the tap chip. You give us the number to encode."
+    }
+  ],
+  "pricing": {
+    "breaks": {
+      "pvc-card": [
+        {
+          "minQty": 1,
+          "unit": 9000
+        },
+        {
+          "minQty": 25,
+          "unit": 7500
+        },
+        {
+          "minQty": 50,
+          "unit": 6000
+        },
+        {
+          "minQty": 100,
+          "unit": 5000
+        },
+        {
+          "minQty": 250,
+          "unit": 4200
+        },
+        {
+          "minQty": 500,
+          "unit": 3800
+        }
+      ],
+      "wood-card": [
+        {
+          "minQty": 1,
+          "unit": 14000
+        },
+        {
+          "minQty": 25,
+          "unit": 12000
+        },
+        {
+          "minQty": 50,
+          "unit": 10000
+        },
+        {
+          "minQty": 100,
+          "unit": 8500
+        },
+        {
+          "minQty": 250,
+          "unit": 7500
+        },
+        {
+          "minQty": 500,
+          "unit": 7000
+        }
+      ],
+      "metal-card": [
+        {
+          "minQty": 1,
+          "unit": 14000
+        },
+        {
+          "minQty": 50,
+          "unit": 11500
+        },
+        {
+          "minQty": 100,
+          "unit": 9500
+        },
+        {
+          "minQty": 250,
+          "unit": 6000
+        }
+      ],
+      "keyfob": [
+        {
+          "minQty": 1,
+          "unit": 6000
+        },
+        {
+          "minQty": 25,
+          "unit": 5000
+        },
+        {
+          "minQty": 50,
+          "unit": 4000
+        },
+        {
+          "minQty": 100,
+          "unit": 3200
+        },
+        {
+          "minQty": 250,
+          "unit": 2800
+        },
+        {
+          "minQty": 500,
+          "unit": 2500
+        }
+      ],
+      "sticker": [
+        {
+          "minQty": 1,
+          "unit": 1500
+        },
+        {
+          "minQty": 25,
+          "unit": 1200
+        },
+        {
+          "minQty": 50,
+          "unit": 1000
+        },
+        {
+          "minQty": 100,
+          "unit": 800
+        },
+        {
+          "minQty": 250,
+          "unit": 700
+        },
+        {
+          "minQty": 500,
+          "unit": 600
+        }
+      ],
+      "wristband": [
+        {
+          "minQty": 1,
+          "unit": 3500
+        },
+        {
+          "minQty": 25,
+          "unit": 3200
+        },
+        {
+          "minQty": 50,
+          "unit": 3000
+        },
+        {
+          "minQty": 100,
+          "unit": 2800
+        },
+        {
+          "minQty": 250,
+          "unit": 2600
+        },
+        {
+          "minQty": 500,
+          "unit": 2500
+        }
+      ]
+    },
+    "chip": {
+      "ntag213": 0,
+      "ntag215": 300,
+      "ntag216": 700
+    },
+    "doubleSided": 300,
+    "extra": {
+      "serial": 150,
+      "hole": 100,
+      "magstripe": 500
+    },
+    "setupFee": 3000,
+    "setupWaivedFrom": 50,
+    "designService": 7500
+  }
+}

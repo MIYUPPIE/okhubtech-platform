@@ -109,6 +109,10 @@ final class ContentValidator
             'security' => $this->securityRules($data),
             'home' => $this->homeRules($data),
             'products' => $this->productRules($data),
+            'nfc' => $this->nfcRules($data),
+            'bootcamp' => $this->bootcampRules($data),
+            'schools' => $this->schoolsRules($data, $keysIn),
+            'studio' => $this->studioRules($data),
             default => [],
         };
     }
@@ -162,6 +166,176 @@ final class ContentValidator
         }
 
         return array_values(array_unique($problems));
+    }
+
+    /**
+     * {tokens} a document may use, from rules.json "tokens" (generated from
+     * the site's *_TOKENS lists). A document with none refuses any braces.
+     *
+     * @return list<string>
+     */
+    private function tokenProblems(string $collection, array $doc): array
+    {
+        $known = $this->rules()['tokens'][$collection] ?? [];
+        $problems = [];
+        foreach (self::strings($doc) as $text) {
+            preg_match_all('/\{([^{}]*)\}/', $text, $m);
+            foreach ($m[1] as $name) {
+                if (! in_array($name, $known, true)) {
+                    $problems[] = $known === []
+                        ? "{{$name}} is not a known value; this page takes none"
+                        : "{{$name}} is not a known value; use one of {".implode('}, {', $known).'}';
+                }
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * @param  list<mixed>  $got
+     * @param  list<string>  $want
+     * @return list<string>
+     */
+    private static function exactlyOnce(string $label, array $got, array $want): array
+    {
+        $problems = [];
+        foreach ($want as $id) {
+            $n = count(array_keys($got, $id, true));
+            if ($n !== 1) {
+                $problems[] = "{$label}: \"{$id}\" appears {$n} times; it must appear once";
+            }
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    private static function dupes(string $label, array $values): array
+    {
+        $problems = [];
+        foreach (array_count_values(array_map('strval', $values)) as $value => $count) {
+            if ($count > 1) {
+                $problems[] = "{$label}: \"{$value}\" appears twice";
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * The /nfc document. Mirrors pricingProblems() in the site's lib/nfc.ts
+     * (which the page runs again on what this API sends) and checkNfcDocument
+     * in scripts/verify-pages.mjs. The schema already makes every price a
+     * whole naira and every form, chip and extra priced; this adds what a
+     * schema cannot say. Breaks that start at 1 and never rise, with a setup
+     * fee that only drops away, mean the cost per card never rises with the
+     * quantity, which is what the gate checks by pricing real orders.
+     *
+     * @return list<string>
+     */
+    private function nfcRules(array $doc): array
+    {
+        $forms = ['pvc-card', 'wood-card', 'metal-card', 'keyfob', 'sticker', 'wristband'];
+        $problems = [
+            ...$this->tokenProblems('nfc', $doc),
+            ...self::exactlyOnce('forms', array_column($doc['forms'], 'id'), $forms),
+            ...self::exactlyOnce('chips', array_column($doc['chips'], 'id'), ['ntag213', 'ntag215', 'ntag216']),
+            ...self::exactlyOnce('extras', array_column($doc['extras'], 'id'), ['serial', 'hole', 'magstripe']),
+        ];
+        foreach ($forms as $form) {
+            $breaks = $doc['pricing']['breaks'][$form];
+            if (($breaks[0]['minQty'] ?? null) !== 1) {
+                $problems[] = "pricing.breaks.{$form}: the first break must start at 1 unit";
+            }
+            for ($i = 1; $i < count($breaks); $i++) {
+                if ($breaks[$i]['minQty'] <= $breaks[$i - 1]['minQty']) {
+                    $problems[] = "pricing.breaks.{$form}[{$i}]: minQty is not above the break before it";
+                }
+                if ($breaks[$i]['unit'] > $breaks[$i - 1]['unit']) {
+                    $problems[] = "pricing.breaks.{$form}[{$i}]: costs more per card than the break before it";
+                }
+            }
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    private function bootcampRules(array $doc): array
+    {
+        return [
+            ...$this->tokenProblems('bootcamp', $doc),
+            ...self::dupes('builds.loop', array_column($doc['builds']['loop'], 'label')),
+        ];
+    }
+
+    /**
+     * The /schools document. Mirrors checkSchoolsDocument in the site's
+     * scripts/verify-pages.mjs. Anchors must name a section the page renders;
+     * pathway kits must be kits in the catalogue.
+     *
+     * @param  callable(string): list<string>  $keysIn
+     * @return list<string>
+     */
+    private function schoolsRules(array $doc, callable $keysIn): array
+    {
+        $sections = ['three-parts', 'student-lab', 'staff-training', 'the-book', 'lab-packs', 'who-does-what', 'footage'];
+        $anchors = array_map(static fn (string $s): string => "#{$s}", $sections);
+        $problems = $this->tokenProblems('schools', $doc);
+
+        $links = [];
+        foreach ($doc['hero']['onThisPage'] as $i => $link) {
+            $links["hero.onThisPage[{$i}]"] = $link['href'];
+        }
+        foreach ($doc['parts']['items'] as $i => $part) {
+            if (isset($part['href'])) {
+                $links["parts.items[{$i}]"] = $part['href'];
+            }
+        }
+        foreach ($links as $where => $href) {
+            if (! in_array($href, $anchors, true)) {
+                $problems[] = "{$where}: {$href} is not a section of /schools; use one of ".implode(', ', $anchors);
+            }
+        }
+        array_push($problems, ...self::dupes('hero.onThisPage', array_column($doc['hero']['onThisPage'], 'href')));
+
+        $kits = $keysIn('kits');
+        foreach ($doc['studentLab']['pathway'] as $i => $stage) {
+            foreach ($stage['kits'] as $slug) {
+                if (! in_array($slug, $kits, true)) {
+                    $problems[] = "studentLab.pathway[{$i}]: kit \"{$slug}\" is not in the catalogue";
+                }
+            }
+        }
+        array_push(
+            $problems,
+            ...self::exactlyOnce('staff.options', array_column($doc['staff']['options'], 'key'), ['intensive', 'academy']),
+            ...self::dupes('staff.tracks', array_column($doc['staff']['tracks'], 'track')),
+        );
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    private function studioRules(array $doc): array
+    {
+        $cctv = false;
+        foreach ($doc['services']['catalogue'] as $service) {
+            $path = rtrim(explode('#', $service['href'])[0], '/');
+            if ($path === '/services/cctv-surveillance' && preg_match('/access control/i', $service['title']) === 1) {
+                $cctv = true;
+            }
+        }
+
+        return [
+            ...($cctv ? [] : ['services.catalogue: keep "CCTV & Access Control" linking to /services/cctv-surveillance']),
+            ...$this->tokenProblems('studio', $doc),
+            ...self::exactlyOnce('levels.items', array_column($doc['levels']['items'], 'id'), ['primary', 'secondary', 'bootcamp', 'training']),
+            ...self::dupes('hero.stats', array_column($doc['hero']['stats'], 'count')),
+            ...self::dupes('numbers.items', array_column($doc['numbers']['items'], 'count')),
+            ...self::dupes('services.catalogue', array_column($doc['services']['catalogue'], 'href')),
+        ];
     }
 
     /** @return list<string> */

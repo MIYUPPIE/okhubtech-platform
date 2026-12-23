@@ -11,7 +11,7 @@
 
 import { STRIPE_HEIGHT_MM, STRIPE_TOP_MM } from "./nfc-design";
 import { BANK, EMAIL, LOCATION, PHONE_DISPLAY } from "./contact";
-import { ACTIONS, DELIVERY, DELIVERY_BACKORDER, DELIVERY_FEE_NOTE, DELIVERY_TIME, EXTRAS, activeExtras, chipById, formById, memoryReport, nairaPlain, quote, type Order } from "./nfc";
+import { ACTIONS, DELIVERY, DELIVERY_BACKORDER, DELIVERY_FEE_NOTE, DELIVERY_TIME, activeExtras, catalogueFor, chipById, formById, memoryReport, nairaPlain, quote, type Order } from "./nfc";
 
 export type Artwork = { front: string; back: string };
 
@@ -26,13 +26,14 @@ export const pdfFileName = (o: Order): string =>
 /** Label/value rows for the specification table. Pure, so the gate can check it. */
 export function specRows(o: Order): [string, string][] {
   const s = o.selection;
-  const f = formById(s.form);
-  const c = chipById(s.chip);
-  const extras = activeExtras(s.form, s.extras).map((e) => EXTRAS.find((x) => x.id === e)?.label ?? e);
+  const cat = catalogueFor(o);
+  const f = formById(s.form, cat);
+  const c = chipById(s.chip, cat);
+  const extras = activeExtras(s.form, s.extras).map((e) => cat.extras.find((x) => x.id === e)?.label ?? e);
   return [
     ["Form", `${f.label} (${f.widthMm} x ${f.heightMm} mm)`],
     ["Chip", `${c.label}, ${c.bytes} bytes`],
-    ["Quantity", String(quote(s).qty)],
+    ["Quantity", String(quote(s, cat).qty)],
     ["Printing", s.sides === "double" ? "Front and back" : "Front only"],
     ["Extras", extras.length ? extras.join(", ") : "None"],
     ...(activeExtras(s.form, s.extras).includes("magstripe") ? [["Stripe data", s.stripeData.trim()] as [string, string]] : []),
@@ -44,8 +45,8 @@ export function specRows(o: Order): [string, string][] {
 export async function buildOrderPdf(o: Order, art: Artwork): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
-  const q = quote(o.selection);
-  const form = formById(o.selection.form);
+  const q = quote(o.selection, catalogueFor(o));
+  const form = formById(o.selection.form, catalogueFor(o));
   const W = 210;
   const M = 14;
   let y = 0;

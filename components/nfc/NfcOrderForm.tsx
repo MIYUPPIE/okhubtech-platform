@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Download, ImagePlus, Loader2, MessageCircle, Trash2, Type, Square, Circle, Radio } from "lucide-react";
 
 import {
-  ACTIONS, CHIPS, DELIVERY, DELIVERY_BACKORDER, DELIVERY_FEE_NOTE, DELIVERY_TIME, EXTRAS, FORMS, MAX_QTY, STRIPE_MAX, activeExtras, PRICING, chipById, formById, memoryReport, naira, orderRef, quote, validateOrder,
-  type ActionId, type TapAction, type ChipId, type DeliveryId, type ExtraId, type FormId, type Order, type Selection,
+  ACTIONS, CATALOGUE, DELIVERY, DELIVERY_BACKORDER, DELIVERY_FEE_NOTE, DELIVERY_TIME, MAX_QTY, STRIPE_MAX, activeExtras, catalogueFor, chipById, formById, memoryReport, naira, orderRef, quote, validateOrder,
+  type ActionId, type TapAction, type ChipId, type DeliveryId, type ExtraId, type FormId, type NfcCatalogue, type Order, type Selection,
 } from "@/lib/nfc";
 import {
   canvasSize, defaultDesign, STRIPE_HEIGHT_MM, STRIPE_TOP_MM, PX_PER_MM, drawSide, hitTest, layerBox, moveLayer, newId, FONT_STACKS,
@@ -76,7 +76,13 @@ async function loadImage(file: File): Promise<{ src: string; img: HTMLImageEleme
   }
 }
 
-export default function NfcOrderForm() {
+/**
+ * `catalogue` is the one copy of the prices and card copy the page accepted
+ * (the build's, or a newer one from the admin that passed the same checks).
+ * The screen, the PDF and the WhatsApp caption all price from it.
+ */
+export default function NfcOrderForm({ catalogue = CATALOGUE }: { catalogue?: NfcCatalogue }) {
+  const cat = catalogue;
   const [step, setStep] = useState(0);
   const [sel, setSel] = useState<Selection>({
     form: "pvc-card", chip: "ntag213", sides: "double", qty: 50, extras: [], stripeData: "", designBy: "self", delivery: "ibadan",
@@ -95,9 +101,9 @@ export default function NfcOrderForm() {
   const [, bump] = useState(0);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
 
-  const form = formById(sel.form);
+  const form = formById(sel.form, cat);
   const { w, h } = useMemo(() => canvasSize(form), [form]);
-  const q = useMemo(() => quote(sel), [sel]);
+  const q = useMemo(() => quote(sel, cat), [sel, cat]);
   const mem = useMemo(() => memoryReport(items, sel.chip), [items, sel.chip]);
   const patchItem = (uid: string, patch: Partial<Item>) => setItems((xs) => xs.map((x) => (x.uid === uid ? { ...x, ...patch } : x)));
   const moveItem = (i: number, d: -1 | 1) =>
@@ -217,6 +223,7 @@ export default function NfcOrderForm() {
       selection: sel,
       actions: items.map(({ uid: _uid, ...a }) => a),
       customer,
+      catalogue: cat,
     };
     const errs = validateOrder(order);
     setErrors(errs);
@@ -267,7 +274,7 @@ export default function NfcOrderForm() {
           </button>
         </div>
         <p className="mt-6 text-sm text-black/55 dark:text-white/55">
-          Total {naira(quote(done.order.selection).total)}{quote(done.order.selection).deliveryTbc && ", plus the delivery fee we will tell you"}. Do not pay until we confirm.
+          Total {naira(quote(done.order.selection, catalogueFor(done.order)).total)}{quote(done.order.selection, catalogueFor(done.order)).deliveryTbc && ", plus the delivery fee we will tell you"}. Do not pay until we confirm.
         </p>
         <p className="mt-2 text-sm text-black/55 dark:text-white/55">{DELIVERY_TIME} {DELIVERY_BACKORDER}</p>
       </div>
@@ -300,7 +307,7 @@ export default function NfcOrderForm() {
             <div>
               <span className={LABEL}>Type</span>
               <div className="grid gap-3 sm:grid-cols-2">
-                {FORMS.map((f) => (
+                {cat.forms.map((f) => (
                   <button key={f.id} type="button" className={CHIP_BTN(sel.form === f.id)} onClick={() => setSel({ ...sel, form: f.id as FormId, qty: Math.max(sel.qty, f.minQty) })}>
                     <span className="block font-semibold">{f.label}</span>
                     <span className="block text-sm opacity-70">{f.blurb}</span>
@@ -311,7 +318,7 @@ export default function NfcOrderForm() {
             <div>
               <span className={LABEL}>Chip</span>
               <div className="grid gap-3 sm:grid-cols-3">
-                {CHIPS.map((c) => (
+                {cat.chips.map((c) => (
                   <button key={c.id} type="button" className={CHIP_BTN(sel.chip === c.id)} onClick={() => setSel({ ...sel, chip: c.id as ChipId })}>
                     <span className="block font-semibold">{c.label}</span>
                     <span className="block text-xs opacity-70">{c.bytes} bytes</span>
@@ -338,13 +345,13 @@ export default function NfcOrderForm() {
             <div>
               <span className={LABEL}>Extras</span>
               <div className="grid gap-3 sm:grid-cols-3">
-                {EXTRAS.filter((x) => x.forms.includes(sel.form)).map((x) => {
+                {cat.extras.filter((x) => x.forms.includes(sel.form)).map((x) => {
                   const on = activeExtras(sel.form, sel.extras).includes(x.id);
                   return (
                     <button key={x.id} type="button" className={CHIP_BTN(on)} aria-pressed={on} onClick={() => toggleExtra(x.id)}>
                       <span className="block font-semibold">{x.label}</span>
                       <span className="block text-sm opacity-70">{x.blurb}</span>
-                      <span className="mt-1 block text-xs font-semibold opacity-80">+{naira(PRICING.extra[x.id])} per card</span>
+                      <span className="mt-1 block text-xs font-semibold opacity-80">+{naira(cat.pricing.extra[x.id])} per card</span>
                     </button>
                   );
                 })}
@@ -490,7 +497,7 @@ export default function NfcOrderForm() {
             <div className="sticky top-24 z-10 rounded-2xl border border-black/10 bg-white/95 p-4 backdrop-blur dark:border-white/10 dark:bg-black/80" aria-live="polite">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-sm font-semibold text-black dark:text-white">
-                  {chipById(sel.chip).label} memory
+                  {chipById(sel.chip, cat).label} memory
                 </span>
                 <span className={`text-sm font-semibold ${mem.fits ? (mem.tight ? "text-amber-600" : "text-green-700 dark:text-green-400") : "text-red-600 dark:text-red-400"}`}>
                   {mem.used} / {mem.capacity} bytes
@@ -507,7 +514,7 @@ export default function NfcOrderForm() {
               </p>
               {!mem.fits && mem.smallestChip && (
                 <button type="button" onClick={() => setSel({ ...sel, chip: mem.smallestChip! })} className="mt-2 rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-[#fafafa] dark:bg-gold-primary dark:text-black">
-                  Use {chipById(mem.smallestChip).label} (+{naira(PRICING.chip[mem.smallestChip] - PRICING.chip[sel.chip])} per card)
+                  Use {chipById(mem.smallestChip, cat).label} (+{naira(cat.pricing.chip[mem.smallestChip] - cat.pricing.chip[sel.chip])} per card)
                 </button>
               )}
             </div>

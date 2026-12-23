@@ -141,3 +141,59 @@ test("an empty or mislabelled payload is refused", () => {
   assert.ok(readPayload("kits", "collection", { collection: "lab", version: "x", items: seed("kits") }).problems.length);
   assert.ok(readPayload("security", "document", { collection: "security", version: "x", document: null }).problems.length);
 });
+
+test("admin-edited /nfc, /bootcamp, /schools and /studio documents are used, and bad ones fall back to lib/", async () => {
+  const edited = {
+    nfc: (d) => { d.pricing.breaks["pvc-card"][0].unit = 9500; d.hero.title = "Design it. Price it. Order it today."; },
+    bootcamp: (d) => { d.cohort.name = "4IR Bootcamp, cohort 3"; d.hero.intro = "{BuildCount} builds in {cohortName}."; },
+    schools: (d) => { d.cta.title = "Ask for a proposal."; d.parts.items.pop(); },
+    studio: (d) => { d.numbers.items = [{ count: "kits", label: "Kits on sale" }]; d.hero.stats = []; },
+  };
+  for (const [name, change] of Object.entries(edited)) {
+    const doc = structuredClone(seed(name));
+    change(doc);
+    const { snapshot, refused } = await sync({ api: "http://api.test", fetcher: stubApi({ [name]: doc }), ...quiet });
+    assert.deepEqual(refused, [], name);
+    assert.deepEqual(snapshot.collections[name].data, doc, name);
+  }
+
+  const bad = (name, change) => {
+    const doc = structuredClone(seed(name));
+    change(doc);
+    return [name, doc];
+  };
+  for (const [why, [name, doc]] of Object.entries({
+    "a rising NFC price break": bad("nfc", (d) => { d.pricing.breaks.keyfob[1].unit = 9000; }),
+    "an NFC form priced twice and one lost": bad("nfc", (d) => { d.forms[1].id = "pvc-card"; }),
+    "a fractional NFC price": bad("nfc", (d) => { d.pricing.doubleSided = 300.5; }),
+    "a typed bootcamp count token": bad("bootcamp", (d) => { d.hero.intro = "{six} builds."; }),
+    "an N+ figure on /bootcamp": bad("bootcamp", (d) => { d.follow.title = "Followed by 10,000+ people."; }),
+    "a pathway kit that does not exist": bad("schools", (d) => { d.studentLab.pathway[0].kits = ["no-such-kit"]; }),
+    "a guarantee on /schools": bad("schools", (d) => { d.roles.okhub.push("Results guaranteed"); }),
+    "an anchor /schools does not render": bad("schools", (d) => { d.hero.onThisPage[0].href = "#fees"; }),
+    "the old impact strip": bad("studio", (d) => { d.numbers.items[0].label = "Jobs enabled"; }),
+    "the old hero stat": bad("studio", (d) => { d.hero.stats[0].label = "500+ Trained"; }),
+    "a count the site cannot make": bad("studio", (d) => { d.numbers.items[0].count = "partners"; }),
+    "a studio link to a page the site lacks": bad("studio", (d) => { d.cta.secondary.href = "/research"; }),
+  })) {
+    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ [name]: doc }), ...quiet });
+    assert.deepEqual(refused, [name], why);
+  }
+});
+
+test("a /schools pathway kit is checked against the kits the API served", async () => {
+  const kits = seed("kits").filter((k) => k.slug !== "ignite-genesis");
+  const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ kits }), ...quiet });
+  assert.ok(refused.includes("schools"), "schools still names ignite-genesis");
+});
+
+test("the API's token lists for the page documents match the site's", async () => {
+  const rules = JSON.parse(readFileSync(join(ROOT, "services/api/resources/contracts/content/rules.json"), "utf8"));
+  const { BOOTCAMP_TOKENS } = await import(join(ROOT, "lib/bootcamp-page.ts"));
+  const { SCHOOLS_TOKENS } = await import(join(ROOT, "lib/schools.ts"));
+  const { STUDIO_TOKENS } = await import(join(ROOT, "lib/studio.ts"));
+  assert.deepEqual(rules.tokens.bootcamp, Object.keys(BOOTCAMP_TOKENS));
+  assert.deepEqual(rules.tokens.schools, Object.keys(SCHOOLS_TOKENS));
+  assert.deepEqual(rules.tokens.studio, Object.keys(STUDIO_TOKENS));
+  assert.equal(rules.tokens.nfc, undefined, "/nfc takes no tokens");
+});

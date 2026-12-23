@@ -1,0 +1,378 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/NfcContent",
+  "definitions": {
+    "NfcContent": {
+      "type": "object",
+      "properties": {
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Browser tab and search result title.",
+              "minLength": 5,
+              "maxLength": 60
+            },
+            "description": {
+              "type": "string",
+              "description": "Search result snippet.",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "description": "Small uppercase line above the headline.",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 20
+            },
+            "cta": {
+              "type": "string",
+              "description": "The button that scrolls to the designer.",
+              "minLength": 2
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NfcStep"
+              },
+              "description": "The numbered steps under the intro.",
+              "minItems": 1,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "cta",
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NfcFormCopy"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "chips": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NfcChipCopy"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NfcExtraCopy"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pricing": {
+          "$ref": "#/definitions/NfcPricing"
+        }
+      },
+      "required": [
+        "seo",
+        "hero",
+        "forms",
+        "chips",
+        "extras",
+        "pricing"
+      ],
+      "additionalProperties": false
+    },
+    "NfcStep": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "type": "string",
+          "enum": [
+            "tag",
+            "palette",
+            "zap",
+            "file"
+          ],
+          "description": "Picks the icon."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "icon",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "NfcFormCopy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/FormId",
+          "description": "Which card. Each of the six appears exactly once."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "blurb": {
+          "type": "string",
+          "minLength": 5
+        },
+        "minQty": {
+          "$ref": "#/definitions/UnitCount",
+          "description": "Fewest units we will make of this form."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "blurb",
+        "minQty"
+      ],
+      "additionalProperties": false
+    },
+    "FormId": {
+      "type": "string",
+      "enum": [
+        "pvc-card",
+        "wood-card",
+        "metal-card",
+        "keyfob",
+        "sticker",
+        "wristband"
+      ]
+    },
+    "UnitCount": {
+      "type": "integer",
+      "description": "A whole count of units.",
+      "minimum": 1
+    },
+    "NfcChipCopy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ChipId",
+          "description": "Which chip. Its name and memory size are fixed."
+        },
+        "blurb": {
+          "type": "string",
+          "minLength": 5
+        }
+      },
+      "required": [
+        "id",
+        "blurb"
+      ],
+      "additionalProperties": false
+    },
+    "ChipId": {
+      "type": "string",
+      "enum": [
+        "ntag213",
+        "ntag215",
+        "ntag216"
+      ]
+    },
+    "NfcExtraCopy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ExtraId",
+          "description": "Which extra. Which forms can take it is fixed."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "blurb": {
+          "type": "string",
+          "minLength": 5
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "blurb"
+      ],
+      "additionalProperties": false
+    },
+    "ExtraId": {
+      "type": "string",
+      "enum": [
+        "serial",
+        "hole",
+        "magstripe"
+      ]
+    },
+    "NfcPricing": {
+      "type": "object",
+      "properties": {
+        "breaks": {
+          "type": "object",
+          "properties": {
+            "pvc-card": {
+              "$ref": "#/definitions/PriceBreaks"
+            },
+            "wood-card": {
+              "$ref": "#/definitions/PriceBreaks"
+            },
+            "metal-card": {
+              "$ref": "#/definitions/PriceBreaks"
+            },
+            "keyfob": {
+              "$ref": "#/definitions/PriceBreaks"
+            },
+            "sticker": {
+              "$ref": "#/definitions/PriceBreaks"
+            },
+            "wristband": {
+              "$ref": "#/definitions/PriceBreaks"
+            }
+          },
+          "required": [
+            "pvc-card",
+            "wood-card",
+            "metal-card",
+            "keyfob",
+            "sticker",
+            "wristband"
+          ],
+          "additionalProperties": false,
+          "description": "Per-card price by quantity, per form. Highest minQty not above the order wins."
+        },
+        "chip": {
+          "type": "object",
+          "properties": {
+            "ntag213": {
+              "$ref": "#/definitions/NairaOrZero"
+            },
+            "ntag215": {
+              "$ref": "#/definitions/NairaOrZero"
+            },
+            "ntag216": {
+              "$ref": "#/definitions/NairaOrZero"
+            }
+          },
+          "required": [
+            "ntag213",
+            "ntag215",
+            "ntag216"
+          ],
+          "additionalProperties": false,
+          "description": "Per unit, added to the break price."
+        },
+        "doubleSided": {
+          "$ref": "#/definitions/NairaOrZero",
+          "description": "Per unit, for printing the back as well as the front."
+        },
+        "extra": {
+          "type": "object",
+          "properties": {
+            "serial": {
+              "$ref": "#/definitions/NairaOrZero"
+            },
+            "hole": {
+              "$ref": "#/definitions/NairaOrZero"
+            },
+            "magstripe": {
+              "$ref": "#/definitions/NairaOrZero"
+            }
+          },
+          "required": [
+            "serial",
+            "hole",
+            "magstripe"
+          ],
+          "additionalProperties": false,
+          "description": "Per unit, for each extra."
+        },
+        "setupFee": {
+          "$ref": "#/definitions/NairaOrZero",
+          "description": "One-off, covers print plates and setup. Waived from setupWaivedFrom units."
+        },
+        "setupWaivedFrom": {
+          "$ref": "#/definitions/UnitCount",
+          "description": "Orders of this many units or more pay no setup fee."
+        },
+        "designService": {
+          "$ref": "#/definitions/NairaOrZero",
+          "description": "One-off, when OKHub does the artwork instead of the customer."
+        }
+      },
+      "required": [
+        "breaks",
+        "chip",
+        "doubleSided",
+        "extra",
+        "setupFee",
+        "setupWaivedFrom",
+        "designService"
+      ],
+      "additionalProperties": false,
+      "description": "Every price on /nfc. The gate and the API refuse a table whose breaks rise, skip 1 unit, or miss a form."
+    },
+    "PriceBreaks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/PriceBreak"
+      },
+      "minItems": 1
+    },
+    "PriceBreak": {
+      "type": "object",
+      "properties": {
+        "minQty": {
+          "$ref": "#/definitions/UnitCount",
+          "description": "The break applies from this many units. The first break starts at 1."
+        },
+        "unit": {
+          "$ref": "#/definitions/NairaPrice",
+          "description": "Price per unit from minQty, before chip, sides and extras. Never above the break before it."
+        }
+      },
+      "required": [
+        "minQty",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "NairaPrice": {
+      "type": "integer",
+      "description": "Whole naira, more than zero.",
+      "minimum": 1
+    },
+    "NairaOrZero": {
+      "type": "integer",
+      "description": "Whole naira, zero allowed (an option that costs nothing extra).",
+      "minimum": 0
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/nfc.schema.json",
+  "title": "NFC cards page"
+}

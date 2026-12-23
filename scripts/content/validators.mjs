@@ -13,4 +13,8 @@ export const validators = {
   "bootcamp-projects": generated.validate_bootcamp_projects,
   security: generated.validate_security,
   home: generated.validate_home,
+  nfc: generated.validate_nfc,
+  bootcamp: generated.validate_bootcamp,
+  schools: generated.validate_schools,
+  studio: generated.validate_studio,
 };

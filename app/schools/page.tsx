@@ -16,14 +16,27 @@ import { body, rowNumber, rowTitle, subheading } from "@/components/schools/styl
 import { EMAIL, whatsappLink } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { SECONDARY_CLIPS } from "@/lib/media";
-import { PARTS } from "@/lib/schools";
 import { pageMetadata } from "@/lib/seo";
+import { schoolsFacts } from "@/lib/page-facts";
+import { fillDeep } from "@/lib/tokens";
+
+/**
+ * The page's copy is the "schools" document (admin: Site content > Schools
+ * page), pulled at build time when it passes scripts/verify-pages.mjs, else
+ * lib/schools.ts SCHOOLS. Counts and discounts in it are {tokens} filled from
+ * the kits, builds and session plan the page was built with.
+ */
+const kits = getContent("kits");
+const projects = getContent("bootcamp-projects");
+const copy = fillDeep(
+  getContent("schools").data,
+  schoolsFacts({ cohortName: getContent("bootcamp").data.cohort.name, projects: projects.data, kits: kits.data }),
+);
 
 export const metadata: Metadata = pageMetadata({
   path: "/schools",
-  title: "For secondary schools",
-  description:
-    "A robotics and AI lab for JSS1 to SS3, teacher training as a 3-day intensive or ten-session academy, and tested kits. From OKHub Technology, Ibadan.",
+  title: copy.seo.title,
+  description: copy.seo.description,
   ogSlug: "schools",
   ogAlt: "Secondary school students in a computer lab during an OKHub block-programming lesson",
 });
@@ -31,12 +44,11 @@ export const metadata: Metadata = pageMetadata({
 /**
  * /schools. Kit names and the student module list come from getContent() at
  * build time (the admin's last published version, or lib/ when the API was
- * down); the module list also refreshes live in the browser. The plan itself
- * (pathway, sessions, packs and their totals) stays in lib/schools.ts and
- * lib/kits.ts, where scripts/verify-kits.mjs checks it against the schools PDF.
+ * down); the module list also refreshes live in the browser. The session plan,
+ * the book and the packs with their totals stay in lib/schools.ts and
+ * lib/kits.ts, where scripts/verify-kits.mjs checks them against the schools
+ * PDF; the pathway kits are checked against the catalogue at save and build.
  */
-const kits = getContent("kits");
-const projects = getContent("bootcamp-projects");
 const kitNames = Object.fromEntries(kits.data.map((k) => [k.slug, k.name]));
 
 const PROPOSAL_SUBJECT = "Secondary school robotics partnership";
@@ -45,21 +57,6 @@ const proposalWhatsapp = whatsappLink(
   "Hello OKHub, I would like a proposal for the secondary school robotics partnership.",
 );
 
-/** Each of the three parts and the section that covers it. */
-const PART_LINKS: Record<number, { href: string }> = {
-  1: { href: "#student-lab" },
-  2: { href: "#staff-training" },
-  3: { href: "#lab-packs" },
-};
-
-const ON_THIS_PAGE = [
-  { href: "#student-lab", label: "Student lab" },
-  { href: "#staff-training", label: "Staff training" },
-  { href: "#the-book", label: "The textbook" },
-  { href: "#lab-packs", label: "Lab packs" },
-  { href: "#who-does-what", label: "Who does what" },
-];
-
 export default function SchoolsPage() {
   const [heroClip, ...moreClips] = SECONDARY_CLIPS;
 
@@ -67,15 +64,9 @@ export default function SchoolsPage() {
     <main className="pb-16">
       {/* ---------------------------------------------------------------- hero */}
       <PageHero
-        eyebrow="For secondary schools, JSS1 to SS3"
-        title="A robotics lab for your students. Training for your staff. The kits to run it."
-        intro={
-          <p>
-            Most school robotics programmes buy kits and hope. This one trains the people who will teach, equips the
-            room, and runs the first terms alongside your staff until they can run it alone. It is built from the
-            material OKHub already teaches with.
-          </p>
-        }
+        eyebrow={copy.hero.eyebrow}
+        title={copy.hero.title}
+        intro={<p>{copy.hero.intro}</p>}
         actions={
           <>
             <a href={proposalMail} className="btn-primary">
@@ -90,7 +81,7 @@ export default function SchoolsPage() {
       >
         <nav aria-label="On this page" className="mt-10">
           <ul className="flex flex-wrap gap-2">
-            {ON_THIS_PAGE.map((l) => (
+            {copy.hero.onThisPage.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
@@ -108,27 +99,27 @@ export default function SchoolsPage() {
       <section className="container-default pt-20 sm:pt-24" aria-labelledby="three-parts">
         <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionHeader id="three-parts" eyebrow="The partnership" title="One school, three parts." />
+            <SectionHeader id="three-parts" eyebrow={copy.parts.eyebrow} title={copy.parts.title} />
           </div>
           <ol className="lg:col-span-8">
-            {PARTS.map((p) => {
-              const link = PART_LINKS[p.n];
+            {copy.parts.items.map((p, i) => {
+              const n = i + 1;
               return (
                 <li
-                  key={p.n}
+                  key={p.title}
                   className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-6 gap-y-4 border-t border-[#d6d6d1] py-7 last:border-b sm:grid-cols-[5rem_1fr_auto] dark:border-white/10"
                 >
-                  <span className={rowNumber}>Part {p.n}</span>
+                  <span className={rowNumber}>Part {n}</span>
                   <div>
                     <h3 className={rowTitle}>{p.title}</h3>
                     <p className={`mt-3 text-base ${body}`}>{p.detail}</p>
                   </div>
-                  {link !== undefined && (
+                  {p.href !== undefined && (
                     <a
-                      href={link.href}
+                      href={p.href}
                       className="col-start-2 inline-flex items-center gap-1 text-base font-medium text-[#0e0e0e] underline underline-offset-4 hover:opacity-70 sm:col-start-auto dark:text-white"
                     >
-                      Read more <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      {copy.parts.readMore} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   )}
                 </li>
@@ -142,15 +133,15 @@ export default function SchoolsPage() {
       <section id="student-lab" className="container-default section-shell scroll-mt-28" aria-labelledby="student-lab-title">
         <SectionHeader
           id="student-lab-title"
-          eyebrow="What students build"
-          title="Six working systems. Not six worksheets."
+          eyebrow={copy.studentLab.eyebrow}
+          title={copy.studentLab.title}
           intro={
             <>
-              The same module list our current{" "}
+              {copy.studentLab.introBefore}{" "}
               <Link href="/bootcamp" className="underline underline-offset-4">
-                4IR Bootcamp
+                {copy.studentLab.introLink}
               </Link>{" "}
-              cohort runs. Every module ends with a wired, running system.
+              {copy.studentLab.introAfter}
             </>
           }
         />
@@ -158,14 +149,14 @@ export default function SchoolsPage() {
           <ModuleGrid initial={projects} />
         </div>
 
-        <h3 className={`mt-20 ${subheading}`}>JSS1 to SS3, mapped to the book and to the kits</h3>
+        <h3 className={`mt-20 ${subheading}`}>{copy.studentLab.pathwayHeading}</h3>
         <div className="mt-8">
-          <PathwayTimeline kitNames={kitNames} />
+          <PathwayTimeline kitNames={kitNames} stages={copy.studentLab.pathway} />
         </div>
 
-        <h3 className={`mt-20 ${subheading}`}>Tools, by the stage students meet them</h3>
+        <h3 className={`mt-20 ${subheading}`}>{copy.studentLab.toolsHeading}</h3>
         <div className="mt-8">
-          <ToolStrip />
+          <ToolStrip tools={copy.studentLab.tools} />
         </div>
       </section>
 
@@ -173,40 +164,40 @@ export default function SchoolsPage() {
       <section id="staff-training" className="container-default section-shell scroll-mt-28" aria-labelledby="staff-training-title">
         <SectionHeader
           id="staff-training-title"
-          eyebrow="Staff training"
-          title="Train the teachers first. The programme outlives us."
-          intro="A lab run by visiting instructors stops when they leave. Training puts the capability in your building: teachers who have built each project themselves, passed a safety gate, and led a class with support. ICT, Physics, Basic Technology and Maths teachers fit best. No electronics or programming background is needed."
+          eyebrow={copy.staff.eyebrow}
+          title={copy.staff.title}
+          intro={copy.staff.intro}
         />
         <div className="mt-10">
-          <TrackGrid />
+          <TrackGrid tracks={copy.staff.tracks} />
         </div>
 
-        <h3 className={`mt-20 ${subheading}`}>Teacher training: two ways in</h3>
+        <h3 className={`mt-20 ${subheading}`}>{copy.staff.optionsHeading}</h3>
         <div className="mt-8">
-          <TrainingOptions />
+          <TrainingOptions options={copy.staff.options} />
         </div>
 
-        <h3 className={`mt-20 ${subheading}`}>Observe, co-teach, lead</h3>
+        <h3 className={`mt-20 ${subheading}`}>{copy.staff.handoverHeading}</h3>
         <div className="mt-8">
-          <HandoverSteps />
+          <HandoverSteps steps={copy.staff.handover} />
         </div>
       </section>
 
       {/* ------------------------------------------------------------ the book */}
       <section id="the-book" className="container-default section-shell scroll-mt-28" aria-labelledby="the-book-title">
-        <BookPanel />
+        <BookPanel copy={copy.book} />
       </section>
 
       {/* ----------------------------------------------------------- lab packs */}
       <section id="lab-packs" className="container-default section-shell scroll-mt-28" aria-labelledby="lab-packs-title">
         <SectionHeader
           id="lab-packs-title"
-          eyebrow="Lab packs"
-          title="Kits sized for one class of 30."
-          intro="Ten groups of three. The catalogue's school discount (5% off at 5 or more kits, 10% off at 10 or more) is applied to each pack's own kit count. Prices are confirmed on your invoice; training and instruction are quoted per school."
+          eyebrow={copy.labPacks.eyebrow}
+          title={copy.labPacks.title}
+          intro={copy.labPacks.intro}
           action={
             <Link href="/kits" className="btn-secondary">
-              All kits <ArrowUpRight className="h-4 w-4" />
+              {copy.labPacks.allKitsLabel} <ArrowUpRight className="h-4 w-4" />
             </Link>
           }
         />
@@ -214,20 +205,25 @@ export default function SchoolsPage() {
           <LabPackGrid kitNames={kitNames} />
         </div>
         <div className="mt-6">
-          <IntensiveKits kitNames={kitNames} />
+          <IntensiveKits kitNames={kitNames} copy={copy.labPacks.intensive} />
         </div>
       </section>
 
       {/* -------------------------------------------------------- who does what */}
       <section id="who-does-what" className="container-default section-shell scroll-mt-28" aria-labelledby="who-does-what-title">
-        <SectionHeader id="who-does-what-title" eyebrow="Who does what" title="What we bring, and what the school brings." />
+        <SectionHeader id="who-does-what-title" eyebrow={copy.roles.eyebrow} title={copy.roles.title} />
         <div className="mt-10">
-          <ProvidesColumns />
+          <ProvidesColumns
+            columns={[
+              { title: copy.roles.okhubTitle, items: copy.roles.okhub },
+              { title: copy.roles.schoolTitle, items: copy.roles.school },
+            ]}
+          />
         </div>
 
-        <h3 className={`mt-20 ${subheading}`}>What changes, and how you will see it</h3>
+        <h3 className={`mt-20 ${subheading}`}>{copy.roles.milestonesHeading}</h3>
         <div className="mt-8">
-          <MilestoneSteps />
+          <MilestoneSteps milestones={copy.roles.milestones} note={copy.roles.milestonesNote} />
         </div>
       </section>
 
@@ -236,11 +232,11 @@ export default function SchoolsPage() {
         <section className="container-default section-shell" aria-labelledby="footage">
           <SectionHeader
             id="footage"
-            eyebrow="In the classroom"
-            title="Unstaged footage from our secondary sessions."
+            eyebrow={copy.footage.eyebrow}
+            title={copy.footage.title}
             action={
               <Link href="/studio" className="btn-secondary">
-                More in the studio <ArrowRight className="h-4 w-4" />
+                {copy.footage.linkLabel} <ArrowRight className="h-4 w-4" />
               </Link>
             }
           />
@@ -252,8 +248,8 @@ export default function SchoolsPage() {
 
       {/* ----------------------------------------------------------------- CTA */}
       <CtaPanel
-        title="Get a proposal written for your school."
-        body="Tell us your class sizes, how many teachers you can release, and when you want to start. We will come back with a plan, a timetable and a quote."
+        title={copy.cta.title}
+        body={copy.cta.body}
         actions={
           <>
             <a href={proposalMail} className="btn-primary">
