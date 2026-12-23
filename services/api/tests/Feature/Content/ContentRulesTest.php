@@ -193,9 +193,51 @@ final class ContentRulesTest extends TestCase
         $entry = $this->entry('bootcamp');
         $data = $entry->data;
         $data['cohort']['name'] = '4IR Bootcamp, cohort 3';
-        $data['hero']['intro'] = '{BuildCount} builds in {cohortName}.';
+        $data['hero']['intro'] = '{BuildCount} builds in {cohortName}, {intake}, for {tuition}.';
         $this->content->save('bootcamp', $data, $entry);
         $this->assertSame('4IR Bootcamp, cohort 3', $entry->fresh()->data['cohort']['name']);
+    }
+
+    /** The same plan checks as cohortProblems() on the site: the admin cannot publish a cohort that contradicts itself. */
+    public function test_bootcamp_cohort_plan_must_add_up(): void
+    {
+        $cases = [
+            'cohort: practical 90% and theory 15% must add up to 100%' => function (&$d) { $d['cohort']['theoryPercent'] = 15; },
+            'cohort: ages 17 to 16 is not a range' => function (&$d) { $d['cohort']['ageMin'] = 17; },
+            'expected 1 to 16 in order' => function (&$d) { array_pop($d['curriculum']['months'][1]['weeks']); },
+            'expected 1 to 18 in order' => function (&$d) { $d['cohort']['weeks'] = 18; },
+            'curriculum: months are 4, 3, 2, 1' => function (&$d) { $d['curriculum']['months'] = array_reverse($d['curriculum']['months']); },
+            'month id "month-1" is used twice' => function (&$d) { $d['curriculum']['months'][1]['id'] = 'month-1'; },
+            'weights add up to 105%, not 100%' => function (&$d) { $d['teach']['assessment'][0]['weight'] = 40; },
+            '"10:30 to 9:20" does not run forwards' => function (&$d) { $d['timetable']['tables'][0]['slots'][1]['time'] = '10:30 to 9:20'; },
+            'a gap or overlap before "10:40 to 11:00"' => function (&$d) { $d['timetable']['tables'][0]['slots'][2]['time'] = '10:40 to 11:00'; },
+            'timetable holidays: theory is' => function (&$d) { $d['timetable']['tables'][1]['slots'][1]['kind'] = 'theory'; },
+            '"Instructor guidance" is both included and not included' => function (&$d) { $d['fees']['excludes'][] = 'Instructor guidance'; },
+            'the personal laptop must be listed as not included' => function (&$d) { $d['fees']['excludes'] = array_values(array_filter($d['fees']['excludes'], fn ($x) => stripos($x, 'laptop') === false)); },
+            'the laptop requirement is missing' => function (&$d) { $d['fees']['admission'] = array_values(array_filter($d['fees']['admission'], fn ($x) => stripos($x, 'laptop') === false)); },
+            'guide price ₦30,000 to ₦25,000 runs backwards' => function (&$d) { $d['store']['packages'][0]['priceMin'] = 30000; },
+            'package id "beginner-electronics" is used twice' => function (&$d) { $d['store']['packages'][1]['id'] = 'beginner-electronics'; },
+            '#pricing is not a section of /bootcamp' => function (&$d) { $d['hero']['onThisPage'][0]['href'] = '#pricing'; },
+            'not academy' => function (&$d) { $d['hero']['title'] = 'The OKHub Academy.'; },
+            'not kids' => function (&$d) { $d['hero']['intro'] = 'Coding for kids aged {ageRange}.'; },
+            'internal planning figure' => function (&$d) { $d['store']['intro'] = 'Store revenue funds the lab equipment budget.'; },
+        ];
+        foreach ($cases as $needle => $change) {
+            $this->assertRefused('bootcamp', $change, $needle);
+        }
+
+        // The seed's plan passes, and a consistent change (a fifth month of four weeks) saves.
+        $entry = $this->entry('bootcamp');
+        $data = $entry->data;
+        $data['cohort']['months'] = 5;
+        $data['cohort']['weeks'] = 20;
+        $extra = $data['curriculum']['months'][3];
+        $extra['id'] = 'month-5';
+        $extra['month'] = 5;
+        $extra['weeks'] = array_map(fn ($w) => [...$w, 'week' => $w['week'] + 4], $extra['weeks']);
+        $data['curriculum']['months'][] = $extra;
+        $this->content->save('bootcamp', $data, $entry);
+        $this->assertSame(20, $entry->fresh()->data['cohort']['weeks']);
     }
 
     public function test_schools_page_keeps_its_anchors_kits_options_and_banned_claims(): void

@@ -253,7 +253,7 @@ test("admin-edited service pages, About/Contact and contact details are used, an
 test("admin-edited /nfc, /bootcamp, /schools and /studio documents are used, and bad ones fall back to lib/", async () => {
   const edited = {
     nfc: (d) => { d.pricing.breaks["pvc-card"][0].unit = 9500; d.hero.title = "Design it. Price it. Order it today."; },
-    bootcamp: (d) => { d.cohort.name = "4IR Bootcamp, cohort 3"; d.hero.intro = "{BuildCount} builds in {cohortName}."; },
+    bootcamp: (d) => { d.cohort.name = "4IR Bootcamp, cohort 3"; d.cohort.tuitionNaira = 160_000; d.hero.intro = "{BuildCount} builds in {cohortName}, {tuition} for the {intake}."; },
     schools: (d) => { d.cta.title = "Ask for a proposal."; d.parts.items.pop(); },
     studio: (d) => { d.numbers.items = [{ count: "kits", label: "Kits on sale" }]; d.hero.stats = []; },
   };
@@ -276,6 +276,9 @@ test("admin-edited /nfc, /bootcamp, /schools and /studio documents are used, and
     "a fractional NFC price": bad("nfc", (d) => { d.pricing.doubleSided = 300.5; }),
     "a typed bootcamp count token": bad("bootcamp", (d) => { d.hero.intro = "{six} builds."; }),
     "an N+ figure on /bootcamp": bad("bootcamp", (d) => { d.follow.title = "Followed by 10,000+ people."; }),
+    "a /bootcamp plan with a week missing": bad("bootcamp", (d) => { d.curriculum.months[2].weeks.pop(); }),
+    "/bootcamp tuition typed into the copy": bad("bootcamp", (d) => { d.fees.title = "₦150,000 for four months."; }),
+    "/bootcamp marks that do not add up": bad("bootcamp", (d) => { d.teach.assessment[5].weight = 15; }),
     "a pathway kit that does not exist": bad("schools", (d) => { d.studentLab.pathway[0].kits = ["no-such-kit"]; }),
     "a guarantee on /schools": bad("schools", (d) => { d.roles.okhub.push("Results guaranteed"); }),
     "an anchor /schools does not render": bad("schools", (d) => { d.hero.onThisPage[0].href = "#fees"; }),

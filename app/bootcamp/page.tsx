@@ -1,31 +1,48 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Cpu, Radar, Youtube, Zap, type LucideIcon } from "lucide-react";
 
+import JsonLd from "@/components/JsonLd";
 import BootcampBuilds from "@/components/bootcamp/BootcampBuilds";
 import BootcampHeroReel from "@/components/bootcamp/BootcampHeroReel";
+import {
+  ChallengesAndPoints,
+  CohortFacts,
+  CurriculumMonths,
+  FeesAndAdmission,
+  LaptopRequirement,
+  MethodSteps,
+  PromiseRows,
+  StorePackages,
+  TeachToLearn,
+  TimetableTables,
+} from "@/components/bootcamp/Cohort";
 import LeadButton from "@/components/leads/LeadButton";
 import MediaFrame from "@/components/media/MediaFrame";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
 import SpotlightCard from "@/components/site/SpotlightCard";
-import { YOUTUBE_CHANNEL, YOUTUBE_HANDLE } from "@/lib/bootcamp";
-import type { BootcampLoopStep } from "@/lib/bootcamp-page";
+import { BOOTCAMP_ROUTE, YOUTUBE_CHANNEL, YOUTUBE_HANDLE } from "@/lib/bootcamp";
+import type { BootcampLoopStep, BootcampSectionCopy } from "@/lib/bootcamp-page";
 import { getContent } from "@/lib/content";
 import { BOOTCAMP_CLIPS } from "@/lib/media";
 import { bootcampFacts } from "@/lib/programme-facts";
-import { pageMetadata } from "@/lib/seo";
+import { courseJsonLd, pageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import { fillDeep } from "@/lib/tokens";
 
 /**
- * The page's copy is the "bootcamp" document (admin: Site content > Bootcamp
- * page), pulled at build time when it passes scripts/verify-programmes.mjs, else
- * lib/bootcamp-page.ts. Counts in it are {tokens} filled from the builds the
- * page was built with.
+ * Every word and number on the page is the "bootcamp" document (admin: Site
+ * content > Bootcamp page), pulled at build time when it passes
+ * scripts/verify-programmes.mjs, else lib/bootcamp-page.ts. Copy writes
+ * {tokens} ({tuition}, {ageRange}, {BuildCount}...) that are filled here from
+ * the cohort's own numbers and the builds the page was built with.
  */
 const projects = getContent("bootcamp-projects");
 const page = getContent("bootcamp").data;
-const copy = fillDeep(page, bootcampFacts({ cohortName: page.cohort.name, projects: projects.data }));
+const copy = fillDeep(page, bootcampFacts({ cohort: page.cohort, projects: projects.data }));
 
 export const metadata: Metadata = pageMetadata({
   path: "/bootcamp",
@@ -42,36 +59,130 @@ const LOOP = copy.builds.loop.map((step) => ({ icon: LOOP_ICONS[step.icon] ?? Cp
 /** The cohort flyer: it carries text, so it waits for a click instead of looping. */
 const FLYER = BOOTCAMP_CLIPS.find((c) => c.asset.id === "robotics-training-cohort") ?? BOOTCAMP_CLIPS[0];
 
+/** Both apply buttons open the enquiry form with the enrolling cohort filled in. */
+function ApplyButton() {
+  return (
+    <LeadButton kind="bootcamp_application" prefill={{ cohort: copy.cohort.intake }} className="btn-primary">
+      Apply for the {copy.cohort.intake} <ArrowRight className="h-4 w-4" />
+    </LeadButton>
+  );
+}
+
+/** One section of the cohort: an anchored heading block over its body. */
+function CohortSection({ id, section, children }: { id: string; section: BootcampSectionCopy; children: ReactNode }) {
+  return (
+    <section id={id} className="container-default section-shell scroll-mt-28" aria-labelledby={`${id}-title`}>
+      <SectionHeader id={`${id}-title`} eyebrow={section.eyebrow} title={section.title} intro={section.intro} />
+      <div className="mt-12">{children}</div>
+    </section>
+  );
+}
+
 /**
- * The 4IR Bootcamp.
- *
- * Projects come from the content API (editable in the admin panel) with
- * lib/bootcamp.ts as the fallback: the build-time copy is baked into the
- * HTML and BootcampBuilds swaps in a newer published version in the browser.
- * Footage and captions come from lib/media.ts.
+ * The 4IR Bootcamp: the enrolling cohort first (who, what, when, how much),
+ * then the current cohort's builds as proof. The builds come from the content
+ * API with lib/bootcamp.ts as the fallback: the build-time copy is baked into
+ * the HTML and BootcampBuilds swaps in a newer published version in the
+ * browser. Footage and captions come from lib/media.ts.
  */
 export default function BootcampPage() {
   return (
     <div className="pb-8">
+      <JsonLd
+        data={courseJsonLd(SITE_URL, { name: `${copy.cohort.name}, ${copy.cohort.intake}`, description: copy.seo.description, path: BOOTCAMP_ROUTE })}
+      />
+
       <PageHero
-        eyebrow={copy.cohort.status}
-        title={copy.cohort.name}
+        eyebrow={copy.hero.eyebrow}
+        title={copy.hero.title}
         intro={copy.hero.intro}
         actions={
           <>
-            <LeadButton kind="bootcamp_application" prefill={{ cohort: copy.cohort.name }} className="btn-primary">
-              Join the next cohort <ArrowRight className="h-4 w-4" />
-            </LeadButton>
+            <ApplyButton />
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
               <Youtube className="h-4 w-4" /> Watch on YouTube
             </a>
           </>
         }
         aside={<BootcampHeroReel name={copy.cohort.name} />}
-      />
+      >
+        <CohortFacts hero={copy.hero} />
+        <nav aria-label="On this page" className="mt-10">
+          <ul className="flex flex-wrap gap-2">
+            {copy.hero.onThisPage.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  className="inline-flex rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/75 transition hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/10 dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </PageHero>
+
+      {/* ---------------------------------------------------------- promises */}
+      <section className="container-default pt-20 sm:pt-24" aria-labelledby="promises">
+        <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHeader id="promises" eyebrow={copy.promises.eyebrow} title={copy.promises.title} />
+          </div>
+          <div className="lg:col-span-8">
+            <PromiseRows promises={copy.promises} />
+          </div>
+        </div>
+      </section>
+
+      <CohortSection id="how-it-works" section={copy.method}>
+        <MethodSteps method={copy.method} />
+      </CohortSection>
+
+      <CohortSection id="curriculum" section={copy.curriculum}>
+        <CurriculumMonths curriculum={copy.curriculum} />
+      </CohortSection>
+
+      <CohortSection id="timetable" section={copy.timetable}>
+        <TimetableTables timetable={copy.timetable} />
+      </CohortSection>
+
+      <CohortSection id="laptop" section={copy.laptop}>
+        <LaptopRequirement laptop={copy.laptop} />
+      </CohortSection>
+
+      <CohortSection id="teach-to-learn" section={copy.teach}>
+        <TeachToLearn teach={copy.teach} />
+      </CohortSection>
+
+      <CohortSection id="challenges" section={copy.challenges}>
+        <ChallengesAndPoints challenges={copy.challenges} />
+      </CohortSection>
+
+      <CohortSection id="fees" section={copy.fees}>
+        <FeesAndAdmission fees={copy.fees} cohort={copy.cohort} />
+      </CohortSection>
+
+      {/* ------------------------------------------------------------- store */}
+      <section id="store" className="container-default section-shell scroll-mt-28" aria-labelledby="store-title">
+        <SectionHeader
+          id="store-title"
+          eyebrow={copy.store.eyebrow}
+          title={copy.store.title}
+          intro={copy.store.intro}
+          action={
+            <Link href="/kits" className="btn-secondary">
+              All kits <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          }
+        />
+        <div className="mt-12">
+          <StorePackages store={copy.store} />
+        </div>
+      </section>
 
       {/* ------------------------------------------------------------ builds */}
-      <section className="container-default section-shell" aria-labelledby="builds">
+      <section id="current-cohort" className="container-default section-shell scroll-mt-28" aria-labelledby="builds">
         <SectionHeader
           id="builds"
           eyebrow={copy.builds.eyebrow}
@@ -94,16 +205,12 @@ export default function BootcampPage() {
         <BootcampBuilds initial={projects} />
       </section>
 
-      {/* ------------------------------------------------- follow and compete */}
+      {/* ------------------------------------------------------------ follow */}
       <section className="container-default pb-4" aria-label="Follow the cohort">
         <div className="grid gap-6 lg:grid-cols-12">
           {FLYER !== undefined && (
             <div className="lg:col-span-5">
-              <MediaFrame
-                item={FLYER}
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="rounded-xl bg-black/90"
-              />
+              <MediaFrame item={FLYER} sizes="(max-width: 1024px) 100vw, 40vw" className="rounded-xl bg-black/90" />
             </div>
           )}
 
@@ -130,11 +237,10 @@ export default function BootcampPage() {
 
       <CtaPanel
         title={copy.cta.title}
+        body={copy.cta.body}
         actions={
           <>
-            <LeadButton kind="bootcamp_application" prefill={{ cohort: copy.cohort.name }} className="btn-primary">
-              Join the next cohort <ArrowRight className="h-4 w-4" />
-            </LeadButton>
+            <ApplyButton />
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
               <Youtube className="h-4 w-4" /> Watch on YouTube
             </a>

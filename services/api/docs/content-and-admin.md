@@ -51,7 +51,7 @@ Three promises hold the design together:
 | pages | document | n/a | /about and /contact: hero, figures, the two lists, the story, the message form (also on /studio), direct channels, further reading, search titles |
 | site | document | n/a | the contact details on every page (phone, email, address, social pages, bank details), applied at the next build |
 | nfc | document | n/a | /nfc: hero, search title, card names and minimums, chip and extra wording, and every price (breaks per card, chip, extras, setup, design) |
-| bootcamp | document | n/a | /bootcamp around the build list: cohort name and status, hero line, headings, YouTube panel, closing title |
+| bootcamp | document | n/a | all of /bootcamp: the enrolling cohort (programme name, intake, ages, months, weeks, tuition, practical/theory split), hero and its figures, promises, method, week-by-week plan, timetables, laptop, teach-to-learn and marks, challenges, fees, store packages and guide prices, the build list's headings, YouTube panel, closing panel |
 | schools | document | n/a | /schools: hero, parts, pathway, tools, tracks, training options, handover, book blurb, lab pack copy, who does what, targets, footage, closing |
 | studio | document | n/a | /studio: hero and its numbers, showreel, levels, build log, cohort teaser, numbers strip, services, closing |
 
@@ -97,6 +97,20 @@ Its pictures and build files are paths of files already in the site's
 image must be one of `public/media/og/*.png`). Copy never types a figure
 nothing backs: no "500+" and no "students trained" style claims, on save
 and at build. The index count line writes `{projects}` and `{withFiles}`.
+
+The /bootcamp cohort is numbers plus words. Tuition, store guide prices,
+ages, months, weeks and the practical/theory split are typed as numbers
+under Cohort and hero (and on each store package); the words never type
+them, they write `{tuition}`, `{ageRange}`, `{weeks}`, `{practical}` and
+so on. A save is refused when the plan stops adding up: weeks must run 1
+to the number of weeks across the months in order, practical and theory
+add up to 100, marks add up to 100, each timetable runs forwards with no
+gap and keeps theory within 5 points of the stated share, the laptop stays
+both an admission requirement and "not included", nothing is both
+included and not included, and store guide prices run low to high. The
+words "academy" and "kids" and the brief's internal planning figures
+(budget, revenue, surplus) are refused. The apply form records
+`cohort.intake` ("2027 cohort") on every bootcamp application.
 
 /bootcamp, /schools and /studio work the same way: counts are tokens such
 as `{BuildCount}` (from the published bootcamp builds) or `{KitCount}`,

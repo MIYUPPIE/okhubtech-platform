@@ -25,38 +25,190 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "The programme's name: the page title and every mention on the site.",
+              "description": "The programme's name: the page title and {cohortName} on every page.",
               "minLength": 3,
               "maxLength": 60
             },
-            "status": {
+            "intake": {
               "type": "string",
-              "description": "Small uppercase line above the name, e.g. \"Running now\".",
-              "minLength": 2
+              "description": "The cohort that is enrolling, e.g. \"2027 cohort\". The apply form records it.",
+              "minLength": 3,
+              "maxLength": 40
+            },
+            "ageMin": {
+              "$ref": "#/definitions/WholeCount"
+            },
+            "ageMax": {
+              "$ref": "#/definitions/WholeCount"
+            },
+            "months": {
+              "$ref": "#/definitions/WholeCount"
+            },
+            "weeks": {
+              "$ref": "#/definitions/WholeCount"
+            },
+            "tuitionNaira": {
+              "$ref": "#/definitions/WholeNaira",
+              "description": "Tuition for the whole programme, per student."
+            },
+            "practicalPercent": {
+              "$ref": "#/definitions/Percent"
+            },
+            "theoryPercent": {
+              "$ref": "#/definitions/Percent"
             }
           },
           "required": [
             "name",
-            "status"
+            "intake",
+            "ageMin",
+            "ageMax",
+            "months",
+            "weeks",
+            "tuitionNaira",
+            "practicalPercent",
+            "theoryPercent"
           ],
           "additionalProperties": false
         },
         "hero": {
           "type": "object",
           "properties": {
+            "eyebrow": {
+              "type": "string",
+              "description": "Small line above the title.",
+              "minLength": 3
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
             "intro": {
               "type": "string",
               "minLength": 10
+            },
+            "facts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "description": "The four figures under the hero. Write tokens, not numbers.",
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "laptopNote": {
+              "type": "string",
+              "description": "The line under the figures.",
+              "minLength": 5
+            },
+            "onThisPage": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "href",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Links to the sections below. Each href is \"#\" and a section id.",
+              "minItems": 1
             }
           },
           "required": [
-            "intro"
+            "eyebrow",
+            "title",
+            "intro",
+            "facts",
+            "laptopNote",
+            "onThisPage"
           ],
           "additionalProperties": false
         },
-        "builds": {
+        "promises": {
           "type": "object",
           "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/BootcampStep"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "method": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/BootcampStep"
+              },
+              "description": "Experience, explore, build...",
+              "minItems": 1
+            },
+            "contrastCaption": {
+              "type": "string",
+              "description": "Caption over the \"elsewhere / here\" table.",
+              "minLength": 3
+            },
+            "contrast": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "usual": {
+                    "type": "string"
+                  },
+                  "here": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "usual",
+                  "here"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
             "eyebrow": {
               "type": "string",
               "minLength": 2
@@ -68,7 +220,399 @@
             "intro": {
               "type": "string",
               "minLength": 10
+            }
+          },
+          "required": [
+            "contrast",
+            "contrastCaption",
+            "eyebrow",
+            "intro",
+            "steps",
+            "title"
+          ]
+        },
+        "curriculum": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "months": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CohortMonth"
+              },
+              "minItems": 1
             },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "intro",
+            "months",
+            "title"
+          ]
+        },
+        "timetable": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tables": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Timetable"
+              },
+              "minItems": 1
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "intro",
+            "tables",
+            "title"
+          ]
+        },
+        "laptop": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spec": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "part": {
+                    "type": "string"
+                  },
+                  "minimum": {
+                    "type": "string"
+                  },
+                  "recommended": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "part",
+                  "minimum",
+                  "recommended"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "software": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "purpose"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Installed before the first session.",
+              "minItems": 1
+            },
+            "softwareNote": {
+              "type": "string",
+              "minLength": 5
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "intro",
+            "software",
+            "softwareNote",
+            "spec",
+            "title",
+            "uses"
+          ]
+        },
+        "teach": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/BootcampStep"
+              },
+              "minItems": 1
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "rulesNote": {
+              "type": "string",
+              "minLength": 5
+            },
+            "assessment": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "area": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "$ref": "#/definitions/Percent"
+                  }
+                },
+                "required": [
+                  "area",
+                  "weight"
+                ],
+                "additionalProperties": false
+              },
+              "description": "How each student is marked. Weights add up to 100.",
+              "minItems": 1
+            },
+            "assessmentNote": {
+              "type": "string",
+              "minLength": 5
+            },
+            "portfolio": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What each student's portfolio holds.",
+              "minItems": 1
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "assessment",
+            "assessmentNote",
+            "eyebrow",
+            "intro",
+            "portfolio",
+            "rules",
+            "rulesNote",
+            "steps",
+            "title"
+          ]
+        },
+        "challenges": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/BootcampStep"
+              },
+              "minItems": 1
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "achievement": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/definitions/WholeCount"
+                  }
+                },
+                "required": [
+                  "achievement",
+                  "points"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "prizes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "End-of-cohort prizes, shown as chips.",
+              "minItems": 1
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "events",
+            "eyebrow",
+            "intro",
+            "points",
+            "prizes",
+            "title"
+          ]
+        },
+        "fees": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "admission": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "includes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "excludes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "excludesNote": {
+              "type": "string",
+              "minLength": 5
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "admission",
+            "excludes",
+            "excludesNote",
+            "eyebrow",
+            "includes",
+            "intro",
+            "title"
+          ]
+        },
+        "store": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "packages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StorePackage"
+              },
+              "minItems": 1
+            },
+            "how": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "How buying works, as numbered rows.",
+              "minItems": 1
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "how",
+            "intro",
+            "packages",
+            "title"
+          ]
+        },
+        "builds": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
             "loop": {
               "type": "array",
               "items": {
@@ -77,15 +621,26 @@
               "description": "The loop every build runs, shown as chips with arrows.",
               "minItems": 1,
               "maxItems": 5
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
             }
           },
           "required": [
             "eyebrow",
-            "title",
             "intro",
-            "loop"
-          ],
-          "additionalProperties": false
+            "loop",
+            "title"
+          ]
         },
         "follow": {
           "type": "object",
@@ -116,10 +671,15 @@
             "title": {
               "type": "string",
               "minLength": 3
+            },
+            "body": {
+              "type": "string",
+              "minLength": 10
             }
           },
           "required": [
-            "title"
+            "title",
+            "body"
           ],
           "additionalProperties": false
         }
@@ -128,9 +688,228 @@
         "seo",
         "cohort",
         "hero",
+        "promises",
+        "method",
+        "curriculum",
+        "timetable",
+        "laptop",
+        "teach",
+        "challenges",
+        "fees",
+        "store",
         "builds",
         "follow",
         "cta"
+      ],
+      "additionalProperties": false
+    },
+    "WholeCount": {
+      "type": "integer",
+      "description": "A whole number from 1 up.",
+      "minimum": 1
+    },
+    "WholeNaira": {
+      "type": "integer",
+      "description": "Whole naira, more than zero.",
+      "minimum": 1
+    },
+    "Percent": {
+      "type": "integer",
+      "description": "A share of 100.",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "BootcampStep": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 5
+        }
+      },
+      "required": [
+        "title",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "description": "A named step with one line under it."
+    },
+    "CohortMonth": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Anchor id.",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "month": {
+          "$ref": "#/definitions/WholeCount"
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 3
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "weeks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CohortWeek"
+          },
+          "minItems": 1
+        },
+        "challenge": {
+          "type": "string",
+          "description": "The month's real-world challenge.",
+          "minLength": 20
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other builds the month covers, shown as chips."
+        },
+        "note": {
+          "type": "string",
+          "description": "A short note under the challenge.",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "id",
+        "month",
+        "theme",
+        "title",
+        "weeks",
+        "challenge"
+      ],
+      "additionalProperties": false
+    },
+    "CohortWeek": {
+      "type": "object",
+      "properties": {
+        "week": {
+          "$ref": "#/definitions/WholeCount"
+        },
+        "activity": {
+          "type": "string",
+          "description": "What students do that week.",
+          "minLength": 5
+        },
+        "output": {
+          "type": "string",
+          "description": "What they take away.",
+          "minLength": 3
+        }
+      },
+      "required": [
+        "week",
+        "activity",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "Timetable": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "label": {
+          "type": "string",
+          "description": "e.g. \"During school term\".",
+          "minLength": 3
+        },
+        "when": {
+          "type": "string",
+          "description": "e.g. \"Saturdays\".",
+          "minLength": 3
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TimetableSlot"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "when",
+        "slots"
+      ],
+      "additionalProperties": false
+    },
+    "TimetableSlot": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "string",
+          "description": "\"9:00 to 9:20\", morning to early afternoon.",
+          "pattern": "^\\d{1,2}:\\d{2} to \\d{1,2}:\\d{2}$"
+        },
+        "activity": {
+          "type": "string",
+          "minLength": 2
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "theory",
+            "practical",
+            "break"
+          ],
+          "description": "Breaks sit outside the practical/theory count."
+        }
+      },
+      "required": [
+        "time",
+        "activity",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "StorePackage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "priceMin": {
+          "$ref": "#/definitions/WholeNaira",
+          "description": "Guide price range in naira, confirmed on the materials list."
+        },
+        "priceMax": {
+          "$ref": "#/definitions/WholeNaira"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "priceMin",
+        "priceMax",
+        "contents"
       ],
       "additionalProperties": false
     },
@@ -155,8 +934,7 @@
         "icon",
         "label"
       ],
-      "additionalProperties": false,
-      "description": "What /bootcamp says around the build list: the cohort's name and status, the hero line, the section headings and the closing panel.\n\nOne content document, \"bootcamp\": the PHP API stores it and the admin edits it under Site content > Bootcamp page. BOOTCAMP_PAGE below is the seed the API imports and the copy the build falls back to. The builds themselves are the \"bootcamp-projects\" collection (lib/bootcamp.ts); the YouTube channel stays in lib/bootcamp.ts, where scripts/verify-bootcamp.mjs checks it is a real profile and not a placeholder.\n\nRules, enforced by scripts/verify-programmes.mjs on this file, on what the API sends at build time, and (copied into the contract) on every admin save:\n\n - No typed counts. \"Six builds\" is \"{BuildCount} builds\": the page counts    the published projects, so adding one changes the sentence too.  - No \"500+ trained\", no awards or impact claims: nothing on file backs them.  - No typed price.\n\nThe apply buttons (\"Join the next cohort\") are not here: they belong to the enquiry flow, not to the copy.\n\nImport-free so Node can load it directly in the gates."
+      "additionalProperties": false
     }
   },
   "$id": "https://okhubtech.com/contracts/content/bootcamp.schema.json",

@@ -114,8 +114,8 @@ export async function gateProblems(name, data, root = ROOT, context = {}) {
     case "bootcamp": {
       const { checkBootcampDocument } = await gate("verify-programmes.mjs");
       const { knownRoutes } = await gate("verify-lab.mjs");
-      const { BOOTCAMP_TOKENS } = await import(pathToFileURL(join(root, "lib/bootcamp-page.ts")).href);
-      return checkBootcampDocument(data, knownRoutes(root), Object.keys(BOOTCAMP_TOKENS));
+      const bootcamp = await import(pathToFileURL(join(root, "lib/bootcamp-page.ts")).href);
+      return checkBootcampDocument(data, knownRoutes(root), Object.keys(bootcamp.BOOTCAMP_TOKENS), bootcamp);
     }
     case "schools": {
       const { checkSchoolsDocument } = await gate("verify-programmes.mjs");

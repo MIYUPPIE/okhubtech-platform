@@ -9,7 +9,7 @@
  */
 
 import type { BootcampProject } from "@/lib/bootcamp";
-import { BOOTCAMP_TOKENS } from "@/lib/bootcamp-page";
+import { BOOTCAMP_TOKENS, naira, type BootcampContent } from "@/lib/bootcamp-page";
 import { DISCOUNT_TIERS, type Kit } from "@/lib/kits";
 import type { Product } from "@/lib/products";
 import { BOOK, SCHOOLS_TOKENS, SESSIONS, THREE_DAY } from "@/lib/schools";
@@ -24,9 +24,24 @@ export type StudioCounts = Readonly<Record<StudioCount, number>>;
 
 const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
-export function bootcampFacts(input: { cohortName: string; projects: readonly BootcampProject[] }): BootcampFacts {
+/** The "bootcamp" document's cohort: the programme's name, the enrolling cohort and its numbers. */
+export type BootcampCohort = BootcampContent["cohort"];
+
+export function bootcampFacts(input: { cohort: BootcampCohort; projects: readonly BootcampProject[] }): BootcampFacts {
   const n = input.projects.length;
-  return { cohortName: input.cohortName, buildCount: numberWord(n), BuildCount: numberWordTitle(n) };
+  const c = input.cohort;
+  return {
+    cohortName: c.name,
+    intake: c.intake,
+    buildCount: numberWord(n),
+    BuildCount: numberWordTitle(n),
+    ageRange: `${c.ageMin} to ${c.ageMax}`,
+    months: String(c.months),
+    weeks: String(c.weeks),
+    tuition: naira(c.tuitionNaira),
+    practical: `${c.practicalPercent}%`,
+    theory: `${c.theoryPercent}%`,
+  };
 }
 
 /** "5% off at 5 or more kits, 10% off at 10 or more": the tiers smallest first, as /schools has always said it. */
@@ -37,7 +52,7 @@ export function packDiscounts(tiers: readonly { minQty: number; rate: number }[]
     .join(", ");
 }
 
-export function schoolsFacts(input: { cohortName: string; projects: readonly BootcampProject[]; kits: readonly Kit[] }): SchoolsFacts {
+export function schoolsFacts(input: { cohort: BootcampCohort; projects: readonly BootcampProject[]; kits: readonly Kit[] }): SchoolsFacts {
   return {
     ...bootcampFacts(input),
     kitCount: numberWord(input.kits.length),
@@ -52,7 +67,7 @@ export function schoolsFacts(input: { cohortName: string; projects: readonly Boo
 }
 
 export function studioFacts(input: {
-  cohortName: string;
+  cohort: BootcampCohort;
   projects: readonly BootcampProject[];
   kits: readonly Kit[];
   products: readonly Product[];

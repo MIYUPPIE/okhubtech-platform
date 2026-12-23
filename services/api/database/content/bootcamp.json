@@ -1,16 +1,698 @@
 {
   "seo": {
-    "description": "Robotics and AI training in Ibadan. The OKHub {cohortName} cohort builds {buildCount} working systems, from a self-driving robot car to a smart water pump."
+    "description": "{cohortName} {intake}, Ibadan: robotics, AI, coding and IoT for ages {ageRange}. {months} months, {practical} practical, {tuition}. Own laptop required."
   },
   "cohort": {
     "name": "4IR Bootcamp",
-    "status": "Running now"
+    "intake": "2027 cohort",
+    "ageMin": 10,
+    "ageMax": 16,
+    "months": 4,
+    "weeks": 16,
+    "tuitionNaira": 150000,
+    "practicalPercent": 90,
+    "theoryPercent": 10
   },
   "hero": {
-    "intro": "{BuildCount} builds. Every one of them a working system by the end, not a slide about one."
+    "eyebrow": "{cohortName} · {intake} · ages {ageRange}",
+    "title": "The future is built, not just learned.",
+    "intro": "Robotics, artificial intelligence, software, electronics, IoT, smart security, automation and digital fabrication. For {months} months the {intake} spends {practical} of its time building, testing, breaking and fixing real technology, and {theory} on the theory it needs to do that. Saturdays in term, weekdays in the holidays.",
+    "facts": [
+      {
+        "value": "{practical}",
+        "label": "Practical: building, coding, testing"
+      },
+      {
+        "value": "{theory}",
+        "label": "Theory, taught when the build needs it"
+      },
+      {
+        "value": "{tuition}",
+        "label": "Tuition for {months} months"
+      },
+      {
+        "value": "{ageRange}",
+        "label": "Age range"
+      }
+    ],
+    "laptopNote": "Every student brings their own laptop to every session.",
+    "onThisPage": [
+      {
+        "href": "#how-it-works",
+        "label": "How it works"
+      },
+      {
+        "href": "#curriculum",
+        "label": "{weeks}-week plan"
+      },
+      {
+        "href": "#timetable",
+        "label": "Timetable"
+      },
+      {
+        "href": "#laptop",
+        "label": "Laptop"
+      },
+      {
+        "href": "#fees",
+        "label": "Fees"
+      },
+      {
+        "href": "#store",
+        "label": "Kits and books"
+      },
+      {
+        "href": "#current-cohort",
+        "label": "Current builds"
+      }
+    ]
+  },
+  "promises": {
+    "eyebrow": "Non-negotiable",
+    "title": "Three things we do not bend on.",
+    "items": [
+      {
+        "title": "Every child builds.",
+        "detail": "Not watches the instructor build."
+      },
+      {
+        "title": "Every child owns their learning.",
+        "detail": "Their own laptop, their own portfolio, their own assessment."
+      },
+      {
+        "title": "Every child can explain their invention.",
+        "detail": "Understanding what you built counts as much as building it."
+      }
+    ]
+  },
+  "method": {
+    "eyebrow": "{practical} practical, {theory} theory",
+    "title": "Less like a classroom. More like an engineering lab.",
+    "intro": "Theory arrives at the moment a build needs it: motor polarity when the robot will not turn, voltage when the LED will not light. Every topic ends with something the student can switch on and show.",
+    "steps": [
+      {
+        "title": "Experience",
+        "detail": "Meet the problem: see it, touch it, try the finished thing."
+      },
+      {
+        "title": "Explore",
+        "detail": "Take it apart. What senses, what decides, what moves?"
+      },
+      {
+        "title": "Build",
+        "detail": "Wire it, code it, assemble it on your own laptop and bench."
+      },
+      {
+        "title": "Test",
+        "detail": "Run it until it breaks, then find out why."
+      },
+      {
+        "title": "Improve",
+        "detail": "Fix the fault, then make it faster, safer or smarter."
+      },
+      {
+        "title": "Present",
+        "detail": "Show it working and explain how someone else could rebuild it."
+      }
+    ],
+    "contrastCaption": "Every topic ends in something that works",
+    "contrast": [
+      {
+        "usual": "Learn about robots",
+        "here": "Build a robot"
+      },
+      {
+        "usual": "Learn about CCTV",
+        "here": "Configure a miniature CCTV system"
+      },
+      {
+        "usual": "Learn about AI",
+        "here": "Build an object detection application"
+      },
+      {
+        "usual": "Learn about programming",
+        "here": "Develop a working application"
+      },
+      {
+        "usual": "Learn about electronics",
+        "here": "Construct a working circuit"
+      },
+      {
+        "usual": "Learn about access control",
+        "here": "Build an RFID smart door"
+      },
+      {
+        "usual": "Learn about IoT",
+        "here": "Create a connected smart home"
+      },
+      {
+        "usual": "Learn about 3D design",
+        "here": "Design and print a physical component"
+      }
+    ]
+  },
+  "curriculum": {
+    "eyebrow": "{months} months, {weeks} weeks",
+    "title": "One working output every week.",
+    "intro": "Each month is built around a real engineering challenge, not a textbook chapter. By week {weeks} every student has built, and can explain, a complete innovation project.",
+    "months": [
+      {
+        "id": "month-1",
+        "month": 1,
+        "theme": "Discover, create and programme",
+        "title": "Build your first technology",
+        "weeks": [
+          {
+            "week": 1,
+            "activity": "Laptop setup, coding games and technology exploration",
+            "output": "First computer program"
+          },
+          {
+            "week": 2,
+            "activity": "Build interactive games with Scratch and Python",
+            "output": "Working computer game"
+          },
+          {
+            "week": 3,
+            "activity": "Design and assemble electronic circuits",
+            "output": "Functional electronic circuit"
+          },
+          {
+            "week": 4,
+            "activity": "Program sensors and microcontrollers",
+            "output": "Automated sensor system"
+          }
+        ],
+        "challenge": "Build a smart night light that switches itself on when the room gets dark."
+      },
+      {
+        "id": "month-2",
+        "month": 2,
+        "theme": "Make machines think and move",
+        "title": "Robotics, IoT and automation",
+        "weeks": [
+          {
+            "week": 5,
+            "activity": "Assemble a robot chassis and connect the motors",
+            "output": "Moving robot"
+          },
+          {
+            "week": 6,
+            "activity": "Program ultrasonic and infrared sensors",
+            "output": "Obstacle detection"
+          },
+          {
+            "week": 7,
+            "activity": "Build autonomous robot behaviours",
+            "output": "Obstacle-avoiding robot"
+          },
+          {
+            "week": 8,
+            "activity": "Connect an ESP32 to a wireless network",
+            "output": "IoT monitoring device"
+          }
+        ],
+        "challenge": "Build a robot that navigates an obstacle course and responds to what is around it.",
+        "extras": [
+          "Smart plant watering",
+          "Temperature monitoring",
+          "Automatic streetlights",
+          "Water-level monitoring",
+          "Smart dustbin"
+        ]
+      },
+      {
+        "id": "month-3",
+        "month": 3,
+        "theme": "Build intelligent systems",
+        "title": "Artificial intelligence, software and smart security",
+        "weeks": [
+          {
+            "week": 9,
+            "activity": "Experiment with AI models",
+            "output": "AI classification application"
+          },
+          {
+            "week": 10,
+            "activity": "Build computer vision projects",
+            "output": "Object detection application"
+          },
+          {
+            "week": 11,
+            "activity": "Develop websites and applications",
+            "output": "Functional web application"
+          },
+          {
+            "week": 12,
+            "activity": "Configure CCTV and IP networking",
+            "output": "Working miniature CCTV system"
+          }
+        ],
+        "challenge": "Build a simulated smart security system that identifies objects, detects movement and shows alerts on a dashboard.",
+        "note": "Students learn the difference between object detection, facial recognition and identity verification. They work with safe demonstration datasets, never real children's biometric data."
+      },
+      {
+        "id": "month-4",
+        "month": 4,
+        "theme": "Become a technology innovator",
+        "title": "Smart infrastructure and innovation",
+        "weeks": [
+          {
+            "week": 13,
+            "activity": "Build RFID access control",
+            "output": "Smart electronic door"
+          },
+          {
+            "week": 14,
+            "activity": "3D design, printing and AR exploration",
+            "output": "Physical 3D component"
+          },
+          {
+            "week": 15,
+            "activity": "Integrate hardware and software",
+            "output": "Integrated technology prototype"
+          },
+          {
+            "week": 16,
+            "activity": "Testing, debugging and exhibition preparation",
+            "output": "Completed innovation project"
+          }
+        ],
+        "challenge": "Design a smart school, and show how every technology from the four months connects.",
+        "extras": [
+          "RFID identification",
+          "Automated gate prototype",
+          "CCTV monitoring",
+          "Smart lighting",
+          "Environmental sensors",
+          "Attendance management software",
+          "An integrated dashboard"
+        ]
+      }
+    ]
+  },
+  "timetable": {
+    "eyebrow": "Timetable",
+    "title": "Short explanation, long build, then show it.",
+    "intro": "Every session opens with about twenty minutes of explanation and closes with students showing their work. Breaks and lunch sit outside the practical and theory count.",
+    "tables": [
+      {
+        "id": "saturdays",
+        "label": "During school term",
+        "when": "Saturdays",
+        "slots": [
+          {
+            "time": "9:00 to 9:20",
+            "activity": "Challenge introduction and technical explanation",
+            "kind": "theory"
+          },
+          {
+            "time": "9:20 to 10:30",
+            "activity": "Practical building",
+            "kind": "practical"
+          },
+          {
+            "time": "10:30 to 11:00",
+            "activity": "Break",
+            "kind": "break"
+          },
+          {
+            "time": "11:00 to 12:15",
+            "activity": "Coding and experimentation",
+            "kind": "practical"
+          },
+          {
+            "time": "12:15 to 1:15",
+            "activity": "Project development",
+            "kind": "practical"
+          },
+          {
+            "time": "1:15 to 1:30",
+            "activity": "Demonstration and feedback",
+            "kind": "practical"
+          }
+        ]
+      },
+      {
+        "id": "holidays",
+        "label": "During school holidays",
+        "when": "Monday to Friday",
+        "slots": [
+          {
+            "time": "9:00 to 9:20",
+            "activity": "Daily engineering challenge",
+            "kind": "theory"
+          },
+          {
+            "time": "9:20 to 10:45",
+            "activity": "Practical development",
+            "kind": "practical"
+          },
+          {
+            "time": "10:45 to 11:15",
+            "activity": "Break",
+            "kind": "break"
+          },
+          {
+            "time": "11:15 to 12:30",
+            "activity": "Coding and hardware integration",
+            "kind": "practical"
+          },
+          {
+            "time": "12:30 to 1:00",
+            "activity": "Lunch",
+            "kind": "break"
+          },
+          {
+            "time": "1:00 to 2:00",
+            "activity": "Project testing and presentation",
+            "kind": "practical"
+          }
+        ]
+      }
+    ]
+  },
+  "laptop": {
+    "eyebrow": "Admission requirement",
+    "title": "Every student brings their own laptop.",
+    "intro": "A personal laptop is a condition of admission, not a suggestion. It is where students write code, design in 3D, program boards and keep their portfolio, in class and at home. Hardware work is done in pairs on the lab's equipment; programming is always individual.",
+    "spec": [
+      {
+        "part": "Processor",
+        "minimum": "Intel Core i3 or Ryzen 3",
+        "recommended": "Core i5 or Ryzen 5"
+      },
+      {
+        "part": "Memory (RAM)",
+        "minimum": "8GB",
+        "recommended": "16GB"
+      },
+      {
+        "part": "Storage",
+        "minimum": "256GB SSD",
+        "recommended": "512GB SSD"
+      },
+      {
+        "part": "Operating system",
+        "minimum": "Windows 10 or 11, or Linux",
+        "recommended": "Windows 11 or Linux"
+      },
+      {
+        "part": "Graphics",
+        "minimum": "Integrated graphics",
+        "recommended": "Dedicated GPU optional"
+      },
+      {
+        "part": "Internet",
+        "minimum": "Wi-Fi",
+        "recommended": "Wi-Fi"
+      }
+    ],
+    "uses": [
+      "Write and run Python programs",
+      "Build websites and applications",
+      "Program Arduino and ESP32 boards",
+      "Design 3D objects",
+      "Simulate robots",
+      "Build AI and computer vision applications",
+      "Configure and monitor networks",
+      "Document every engineering project",
+      "Keep a personal digital portfolio"
+    ],
+    "software": [
+      {
+        "name": "VS Code",
+        "purpose": "Programming"
+      },
+      {
+        "name": "Python",
+        "purpose": "AI and software development"
+      },
+      {
+        "name": "Arduino IDE",
+        "purpose": "Robotics and embedded systems"
+      },
+      {
+        "name": "Tinkercad",
+        "purpose": "Electronics and 3D design"
+      },
+      {
+        "name": "Blender",
+        "purpose": "3D modelling"
+      },
+      {
+        "name": "FreeCAD",
+        "purpose": "Engineering design"
+      },
+      {
+        "name": "Webots",
+        "purpose": "Robotics simulation"
+      },
+      {
+        "name": "GitHub Desktop",
+        "purpose": "Project version control"
+      },
+      {
+        "name": "Chrome or Firefox",
+        "purpose": "Web development"
+      },
+      {
+        "name": "Cisco Packet Tracer",
+        "purpose": "Networking"
+      }
+    ],
+    "softwareNote": "If a program is too heavy for a student's laptop, they use the browser version or one of the lab's shared computers."
+  },
+  "teach": {
+    "eyebrow": "Teach to learn",
+    "title": "Every child understands what they build.",
+    "intro": "Following instructions to a working robot is not enough. Each student must know why it works and be able to show someone else how to rebuild it. Every student keeps a portfolio of their own work, which says more than a certificate alone.",
+    "steps": [
+      {
+        "title": "Instructor demonstrates",
+        "detail": "The instructor sets the challenge and shows the tools and principles it needs."
+      },
+      {
+        "title": "Students build on their own",
+        "detail": "Every child attempts the project on their own laptop and the shared lab equipment."
+      },
+      {
+        "title": "Students troubleshoot",
+        "detail": "They find the faults, test fixes and write down what they discover."
+      },
+      {
+        "title": "Students teach each other",
+        "detail": "Each child explains a concept or demonstrates a working part to a classmate."
+      },
+      {
+        "title": "Students present",
+        "detail": "They explain the problem, the design, the tools, the build and the result."
+      }
+    ],
+    "rules": [
+      "Every student builds.",
+      "Every student writes or changes code.",
+      "Every student operates the equipment.",
+      "Every student explains what they built.",
+      "Every student is assessed individually, even on a team project."
+    ],
+    "rulesNote": "No team project lets one advanced child do the work while the others watch.",
+    "assessment": [
+      {
+        "area": "Practical project execution",
+        "weight": 35
+      },
+      {
+        "area": "Individual technical understanding",
+        "weight": 20
+      },
+      {
+        "area": "Programming and implementation",
+        "weight": 15
+      },
+      {
+        "area": "Problem-solving and troubleshooting",
+        "weight": 15
+      },
+      {
+        "area": "Teamwork and knowledge sharing",
+        "weight": 10
+      },
+      {
+        "area": "Project presentation",
+        "weight": 5
+      }
+    ],
+    "assessmentNote": "A student who cannot explain or rebuild their project does not get full marks because their team's prototype works.",
+    "portfolio": [
+      "Code",
+      "Project photographs",
+      "Circuit diagrams",
+      "Design files",
+      "Technical notes",
+      "Recorded demonstrations"
+    ]
+  },
+  "challenges": {
+    "eyebrow": "Challenges and rewards",
+    "title": "Saturdays that do not feel like school.",
+    "intro": "Races, battles and demo days keep the cohort building. Points reward helping a classmate as much as winning.",
+    "events": [
+      {
+        "title": "Robot Race Day",
+        "detail": "Students race the robots they built and programmed."
+      },
+      {
+        "title": "Innovation Challenge",
+        "detail": "A real problem from the community, and a deadline to solve it."
+      },
+      {
+        "title": "Coding Battles",
+        "detail": "Friendly contests in logic, debugging and problem-solving."
+      },
+      {
+        "title": "Team Engineering",
+        "detail": "Groups design and build one working system together."
+      },
+      {
+        "title": "Demo Friday",
+        "detail": "Every Friday in the holidays, students show what they built that week."
+      }
+    ],
+    "points": [
+      {
+        "achievement": "Complete a practical task",
+        "points": 10
+      },
+      {
+        "achievement": "Solve a technical problem on your own",
+        "points": 15
+      },
+      {
+        "achievement": "Help another student",
+        "points": 10
+      },
+      {
+        "achievement": "Complete a weekly challenge",
+        "points": 20
+      },
+      {
+        "achievement": "Present a working project",
+        "points": 25
+      },
+      {
+        "achievement": "Win a team competition",
+        "points": 30
+      }
+    ],
+    "prizes": [
+      "Best Young Engineer",
+      "Best Programmer",
+      "Best Robotics Innovator",
+      "Best Problem Solver",
+      "Best Team Player",
+      "Most Improved Student"
+    ]
+  },
+  "fees": {
+    "eyebrow": "Fees for the {intake}",
+    "title": "{tuition} for {months} months. Here is exactly what that covers.",
+    "intro": "Tuition pays for teaching, lab time and assessment. Laptops, books and take-home kits are not part of it, and we tell you about them before you enrol, not after.",
+    "admission": [
+      "Aged {ageRange}",
+      "Has a personal laptop that meets the minimum specification",
+      "Can attend practical sessions consistently",
+      "Willing to take part in individual and group projects",
+      "Has a parent's or guardian's consent",
+      "Agrees to follow the lab safety rules"
+    ],
+    "includes": [
+      "All scheduled training sessions",
+      "Instructor guidance",
+      "Shared lab equipment during class",
+      "Practical assignments",
+      "Project assessments",
+      "Final project exhibition",
+      "Programme certificate"
+    ],
+    "excludes": [
+      "Personal laptop",
+      "Textbooks and printed books",
+      "Take-home robotics kits",
+      "Personal electronic components",
+      "Optional take-home project materials"
+    ],
+    "excludesNote": "Kits and books are optional and sold separately. You will see the materials list before you enrol."
+  },
+  "store": {
+    "eyebrow": "OKHub Learning Store",
+    "title": "Kits and books to keep building at home. Optional.",
+    "intro": "Packages are modular: nobody buys everything at admission. Prices are guides and are confirmed on the materials list sent before each module.",
+    "packages": [
+      {
+        "id": "beginner-electronics",
+        "name": "Beginner Electronics Kit",
+        "priceMin": 15000,
+        "priceMax": 25000,
+        "contents": [
+          "Breadboard",
+          "LEDs and resistors",
+          "Jumper wires",
+          "Basic sensors",
+          "Small electronic components"
+        ]
+      },
+      {
+        "id": "arduino-robotics",
+        "name": "Arduino Robotics Kit",
+        "priceMin": 35000,
+        "priceMax": 55000,
+        "contents": [
+          "Arduino-compatible board",
+          "Robot chassis",
+          "Motors and wheels",
+          "Ultrasonic sensor",
+          "Motor driver",
+          "Connecting cables"
+        ]
+      },
+      {
+        "id": "advanced-iot",
+        "name": "Advanced IoT Kit",
+        "priceMin": 45000,
+        "priceMax": 75000,
+        "contents": [
+          "ESP32 development board",
+          "Sensors",
+          "Display",
+          "Relay module",
+          "Connectivity components",
+          "Electronics accessories"
+        ]
+      },
+      {
+        "id": "book-bundle",
+        "name": "Engineering Book Bundle",
+        "priceMin": 10000,
+        "priceMax": 20000,
+        "contents": [
+          "Introduction to programming",
+          "Practical electronics",
+          "Robotics and automation",
+          "Student project workbook"
+        ]
+      }
+    ],
+    "how": [
+      "Each student gets a recommended materials list before every module.",
+      "Buy from the OKHub Learning Store, or source equivalent parts elsewhere that meet the same specification.",
+      "In class, students use the shared lab equipment, so nobody waits on a purchase to start.",
+      "A personal kit goes home for practice between sessions.",
+      "Replacement parts and expansion kits are available as students move up."
+    ]
   },
   "builds": {
-    "eyebrow": "What this cohort builds",
+    "eyebrow": "Running now: the current cohort",
     "title": "{BuildCount} systems, start to finish.",
     "intro": "Sensing, decisions and actuation: the same loop, {buildCount} different problems.",
     "loop": [
@@ -34,6 +716,7 @@
     "linkLabel": "Open the channel"
   },
   "cta": {
-    "title": "Join the next cohort."
+    "title": "Apply for the {intake}.",
+    "body": "Ages {ageRange}. {months} months. {tuition} tuition. Bring a laptop and be ready to build."
   }
 }

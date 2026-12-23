@@ -26,7 +26,7 @@ const routes = knownRoutes(ROOT);
 const kitSlugs = new Set(src.kits.KITS.map((k) => k.slug));
 
 const studio = (doc) => checkStudioDocument(doc, routes, Object.keys(src.studio.STUDIO_TOKENS));
-const bootcamp = (doc) => checkBootcampDocument(doc, routes, Object.keys(src.bootcamp.BOOTCAMP_TOKENS));
+const bootcamp = (doc) => checkBootcampDocument(doc, routes, Object.keys(src.bootcamp.BOOTCAMP_TOKENS), src.bootcamp);
 const schools = (doc) => checkSchoolsDocument(doc, routes, Object.keys(src.schools.SCHOOLS_TOKENS), kitSlugs, src.schools.SCHOOLS_SECTIONS);
 const nfc = (doc) => checkNfcDocument(doc, src.nfc, routes);
 
@@ -64,6 +64,33 @@ test("/bootcamp refuses unknown tokens, figures and prices", () => {
   refuses(bootcamp(edit(src.bootcamp.BOOTCAMP_PAGE, (d) => { d.cta.title = "Join 300+ graduates."; })), /"N\+" figure/, "an N+ figure");
   refuses(bootcamp(edit(src.bootcamp.BOOTCAMP_PAGE, (d) => { d.cta.title = "Join for ₦25,000."; })), /typed naira price/, "a typed price");
   refuses(bootcamp(edit(src.bootcamp.BOOTCAMP_PAGE, (d) => { d.builds.loop[1].label = d.builds.loop[0].label; })), /builds\.loop/, "a repeated loop step");
+});
+
+test("/bootcamp refuses a cohort plan that does not add up, and the brief's words and numbers", () => {
+  const B = src.bootcamp.BOOTCAMP_PAGE;
+  const cases = [
+    ["practical and theory off 100", (d) => { d.cohort.theoryPercent = 15; }, /must add up to 100%/],
+    ["an age range that runs backwards", (d) => { d.cohort.ageMin = 17; }, /is not a range/],
+    ["a week missing from the plan", (d) => { d.curriculum.months[1].weeks.pop(); }, /weeks are .* expected 1 to 16/],
+    ["more weeks promised than planned", (d) => { d.cohort.weeks = 18; }, /expected 1 to 18/],
+    ["a month out of order", (d) => { d.curriculum.months.reverse(); }, /months are 4, 3, 2, 1/],
+    ["a month id used twice", (d) => { d.curriculum.months[1].id = "month-1"; }, /month id "month-1" is used twice/],
+    ["marks that do not add up", (d) => { d.teach.assessment[0].weight = 40; }, /weights add up to 105%/],
+    ["a timetable slot that runs backwards", (d) => { d.timetable.tables[0].slots[1].time = "10:30 to 9:20"; }, /does not run forwards/],
+    ["a gap in the timetable", (d) => { d.timetable.tables[0].slots[2].time = "10:40 to 11:00"; }, /gap or overlap/],
+    ["a theory-heavy timetable", (d) => { d.timetable.tables[1].slots[1].kind = "theory"; }, /theory is .* promises about 10%/],
+    ["a fee both in and out", (d) => { d.fees.excludes.push("Instructor guidance"); }, /both included and not included/],
+    ["the laptop dropped from the exclusions", (d) => { d.fees.excludes = d.fees.excludes.filter((x) => !/laptop/i.test(x)); }, /laptop must be listed as not included/],
+    ["the laptop dropped from admission", (d) => { d.fees.admission = d.fees.admission.filter((x) => !/laptop/i.test(x)); }, /laptop requirement is missing/],
+    ["a store price that runs backwards", (d) => { d.store.packages[0].priceMin = 30_000; }, /runs backwards/],
+    ["a store package listed twice", (d) => { d.store.packages[1].id = d.store.packages[0].id; }, /package id .* used twice/],
+    ["an anchor the page does not render", (d) => { d.hero.onThisPage[0].href = "#pricing"; }, /#pricing is not a section of \/bootcamp/],
+    ["the word academy", (d) => { d.hero.title = "The OKHub Academy."; }, /not academy/],
+    ["the word kids", (d) => { d.hero.intro = "Coding for kids aged {ageRange}."; }, /not kids/],
+    ["an internal budget figure", (d) => { d.store.intro = "Store revenue funds the lab equipment budget."; }, /internal planning figure/],
+  ];
+  for (const [why, change, want] of cases) refuses(bootcamp(edit(B, change)), want, why);
+  assert.deepEqual(bootcamp(B), [], "the seed passes");
 });
 
 test("/schools keeps anchors, kits, options and the catalogue's banned claims", () => {

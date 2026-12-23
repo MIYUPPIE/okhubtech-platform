@@ -214,11 +214,33 @@ final class AdminPanelTest extends TestCase
         $this->assertSame($revision, $nfc->fresh()->revision, 'a rising break must not be saved');
     }
 
+    /** Tuition and a week's work edited in the bootcamp form reach the API as the numbers the page fills {tuition} from; a plan that stops adding up is not saved. */
+    public function test_editing_the_bootcamp_cohort_through_the_form(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $entry = ContentEntry::query()->inCollection('bootcamp')->firstOrFail();
+        $page = \App\Filament\Resources\BootcampPage\Pages\EditBootcampPage::class;
+
+        Livewire::test($page, ['record' => $entry->getRouteKey()])
+            ->fillForm(['data.cohort.tuitionNaira' => '165000', 'data.cohort.intake' => '2028 cohort'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame(165000, $this->getJson('/api/v1/content/bootcamp')->json('document.cohort.tuitionNaira'));
+        $this->assertSame('2028 cohort', $this->getJson('/api/v1/content/bootcamp')->json('document.cohort.intake'));
+
+        $revision = $entry->fresh()->revision;
+        Livewire::test($page, ['record' => $entry->getRouteKey()])
+            ->fillForm(['data.cohort.theoryPercent' => '25'])
+            ->call('save')
+            ->assertNotified();
+        $this->assertSame($revision, $entry->fresh()->revision, 'practical and theory that do not add up to 100 must not be saved');
+    }
+
     /** Each page form shows its tokens and its tabs. */
     public function test_the_page_forms_show_their_tabs_and_tokens(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        foreach (['nfc' => ['Prices', 'Cards'], 'bootcamp' => ['{BuildCount}', 'Cohort and hero'], 'schools' => ['{packDiscounts}', 'Staff training'], 'studio' => ['Bootcamp and numbers', 'Bootcamp builds']] as $collection => $needles) {
+        foreach (['nfc' => ['Prices', 'Cards'], 'bootcamp' => ['{BuildCount}', '{tuition}', 'Cohort and hero', 'Fees and store'], 'schools' => ['{packDiscounts}', 'Staff training'], 'studio' => ['Bootcamp and numbers', 'Bootcamp builds']] as $collection => $needles) {
             $entry = ContentEntry::query()->inCollection($collection)->firstOrFail();
             $response = $this->get("/admin/content/{$collection}/".$entry->getRouteKey().'/edit')->assertOk();
             foreach ($needles as $needle) {

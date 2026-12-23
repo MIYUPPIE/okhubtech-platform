@@ -31,7 +31,7 @@ const kits = getContent("kits");
 const projects = getContent("bootcamp-projects");
 const copy = fillDeep(
   getContent("schools").data,
-  schoolsFacts({ cohortName: getContent("bootcamp").data.cohort.name, projects: projects.data, kits: kits.data }),
+  schoolsFacts({ cohort: getContent("bootcamp").data.cohort, projects: projects.data, kits: kits.data }),
 );
 
 export const metadata: Metadata = pageMetadata({

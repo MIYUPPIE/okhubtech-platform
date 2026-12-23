@@ -24,9 +24,10 @@ import CtaPanel from "@/components/site/CtaPanel";
  * built with (lib/programme-facts.ts); the document only picks what to count.
  */
 const bootcampProjects = getContent("bootcamp-projects");
-const cohortName = getContent("bootcamp").data.cohort.name;
+const cohort = getContent("bootcamp").data.cohort;
+const cohortName = cohort.name;
 const { facts, counts } = studioFacts({
-  cohortName,
+  cohort,
   projects: bootcampProjects.data,
   kits: getContent("kits").data,
   products: getContent("products").data,

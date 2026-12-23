@@ -266,7 +266,22 @@
       {
         "pattern": "(?:₦|\\bN)\\s?\\d[\\d,]*",
         "flags": "",
-        "why": "a typed naira price"
+        "why": "a typed naira price (tuition and store prices are numbers; write {tuition})"
+      },
+      {
+        "pattern": "\\bacadem(?:y|ies)\\b",
+        "flags": "i",
+        "why": "say \"4IR Bootcamp\" or \"cohort\", not academy"
+      },
+      {
+        "pattern": "\\bkids\\b",
+        "flags": "i",
+        "why": "say \"students\" or \"ages {ageRange}\", not kids"
+      },
+      {
+        "pattern": "\\bsurplus\\b|operating cost|\\brevenue\\b|\\bprofit\\b|\\bbudget\\b|\\bcontingency\\b|cost of goods",
+        "flags": "i",
+        "why": "an internal planning figure, not for the public page"
       }
     ],
     "schools": [
@@ -370,8 +385,15 @@
     ],
     "bootcamp": [
       "cohortName",
+      "intake",
       "buildCount",
-      "BuildCount"
+      "BuildCount",
+      "ageRange",
+      "months",
+      "weeks",
+      "tuition",
+      "practical",
+      "theory"
     ],
     "schools": [
       "cohortName",

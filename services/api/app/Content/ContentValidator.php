@@ -437,7 +437,142 @@ final class ContentValidator
         return [
             ...$this->tokenProblems('bootcamp', $doc),
             ...self::dupes('builds.loop', array_column($doc['builds']['loop'], 'label')),
+            ...self::cohortProblems($doc),
         ];
+    }
+
+    /** The sections /bootcamp renders; hero.onThisPage may only link these (BOOTCAMP_SECTIONS on the site). */
+    private const BOOTCAMP_SECTIONS = ['how-it-works', 'curriculum', 'timetable', 'laptop', 'teach-to-learn', 'challenges', 'fees', 'store', 'current-cohort'];
+
+    /**
+     * Whether the cohort's plan adds up. Mirrors cohortProblems() in the
+     * site's lib/bootcamp-page.ts, message for message, so the admin refuses
+     * what the build would refuse.
+     *
+     * @return list<string>
+     */
+    private static function cohortProblems(array $doc): array
+    {
+        $problems = [];
+        $c = $doc['cohort'];
+        $seq = static fn (int $n): string => implode(',', range(1, max(1, $n)));
+
+        if (! ($c['ageMin'] < $c['ageMax'])) {
+            $problems[] = "cohort: ages {$c['ageMin']} to {$c['ageMax']} is not a range";
+        }
+        if ($c['practicalPercent'] + $c['theoryPercent'] !== 100) {
+            $problems[] = "cohort: practical {$c['practicalPercent']}% and theory {$c['theoryPercent']}% must add up to 100%";
+        }
+
+        $months = array_column($doc['curriculum']['months'], 'month');
+        if (implode(',', $months) !== $seq($c['months'])) {
+            $problems[] = 'curriculum: months are '.implode(', ', $months)."; expected 1 to {$c['months']}";
+        }
+        $weeks = [];
+        foreach ($doc['curriculum']['months'] as $month) {
+            foreach ($month['weeks'] as $week) {
+                $weeks[] = $week['week'];
+            }
+        }
+        if (implode(',', $weeks) !== $seq($c['weeks'])) {
+            $problems[] = 'curriculum: weeks are '.implode(', ', $weeks)."; expected 1 to {$c['weeks']} in order";
+        }
+        foreach (array_count_values(array_column($doc['curriculum']['months'], 'id')) as $id => $n) {
+            if ($n > 1) {
+                $problems[] = "curriculum: month id \"{$id}\" is used twice";
+            }
+        }
+
+        $marks = array_sum(array_column($doc['teach']['assessment'], 'weight'));
+        if ($marks !== 100) {
+            $problems[] = "teach.assessment: weights add up to {$marks}%, not 100%";
+        }
+
+        foreach (array_count_values(array_column($doc['timetable']['tables'], 'id')) as $id => $n) {
+            if ($n > 1) {
+                $problems[] = "timetable: id \"{$id}\" is used twice";
+            }
+        }
+        foreach ($doc['timetable']['tables'] as $table) {
+            $teaching = 0;
+            $theory = 0;
+            $prevEnd = null;
+            foreach ($table['slots'] as $slot) {
+                [$from, $to] = array_map(self::clockMinutes(...), explode(' to ', $slot['time']) + [1 => '']);
+                if (! ($from < $to)) {
+                    $problems[] = "timetable {$table['id']}: \"{$slot['time']}\" does not run forwards";
+
+                    continue;
+                }
+                if ($prevEnd !== null && $from !== $prevEnd) {
+                    $problems[] = "timetable {$table['id']}: a gap or overlap before \"{$slot['time']}\"";
+                }
+                $prevEnd = $to;
+                if ($slot['kind'] !== 'break') {
+                    $teaching += $to - $from;
+                }
+                if ($slot['kind'] === 'theory') {
+                    $theory += $to - $from;
+                }
+            }
+            $share = $teaching === 0 ? 0.0 : 100 * $theory / $teaching;
+            if (abs($share - $c['theoryPercent']) > 5) {
+                $problems[] = "timetable {$table['id']}: theory is ".number_format($share, 1, '.', '')."% of teaching time; the page promises about {$c['theoryPercent']}%";
+            }
+        }
+
+        $included = array_map('mb_strtolower', $doc['fees']['includes']);
+        foreach ($doc['fees']['excludes'] as $x) {
+            if (in_array(mb_strtolower($x), $included, true)) {
+                $problems[] = "fees: \"{$x}\" is both included and not included";
+            }
+        }
+        $mentionsLaptop = static fn (array $lines): bool => array_filter($lines, static fn (string $l): bool => stripos($l, 'laptop') !== false) !== [];
+        if (! $mentionsLaptop($doc['fees']['excludes'])) {
+            $problems[] = 'fees.excludes: the personal laptop must be listed as not included';
+        }
+        if (! $mentionsLaptop($doc['fees']['admission'])) {
+            $problems[] = 'fees.admission: the laptop requirement is missing';
+        }
+
+        foreach (array_count_values(array_column($doc['store']['packages'], 'id')) as $id => $n) {
+            if ($n > 1) {
+                $problems[] = "store: package id \"{$id}\" is used twice";
+            }
+        }
+        foreach ($doc['store']['packages'] as $p) {
+            if (! ($p['priceMin'] < $p['priceMax'])) {
+                $problems[] = "store: {$p['name']} guide price ".self::naira($p['priceMin']).' to '.self::naira($p['priceMax']).' runs backwards';
+            }
+        }
+
+        foreach ($doc['hero']['onThisPage'] as $i => $link) {
+            $href = $link['href'];
+            if (! str_starts_with($href, '#') || ! in_array(substr($href, 1), self::BOOTCAMP_SECTIONS, true)) {
+                $problems[] = "hero.onThisPage[{$i}]: {$href} is not a section of /bootcamp; use one of #".implode(', #', self::BOOTCAMP_SECTIONS);
+            }
+        }
+
+        return $problems;
+    }
+
+    /** "1:15" in a morning-to-afternoon timetable, as minutes after midnight; NAN when it is not a time. */
+    private static function clockMinutes(string $clock): float|int
+    {
+        if (preg_match('/^(\d{1,2}):(\d{2})$/', trim($clock), $m) !== 1) {
+            return NAN;
+        }
+        $h = (int) $m[1];
+        if ($h < 7) {
+            $h += 12; // 1:00 to 6:59 are afternoon
+        }
+
+        return $h * 60 + (int) $m[2];
+    }
+
+    private static function naira(int $amount): string
+    {
+        return '₦'.number_format($amount);
     }
 
     /**

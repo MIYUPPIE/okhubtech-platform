@@ -26,6 +26,11 @@
  *     training options once; each /studio footage level once; pathway kits
  *     that exist in the catalogue. Plus the catalogue's own banned claims
  *     (guarantees, "best-selling", a named school) on /schools.
+ *  6. A COHORT PLAN THAT DOES NOT ADD UP. /bootcamp's weeks run 1 to N over
+ *     the months, practical + theory = 100, marks = 100, timetables run
+ *     forwards and keep theory near the promised share, the laptop is
+ *     required and not included in tuition, store prices run low to high.
+ *     No "academy", "kids" or internal planning figures.
  *
  * Deterministic and offline. Needs Node 22.6+ (type stripping).
  *   node scripts/verify-programmes.mjs
@@ -45,7 +50,14 @@ const typedPrice = (why) => ({ re: /(?:₦|\bN)\s?\d[\d,]*/, why });
 
 /** Rules for each document's copy. The content contract copies these to the PHP API. */
 export const NFC_FORBIDDEN = [...UNSOURCED_TEXT, typedPrice("a typed naira price (prices live in the price table)")];
-export const BOOTCAMP_FORBIDDEN = [...UNSOURCED_TEXT, typedPrice("a typed naira price")];
+/** The programme is the "4IR Bootcamp" and a group of students is a "cohort"; the brief's planning numbers are not for parents. */
+export const BOOTCAMP_FORBIDDEN = [
+  ...UNSOURCED_TEXT,
+  typedPrice("a typed naira price (tuition and store prices are numbers; write {tuition})"),
+  { re: /\bacadem(?:y|ies)\b/i, why: 'say "4IR Bootcamp" or "cohort", not academy' },
+  { re: /\bkids\b/i, why: 'say "students" or "ages {ageRange}", not kids' },
+  { re: /\bsurplus\b|operating cost|\brevenue\b|\bprofit\b|\bbudget\b|\bcontingency\b|cost of goods/i, why: "an internal planning figure, not for the public page" },
+];
 export const SCHOOLS_FORBIDDEN = [
   ...UNSOURCED_TEXT,
   typedPrice("a typed naira price (kit prices come from the catalogue; training is quoted per school)"),
@@ -142,11 +154,17 @@ export function checkNfcDocument(doc, nfc, routes) {
   return problems;
 }
 
-/** The "bootcamp" document. @returns {string[]} */
-export function checkBootcampDocument(doc, routes, tokens) {
+/**
+ * The "bootcamp" document. `bootcamp` is lib/bootcamp-page.ts, loaded; its
+ * cohortProblems() checks the plan adds up (weeks, 90/10, marks, timetables,
+ * fees, store prices, section anchors), the same check the API runs on save.
+ * @returns {string[]}
+ */
+export function checkBootcampDocument(doc, routes, tokens, bootcamp) {
   return [
     ...checkCopy(doc, { forbidden: BOOTCAMP_FORBIDDEN, tokens, routes }),
     ...dupes("builds.loop", (doc.builds?.loop ?? []).map((s) => s.label)),
+    ...bootcamp.cohortProblems(doc),
   ];
 }
 
@@ -210,7 +228,7 @@ export async function findProblems(root = ROOT) {
   const tag = (name, list) => list.map((p) => `${name}: ${p}`);
   return [
     ...tag("nfc", checkNfcDocument(nfc.NFC, nfc, routes)),
-    ...tag("bootcamp", checkBootcampDocument(bootcamp.BOOTCAMP_PAGE, routes, Object.keys(bootcamp.BOOTCAMP_TOKENS))),
+    ...tag("bootcamp", checkBootcampDocument(bootcamp.BOOTCAMP_PAGE, routes, Object.keys(bootcamp.BOOTCAMP_TOKENS), bootcamp)),
     ...tag(
       "schools",
       checkSchoolsDocument(schools.SCHOOLS, routes, Object.keys(schools.SCHOOLS_TOKENS), new Set(kits.KITS.map((k) => k.slug)), schools.SCHOOLS_SECTIONS),
