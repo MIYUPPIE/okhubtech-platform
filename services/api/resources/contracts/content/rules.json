@@ -234,6 +234,99 @@
         "flags": "",
         "why": "the retired second phone number"
       }
+    ],
+    "nfc": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "(?:₦|\\bN)\\s?\\d[\\d,]*",
+        "flags": "",
+        "why": "a typed naira price (prices live in the price table)"
+      }
+    ],
+    "bootcamp": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "(?:₦|\\bN)\\s?\\d[\\d,]*",
+        "flags": "",
+        "why": "a typed naira price"
+      }
+    ],
+    "schools": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "(?:₦|\\bN)\\s?\\d[\\d,]*",
+        "flags": "",
+        "why": "a typed naira price (kit prices come from the catalogue; training is quoted per school)"
+      },
+      {
+        "pattern": "guarantee",
+        "flags": "i",
+        "why": "a guarantee"
+      },
+      {
+        "pattern": "best\\s*-?\\s*sell",
+        "flags": "i",
+        "why": "a popularity claim"
+      },
+      {
+        "pattern": "\\bno\\.?\\s*1\\b|number one|#1\\b",
+        "flags": "i",
+        "why": "a ranking claim"
+      },
+      {
+        "pattern": "X{4,}",
+        "flags": "",
+        "why": "a placeholder (the catalogue's 080XXXXXXXX phone)"
+      },
+      {
+        "pattern": "kingspark",
+        "flags": "i",
+        "why": "a named school without permission to publish it"
+      }
+    ],
+    "studio": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "(?:₦|\\bN)\\s?\\d[\\d,]*",
+        "flags": "",
+        "why": "a typed naira price"
+      }
     ]
   },
   "tokens": {
@@ -274,6 +367,29 @@
       "whatsapp",
       "instagram",
       "facebook"
+    ],
+    "bootcamp": [
+      "cohortName",
+      "buildCount",
+      "BuildCount"
+    ],
+    "schools": [
+      "cohortName",
+      "buildCount",
+      "BuildCount",
+      "kitCount",
+      "KitCount",
+      "bookChapters",
+      "bookProjects",
+      "sessionCount",
+      "SessionCount",
+      "intensiveDays",
+      "packDiscounts"
+    ],
+    "studio": [
+      "cohortName",
+      "buildCount",
+      "BuildCount"
     ]
   }
 }

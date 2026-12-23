@@ -147,12 +147,13 @@ export function checkWiring(root, title) {
   if (!new RegExp(`title: "${title}",\\s*\\n\\s*description: [^\\n]*\\n\\s*href: "/services/cctv-surveillance"`).test(index)) {
     problems.push(`app/services/page.tsx does not list "${title}" linking to /services/cctv-surveillance`);
   }
-  const catalog = read("components/ServicesSection.tsx");
-  if (!catalog.includes(`title: "${title}"`)) problems.push(`components/ServicesSection.tsx does not list "${title}"`);
-  if (!catalog.includes(`"${title}": "cctv-surveillance"`)) {
-    problems.push(`components/ServicesSection.tsx slugMap does not route "${title}" to cctv-surveillance`);
+  // The /studio services catalogue is the "studio" content document; lib/studio.ts is its seed.
+  const catalog = read("lib/studio.ts");
+  if (!catalog.includes(`title: "${title}"`)) problems.push(`lib/studio.ts does not list "${title}"`);
+  if (!new RegExp(`title: "${title}",(?:(?!title: )[\\s\\S])*?href: "/services/cctv-surveillance"`).test(catalog)) {
+    problems.push(`lib/studio.ts does not link "${title}" to /services/cctv-surveillance`);
   }
-  for (const [p, src] of [["app/services/page.tsx", index], ["components/ServicesSection.tsx", catalog]]) {
+  for (const [p, src] of [["app/services/page.tsx", index], ["lib/studio.ts", catalog]]) {
     if (/CCTV & Surveillance/.test(src)) problems.push(`${p} still says "CCTV & Surveillance"`);
   }
   if (!/SERVICE_SLUGS = \[[^\]]*"cctv-surveillance"/.test(read("lib/site.ts"))) {

@@ -8,51 +8,21 @@ import {
 } from "@/lib/media";
 import type { Captioned } from "@/lib/media";
 import type { VideoAsset } from "@/lib/media.generated";
+import type { StudioContent, StudioLevel } from "@/lib/studio";
 
-type Level = {
-  readonly id: string;
-  readonly heading: string;
-  readonly title: string;
-  readonly blurb: string;
+type LevelMedia = {
   readonly clips: readonly Captioned<VideoAsset>[];
   /** Most of these clips are vertical phone footage; the classroom archive is not. */
   readonly aspect: string;
 };
 
-const LEVELS: readonly Level[] = [
-  {
-    id: "primary",
-    heading: "Primary",
-    title: "Building the first robot.",
-    blurb: "Motors, wheels and a chassis kit, assembled by hand.",
-    clips: PRIMARY_CLIPS,
-    aspect: "3 / 4",
-  },
-  {
-    id: "secondary",
-    heading: "Secondary",
-    title: "Block code driving real hardware.",
-    blurb: "From the editor to a breadboard that actually lights up.",
-    clips: SECONDARY_CLIPS,
-    aspect: "3 / 4",
-  },
-  {
-    id: "bootcamp",
-    heading: "Bootcamp",
-    title: "The 4IR cohort's own builds.",
-    blurb: "What the free 3-Saturday programme turns into by week three.",
-    clips: BOOTCAMP_CLIPS,
-    aspect: "3 / 4",
-  },
-  {
-    id: "training",
-    heading: "Training",
-    title: "The wider archive.",
-    blurb: "Vision, actuators and the case for teaching any of this at all.",
-    clips: TRAINING_CLIPS,
-    aspect: "4 / 3",
-  },
-];
+/** The footage behind each level. The words come from the "studio" document. */
+const LEVEL_MEDIA: Readonly<Record<StudioLevel["id"], LevelMedia>> = {
+  primary: { clips: PRIMARY_CLIPS, aspect: "3 / 4" },
+  secondary: { clips: SECONDARY_CLIPS, aspect: "3 / 4" },
+  bootcamp: { clips: BOOTCAMP_CLIPS, aspect: "3 / 4" },
+  training: { clips: TRAINING_CLIPS, aspect: "4 / 3" },
+};
 
 /**
  * Every classroom clip OKHub has, split by who is on camera rather than
@@ -68,16 +38,19 @@ const LEVELS: readonly Level[] = [
  * clip of every level is in the HTML (scripts/verify-studio.mjs checks each
  * id), so the levels are anchored numbered rows with a jump row, not tabs.
  */
-const TrainingLevelsSection = () => (
+const TrainingLevelsSection = ({ copy }: { copy: StudioContent["levels"] }) => {
+  const levels = copy.items.map((level) => ({ ...level, ...LEVEL_MEDIA[level.id] })).filter((level) => level.clips !== undefined);
+  return (
+
   <section className="container-default section-shell" aria-labelledby="levels">
     <SectionHeader
       id="levels"
-      eyebrow="The floor, by level"
-      title="Who's in the footage."
-      intro="Primary and secondary classes, the 4IR bootcamp cohort, and the wider training archive underneath."
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      intro={copy.intro}
       action={
         <nav aria-label="Levels" className="flex flex-wrap gap-2">
-          {LEVELS.map((level) => (
+          {levels.map((level) => (
             <a
               key={level.id}
               href={`#level-${level.id}`}
@@ -92,7 +65,7 @@ const TrainingLevelsSection = () => (
     />
 
     <div className="mt-12 border-b border-[#d6d6d1] dark:border-white/10">
-      {LEVELS.map((level, index) => (
+      {levels.map((level, index) => (
         <article
           key={level.id}
           id={`level-${level.id}`}
@@ -126,6 +99,7 @@ const TrainingLevelsSection = () => (
       ))}
     </div>
   </section>
-);
+  );
+};
 
 export default TrainingLevelsSection;

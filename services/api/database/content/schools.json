@@ -1,0 +1,266 @@
+{
+  "seo": {
+    "title": "For secondary schools",
+    "description": "A robotics and AI lab for JSS1 to SS3, teacher training as a {intensiveDays}-day intensive or {sessionCount}-session academy, and tested kits. OKHub, Ibadan."
+  },
+  "hero": {
+    "eyebrow": "For secondary schools, JSS1 to SS3",
+    "title": "A robotics lab for your students. Training for your staff. The kits to run it.",
+    "intro": "Most school robotics programmes buy kits and hope. This one trains the people who will teach, equips the room, and runs the first terms alongside your staff until they can run it alone. It is built from the material OKHub already teaches with.",
+    "onThisPage": [
+      {
+        "href": "#student-lab",
+        "label": "Student lab"
+      },
+      {
+        "href": "#staff-training",
+        "label": "Staff training"
+      },
+      {
+        "href": "#the-book",
+        "label": "The textbook"
+      },
+      {
+        "href": "#lab-packs",
+        "label": "Lab packs"
+      },
+      {
+        "href": "#who-does-what",
+        "label": "Who does what"
+      }
+    ]
+  },
+  "parts": {
+    "eyebrow": "The partnership",
+    "title": "One school, three parts.",
+    "readMore": "Read more",
+    "items": [
+      {
+        "title": "Student robotics and AI lab",
+        "detail": "{BuildCount} working builds, sequenced from JSS1 to SS3. Block coding first, then C and C++, simulation, and AI running on the device.",
+        "href": "#student-lab"
+      },
+      {
+        "title": "Staff training",
+        "detail": "A {intensiveDays}-day intensive to start fast, or {sessionCount} sessions through all {bookChapters} chapters of Robotics for Everyone. Both carry a safety gate and a copy of the book per teacher.",
+        "href": "#staff-training"
+      },
+      {
+        "title": "Tested kits for the lab",
+        "detail": "{KitCount} catalogue kits mapped to the chapters and class levels they serve, with ready lab packs and the school discount worked out.",
+        "href": "#lab-packs"
+      }
+    ]
+  },
+  "studentLab": {
+    "eyebrow": "What students build",
+    "title": "{BuildCount} working systems. Not {buildCount} worksheets.",
+    "introBefore": "The same module list our current",
+    "introLink": "{cohortName}",
+    "introAfter": "cohort runs. Every module ends with a wired, running system.",
+    "pathwayHeading": "JSS1 to SS3, mapped to the book and to the kits",
+    "pathway": [
+      {
+        "stage": "Foundations",
+        "level": "JSS1 to JSS2",
+        "detail": "Circuits, sensors and logic on a breadboard through block programming. No soldering iron yet.",
+        "chapters": "Ch. 4 to 6",
+        "kits": [
+          "ignite-genesis"
+        ]
+      },
+      {
+        "stage": "Builders",
+        "level": "JSS3",
+        "detail": "CAD in Tinkercad, a laser-cut chassis, then assembly and wiring of a first rolling robot.",
+        "chapters": "Ch. 2, 12, 13",
+        "kits": [
+          "rover-m2",
+          "sensorverse-22"
+        ]
+      },
+      {
+        "stage": "Systems",
+        "level": "SS1 to SS2",
+        "detail": "The {buildCount} capstone builds: sensing, decisions, actuation, closed loop. Proven in Webots, then built.",
+        "chapters": "Ch. 7 to 11, 18",
+        "kits": [
+          "sentinel-rfid-lab",
+          "picode-lab"
+        ]
+      },
+      {
+        "stage": "AI integration",
+        "level": "SS2 to SS3",
+        "detail": "Vision, voice and language running on the hardware itself.",
+        "chapters": "Ch. 15, 17",
+        "kits": [
+          "rover-sense-iot",
+          "rover-ultimate-x"
+        ]
+      },
+      {
+        "stage": "Competition and portfolio",
+        "level": "Any stage past Systems",
+        "detail": "WRO and FIRST LEGO League style entries. A published build, and a CV line that is real.",
+        "chapters": "Ch. 20",
+        "kits": []
+      }
+    ],
+    "toolsHeading": "Tools, by the stage students meet them",
+    "tools": [
+      {
+        "tool": "Block programming",
+        "level": "JSS1 to JSS2",
+        "detail": "A drag-and-drop editor drives real Arduino hardware before any text code."
+      },
+      {
+        "tool": "Tinkercad and Wokwi",
+        "level": "JSS2 to JSS3",
+        "detail": "Circuits and ESP32 projects simulated before anything is wired."
+      },
+      {
+        "tool": "Laser-cut and 3D-printed CAD",
+        "level": "JSS3",
+        "detail": "A chassis is drawn first, then cut."
+      },
+      {
+        "tool": "Arduino and ESP32 firmware",
+        "level": "JSS3 up",
+        "detail": "C and C++ for motor drivers, sensor arrays and WiFi boards."
+      },
+      {
+        "tool": "Webots",
+        "level": "SS1 to SS2",
+        "detail": "Obstacle avoidance proven in simulation, then run on the real build."
+      },
+      {
+        "tool": "On-device AI",
+        "level": "SS2 to SS3",
+        "detail": "Vision and language models running on the hardware, not a cloud API."
+      }
+    ]
+  },
+  "staff": {
+    "eyebrow": "Staff training",
+    "title": "Train the teachers first. The programme outlives us.",
+    "intro": "A lab run by visiting instructors stops when they leave. Training puts the capability in your building: teachers who have built each project themselves, passed a safety gate, and led a class with support. ICT, Physics, Basic Technology and Maths teachers fit best. No electronics or programming background is needed.",
+    "tracks": [
+      {
+        "track": "A",
+        "title": "Leadership briefing",
+        "detail": "Half a day for the principal and heads of department: lab layout, safety policy, timetable, budget, and how to read the termly evidence."
+      },
+      {
+        "track": "B",
+        "title": "Teacher training",
+        "detail": "The core, in two options: a {intensiveDays}-day intensive or a {sessionCount}-session academy. Three to six teachers, using the book."
+      },
+      {
+        "track": "C",
+        "title": "Lab technician and safety",
+        "detail": "Two sessions: battery handling and charging, soldering rules, kit audit and repair, storage. Built from the book's Safety Notes and Chapter 19."
+      }
+    ],
+    "optionsHeading": "Teacher training: two ways in",
+    "options": [
+      {
+        "key": "intensive",
+        "name": "{intensiveDays}-day intensive",
+        "when": "Three consecutive days, in a holiday block or the first weeks of term.",
+        "builds": "6 sensor projects and a wheeled robot",
+        "after": "Self-study with termly check-ins: the other 12 sensor projects, robot vision (Chapter 15) and Physical AI (Chapter 17).",
+        "bestFor": "Schools that want the lab running this term.",
+        "timetableLabel": "See the three days"
+      },
+      {
+        "key": "academy",
+        "name": "{SessionCount}-session academy",
+        "when": "{SessionCount} sessions of three hours, weekly or in a holiday block.",
+        "builds": "All {bookProjects} sensor projects, a wheeled robot and a camera robot",
+        "after": "Two optional chapters for club leads: the hexapod and ROS 2.",
+        "bestFor": "Schools that want every teacher through the whole book.",
+        "timetableLabel": "See the ten sessions"
+      }
+    ],
+    "handoverHeading": "Observe, co-teach, lead",
+    "handover": [
+      {
+        "term": "Term 1",
+        "title": "Observe",
+        "detail": "OKHub teaches the student lab. Teachers sit in, run a bench each, and finish their training."
+      },
+      {
+        "term": "Term 2",
+        "title": "Co-teach",
+        "detail": "Teachers lead with an OKHub instructor beside them. The practical assessment happens here, in front of a real class."
+      },
+      {
+        "term": "Term 3",
+        "title": "Lead",
+        "detail": "Teachers run the lab. OKHub visits for check-ins, reviews student builds, and supports the demo day."
+      }
+    ]
+  },
+  "book": {
+    "eyebrow": "The textbook",
+    "bylineSuffix": ", founder of OKHub Technology.",
+    "description": "Written for people with no degree and no programming background, and tested on real beginners with simple kits. Teachers work through it in training; students then meet the same projects in the same order. Every chapter ends with a review and an answer key, so each stage has an assessment ready."
+  },
+  "labPacks": {
+    "eyebrow": "Lab packs",
+    "title": "Kits sized for one class of 30.",
+    "intro": "Ten groups of three. The catalogue's school discount ({packDiscounts}) is applied to each pack's own kit count. Prices are confirmed on your invoice; training and instruction are quoted per school.",
+    "allKitsLabel": "All kits",
+    "intensive": {
+      "eyebrow": "Teachers",
+      "title": "Kits for the {intensiveDays}-day intensive",
+      "body": "Six teachers, two to a kit set: a starter kit and a robot car per pair."
+    }
+  },
+  "roles": {
+    "eyebrow": "Who does what",
+    "title": "What we bring, and what the school brings.",
+    "okhubTitle": "OKHub provides",
+    "okhub": [
+      "Curriculum, module sequence and lesson plans for JSS1 to SS3",
+      "An instructor in the room for every student session in Term 1",
+      "Teacher training, assessment and a copy of the book per teacher",
+      "Kits from the OKHub catalogue, tested before delivery, with tutorials, code and a year of support",
+      "Termly check-ins until your staff lead on their own"
+    ],
+    "schoolTitle": "The school provides",
+    "school": [
+      "A room with tables, power and storage that locks",
+      "One or two timetable slots a week for the student lab",
+      "Three to six teachers released for training: ICT, Physics, Basic Technology, Maths",
+      "One named lead teacher and one lab technician",
+      "A school head who attends the leadership briefing"
+    ],
+    "milestonesHeading": "What changes, and how you will see it",
+    "milestones": [
+      {
+        "when": "Before Term 1",
+        "what": "Every participating teacher passes the safety gate and builds the sensor projects set for their option."
+      },
+      {
+        "when": "Term 2",
+        "what": "Teachers lead sessions with an OKHub instructor beside them. Students hold working builds from the first three modules."
+      },
+      {
+        "when": "Term 3",
+        "what": "Your teachers run the lab. A demo day shows all {buildCount} modules, and the school decides on a competition entry."
+      }
+    ],
+    "milestonesNote": "Proposed targets. Each school's are fixed in writing in its own proposal."
+  },
+  "footage": {
+    "eyebrow": "In the classroom",
+    "title": "Unstaged footage from our secondary sessions.",
+    "linkLabel": "More in the studio"
+  },
+  "cta": {
+    "title": "Get a proposal written for your school.",
+    "body": "Tell us your class sizes, how many teachers you can release, and when you want to start. We will come back with a plan, a timetable and a quote."
+  }
+}

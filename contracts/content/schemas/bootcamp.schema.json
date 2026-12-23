@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/BootcampContent",
+  "definitions": {
+    "BootcampContent": {
+      "type": "object",
+      "properties": {
+        "seo": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "description": "Search result snippet. Tokens are filled before it is sent.",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "cohort": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The programme's name: the page title and every mention on the site.",
+              "minLength": 3,
+              "maxLength": 60
+            },
+            "status": {
+              "type": "string",
+              "description": "Small uppercase line above the name, e.g. \"Running now\".",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "name",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "intro"
+          ],
+          "additionalProperties": false
+        },
+        "builds": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            },
+            "loop": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/BootcampLoopStep"
+              },
+              "description": "The loop every build runs, shown as chips with arrows.",
+              "minItems": 1,
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "loop"
+          ],
+          "additionalProperties": false
+        },
+        "follow": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "linkLabel": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "linkLabel"
+          ],
+          "additionalProperties": false
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "seo",
+        "cohort",
+        "hero",
+        "builds",
+        "follow",
+        "cta"
+      ],
+      "additionalProperties": false
+    },
+    "BootcampLoopStep": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "type": "string",
+          "enum": [
+            "radar",
+            "cpu",
+            "zap"
+          ],
+          "description": "Picks the icon."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "icon",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "What /bootcamp says around the build list: the cohort's name and status, the hero line, the section headings and the closing panel.\n\nOne content document, \"bootcamp\": the PHP API stores it and the admin edits it under Site content > Bootcamp page. BOOTCAMP_PAGE below is the seed the API imports and the copy the build falls back to. The builds themselves are the \"bootcamp-projects\" collection (lib/bootcamp.ts); the YouTube channel stays in lib/bootcamp.ts, where scripts/verify-bootcamp.mjs checks it is a real profile and not a placeholder.\n\nRules, enforced by scripts/verify-programmes.mjs on this file, on what the API sends at build time, and (copied into the contract) on every admin save:\n\n - No typed counts. \"Six builds\" is \"{BuildCount} builds\": the page counts    the published projects, so adding one changes the sentence too.  - No \"500+ trained\", no awards or impact claims: nothing on file backs them.  - No typed price.\n\nThe apply buttons (\"Join the next cohort\") are not here: they belong to the enquiry flow, not to the copy.\n\nImport-free so Node can load it directly in the gates."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/bootcamp.schema.json",
+  "title": "Bootcamp page"
+}

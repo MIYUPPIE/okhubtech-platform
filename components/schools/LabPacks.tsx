@@ -87,13 +87,13 @@ export function LabPackGrid({ kitNames }: { kitNames: KitNames }) {
   );
 }
 
-export function IntensiveKits({ kitNames }: { kitNames: KitNames }) {
+export function IntensiveKits({ kitNames, copy }: { kitNames: KitNames; copy: { eyebrow: string; title: string; body: string } }) {
   return (
     <SpotlightCard className="grid gap-x-10 gap-y-2 md:grid-cols-2 md:items-end">
       <div>
-        <span className={eyebrow}>Teachers</span>
-        <h3 className={`mt-3 ${heading}`}>Kits for the 3-day intensive</h3>
-        <p className={`mt-3 text-base ${body}`}>Six teachers, two to a kit set: a starter kit and a robot car per pair.</p>
+        <span className={eyebrow}>{copy.eyebrow}</span>
+        <h3 className={`mt-3 ${heading}`}>{copy.title}</h3>
+        <p className={`mt-3 text-base ${body}`}>{copy.body}</p>
       </div>
       <PackTable lines={THREE_DAY_KIT_LINES} kitNames={kitNames} />
     </SpotlightCard>

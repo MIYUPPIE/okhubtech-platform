@@ -42,7 +42,7 @@ final class AdminPanelTest extends TestCase
     public function test_every_section_renders_for_an_admin(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'content/portfolio', 'content/portfolio-page', 'content/services', 'content/pages', 'content/site', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
+        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'content/portfolio', 'content/portfolio-page', 'content/services', 'content/pages', 'content/site', 'content/nfc', 'content/bootcamp', 'content/schools', 'content/studio', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
             $this->get("/admin/{$path}")->assertOk();
         }
         foreach (ContentEntry::query()->get()->unique('collection') as $entry) {
@@ -110,6 +110,10 @@ final class AdminPanelTest extends TestCase
             'services' => \App\Filament\Resources\ServicePages\Pages\EditServicePage::class,
             'pages' => \App\Filament\Resources\CompanyPages\Pages\EditCompanyPages::class,
             'site' => \App\Filament\Resources\SiteContact\Pages\EditSiteContact::class,
+            'nfc' => \App\Filament\Resources\NfcPage\Pages\EditNfcPage::class,
+            'bootcamp' => \App\Filament\Resources\BootcampPage\Pages\EditBootcampPage::class,
+            'schools' => \App\Filament\Resources\SchoolsPage\Pages\EditSchoolsPage::class,
+            'studio' => \App\Filament\Resources\StudioPage\Pages\EditStudioPage::class,
         ];
         foreach ($pages as $collection => $page) {
             foreach (ContentEntry::query()->inCollection($collection)->get() as $entry) {
@@ -180,6 +184,47 @@ final class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('{projects}', false)
             ->assertSee('{withFiles}', false);
+    }
+
+    /** A price edited in the admin form reaches the API as a whole number, and a rising break is refused. */
+    public function test_editing_nfc_prices_through_the_form(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $nfc = ContentEntry::query()->inCollection('nfc')->firstOrFail();
+        $page = \App\Filament\Resources\NfcPage\Pages\EditNfcPage::class;
+
+        $component = Livewire::test($page, ['record' => $nfc->getRouteKey()]);
+        $breaks = $component->get('data.data.pricing.breaks.keyfob');
+        $first = array_key_first($breaks);
+        $component
+            ->set("data.data.pricing.breaks.keyfob.{$first}.unit", '6500')
+            ->set('data.data.hero.title', 'Design it. Price it. Order it today.')
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame(6500, $nfc->fresh()->data['pricing']['breaks']['keyfob'][0]['unit']);
+        $this->assertSame(6500, $this->getJson('/api/v1/content/nfc')->json('document.pricing.breaks.keyfob.0.unit'));
+        $this->assertSame('Design it. Price it. Order it today.', $this->getJson('/api/v1/content/nfc')->json('document.hero.title'));
+
+        $revision = $nfc->fresh()->revision;
+        $second = array_keys($breaks)[1];
+        Livewire::test($page, ['record' => $nfc->getRouteKey()])
+            ->set("data.data.pricing.breaks.keyfob.{$second}.unit", '99000')
+            ->call('save')
+            ->assertNotified();
+        $this->assertSame($revision, $nfc->fresh()->revision, 'a rising break must not be saved');
+    }
+
+    /** Each page form shows its tokens and its tabs. */
+    public function test_the_page_forms_show_their_tabs_and_tokens(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        foreach (['nfc' => ['Prices', 'Cards'], 'bootcamp' => ['{BuildCount}', 'Cohort and hero'], 'schools' => ['{packDiscounts}', 'Staff training'], 'studio' => ['Bootcamp and numbers', 'Bootcamp builds']] as $collection => $needles) {
+            $entry = ContentEntry::query()->inCollection($collection)->firstOrFail();
+            $response = $this->get("/admin/content/{$collection}/".$entry->getRouteKey().'/edit')->assertOk();
+            foreach ($needles as $needle) {
+                $response->assertSee($needle, false);
+            }
+        }
     }
 
     public function test_a_refused_save_changes_nothing(): void

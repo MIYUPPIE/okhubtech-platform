@@ -143,6 +143,98 @@ final class ContentRulesTest extends TestCase
         $this->assertSame('Kits from {kitFrom}', $home->fresh()->data['shop']['offers'][0]['price']);
     }
 
+    public function test_nfc_prices_must_be_able_to_price_an_order(): void
+    {
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['breaks']['keyfob'][1]['unit'] = 9000; }, 'costs more per card');
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['breaks']['keyfob'][0]['minQty'] = 5; }, 'start at 1 unit');
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['breaks']['sticker'][2]['minQty'] = 10; }, 'not above the break before');
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['setupFee'] = 3000.5; }, 'setupFee');
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['doubleSided'] = -1; }, 'doubleSided');
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['breaks']['wristband'] = []; }, 'wristband');
+        $this->assertRefused('nfc', function (&$d) { unset($d['pricing']['chip']['ntag216']); }, 'ntag216');
+        $this->assertRefused('nfc', function (&$d) { $d['pricing']['delivery'] = ['pickup' => 0]; }, 'delivery');
+    }
+
+    public function test_nfc_keeps_each_card_chip_and_extra_once(): void
+    {
+        $this->assertRefused('nfc', function (&$d) { $d['forms'][1]['id'] = 'pvc-card'; }, 'wood-card');
+        $this->assertRefused('nfc', function (&$d) { $d['forms'][] = $d['forms'][0]; }, 'forms');
+        $this->assertRefused('nfc', function (&$d) { $d['chips'][0]['id'] = 'ntag424'; }, 'chips');
+        $this->assertRefused('nfc', function (&$d) { $d['extras'][2]['id'] = 'serial'; }, 'magstripe');
+        $this->assertRefused('nfc', function (&$d) { $d['forms'][0]['minQty'] = 0; }, 'minQty');
+    }
+
+    public function test_nfc_copy_refuses_typed_prices_figures_and_tokens(): void
+    {
+        $this->assertRefused('nfc', function (&$d) { $d['hero']['intro'] = 'Cards from ₦3,800 each, delivered fast.'; }, 'typed naira price');
+        $this->assertRefused('nfc', function (&$d) { $d['forms'][0]['blurb'] = 'Loved by 500+ businesses.'; }, 'N+');
+        $this->assertRefused('nfc', function (&$d) { $d['hero']['title'] = 'Cards from {nfcFrom}'; }, 'this page takes none');
+    }
+
+    public function test_an_nfc_price_change_that_keeps_the_rules_is_saved(): void
+    {
+        $entry = $this->entry('nfc');
+        $data = $entry->data;
+        $data['pricing']['breaks']['metal-card'][] = ['minQty' => 500, 'unit' => 5500];
+        $data['forms'] = array_reverse($data['forms']);
+        $this->content->save('nfc', $data, $entry);
+        $this->assertSame(5500, $entry->fresh()->data['pricing']['breaks']['metal-card'][4]['unit']);
+        $this->assertSame('wristband', $entry->fresh()->data['forms'][0]['id']);
+    }
+
+    public function test_bootcamp_page_refuses_unsourced_figures_prices_and_unknown_tokens(): void
+    {
+        $this->assertRefused('bootcamp', function (&$d) { $d['hero']['intro'] = '500+ students trained so far.'; }, 'N+');
+        $this->assertRefused('bootcamp', function (&$d) { $d['follow']['title'] = 'Our learners trained here won awards.'; }, 'impact claim');
+        $this->assertRefused('bootcamp', function (&$d) { $d['cta']['title'] = 'Join for N25,000.'; }, 'typed naira price');
+        $this->assertRefused('bootcamp', function (&$d) { $d['hero']['intro'] = '{buildTotal} builds.'; }, '{buildTotal} is not a known value');
+        $this->assertRefused('bootcamp', function (&$d) { $d['builds']['loop'][1]['label'] = $d['builds']['loop'][0]['label']; }, 'builds.loop');
+
+        $entry = $this->entry('bootcamp');
+        $data = $entry->data;
+        $data['cohort']['name'] = '4IR Bootcamp, cohort 3';
+        $data['hero']['intro'] = '{BuildCount} builds in {cohortName}.';
+        $this->content->save('bootcamp', $data, $entry);
+        $this->assertSame('4IR Bootcamp, cohort 3', $entry->fresh()->data['cohort']['name']);
+    }
+
+    public function test_schools_page_keeps_its_anchors_kits_options_and_banned_claims(): void
+    {
+        $this->assertRefused('schools', function (&$d) { $d['hero']['onThisPage'][0]['href'] = '#pricing'; }, 'not a section of /schools');
+        $this->assertRefused('schools', function (&$d) { $d['parts']['items'][0]['href'] = '#nowhere'; }, 'not a section of /schools');
+        $this->assertRefused('schools', function (&$d) { $d['studentLab']['pathway'][0]['kits'][] = 'no-such-kit'; }, 'not in the catalogue');
+        $this->assertRefused('schools', function (&$d) { $d['staff']['options'][1]['key'] = 'intensive'; }, 'academy');
+        $this->assertRefused('schools', function (&$d) { $d['roles']['okhub'][] = 'Exam results guaranteed'; }, 'guarantee');
+        $this->assertRefused('schools', function (&$d) { $d['cta']['body'] = 'Training costs ₦250,000 per teacher.'; }, 'typed naira price');
+        $this->assertRefused('schools', function (&$d) { $d['parts']['items'][2]['detail'] = '{kitTotal} kits.'; }, '{kitTotal}');
+        $this->assertRefused('schools', function (&$d) { $d['hero']['intro'] = 'Already in 50+ schools across the state.'; }, 'N+');
+    }
+
+    public function test_schools_page_takes_its_tokens_and_a_part_without_read_more(): void
+    {
+        $entry = $this->entry('schools');
+        $data = $entry->data;
+        unset($data['parts']['items'][0]['href']);
+        $data['labPacks']['intro'] = 'Discounts: {packDiscounts}.';
+        $this->content->save('schools', $data, $entry);
+        $this->assertArrayNotHasKey('href', $entry->fresh()->data['parts']['items'][0]);
+        $this->assertSame('Discounts: {packDiscounts}.', $entry->fresh()->data['labPacks']['intro']);
+    }
+
+    public function test_studio_page_counts_instead_of_claiming(): void
+    {
+        $this->assertRefused('studio', function (&$d) { $d['numbers']['items'][0]['label'] = '5,200 jobs enabled'; }, 'impact claim');
+        $this->assertRefused('studio', function (&$d) { $d['hero']['stats'][0]['count'] = 'trained'; }, 'count');
+        $this->assertRefused('studio', function (&$d) { $d['hero']['stats'][] = ['count' => 'bootcamp', 'label' => 'Again']; }, 'hero.stats');
+        $this->assertRefused('studio', function (&$d) { $d['hero']['intro'] = 'Over 500+ trained.'; }, 'N+');
+        $this->assertRefused('studio', function (&$d) { $d['levels']['items'][3]['id'] = 'primary'; }, 'training');
+        $this->assertRefused('studio', function (&$d) { $d['cta']['primary']['href'] = 'https://example.com'; }, 'href');
+        $this->assertRefused('studio', function (&$d) { $d['services']['catalogue'][1]['href'] = $d['services']['catalogue'][0]['href']; }, 'services.catalogue');
+        $this->assertRefused('studio', function (&$d) {
+            $d['services']['catalogue'] = array_values(array_filter($d['services']['catalogue'], fn ($s) => ! str_contains($s['href'], 'cctv')));
+        }, 'CCTV & Access Control');
+    }
+
     public function test_security_page_refuses_prices_brands_and_warranties(): void
     {
         $this->assertRefused('security', function (&$d) { $d['QUOTE_CHECKLIST'][] = 'Cameras from ₦45,000'; }, 'price');

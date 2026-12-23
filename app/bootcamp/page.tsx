@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Cpu, Radar, Youtube, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Cpu, Radar, Youtube, Zap, type LucideIcon } from "lucide-react";
 
 import BootcampBuilds from "@/components/bootcamp/BootcampBuilds";
 import BootcampHeroReel from "@/components/bootcamp/BootcampHeroReel";
@@ -9,26 +9,35 @@ import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
 import SpotlightCard from "@/components/site/SpotlightCard";
-import { BOOTCAMP_NAME, YOUTUBE_CHANNEL, YOUTUBE_HANDLE } from "@/lib/bootcamp";
+import { YOUTUBE_CHANNEL, YOUTUBE_HANDLE } from "@/lib/bootcamp";
+import type { BootcampLoopStep } from "@/lib/bootcamp-page";
 import { getContent } from "@/lib/content";
 import { BOOTCAMP_CLIPS } from "@/lib/media";
+import { bootcampFacts } from "@/lib/programme-facts";
 import { pageMetadata } from "@/lib/seo";
+import { fillDeep } from "@/lib/tokens";
+
+/**
+ * The page's copy is the "bootcamp" document (admin: Site content > Bootcamp
+ * page), pulled at build time when it passes scripts/verify-programmes.mjs, else
+ * lib/bootcamp-page.ts. Counts in it are {tokens} filled from the builds the
+ * page was built with.
+ */
+const projects = getContent("bootcamp-projects");
+const page = getContent("bootcamp").data;
+const copy = fillDeep(page, bootcampFacts({ cohortName: page.cohort.name, projects: projects.data }));
 
 export const metadata: Metadata = pageMetadata({
   path: "/bootcamp",
-  title: BOOTCAMP_NAME,
-  description:
-    "Robotics and AI training in Ibadan. The OKHub 4IR Bootcamp cohort builds six working systems, from a self-driving robot car to a smart water pump.",
+  title: copy.cohort.name,
+  description: copy.seo.description,
   ogSlug: "bootcamp",
   ogAlt: "Students building a robotics project in the OKHub 4IR Bootcamp",
 });
 
-/** Sensing, decisions and actuation: the loop every build runs. */
-const LOOP = [
-  { icon: Radar, label: "Sensing" },
-  { icon: Cpu, label: "Decisions" },
-  { icon: Zap, label: "Actuation" },
-] as const;
+/** Sensing, decisions and actuation: the loop every build runs. Icons are stored by name. */
+const LOOP_ICONS: Readonly<Record<BootcampLoopStep["icon"], LucideIcon>> = { radar: Radar, cpu: Cpu, zap: Zap };
+const LOOP = copy.builds.loop.map((step) => ({ icon: LOOP_ICONS[step.icon] ?? Cpu, label: step.label }));
 
 /** The cohort flyer: it carries text, so it waits for a click instead of looping. */
 const FLYER = BOOTCAMP_CLIPS.find((c) => c.asset.id === "robotics-training-cohort") ?? BOOTCAMP_CLIPS[0];
@@ -42,17 +51,15 @@ const FLYER = BOOTCAMP_CLIPS.find((c) => c.asset.id === "robotics-training-cohor
  * Footage and captions come from lib/media.ts.
  */
 export default function BootcampPage() {
-  const projects = getContent("bootcamp-projects");
-
   return (
     <div className="pb-8">
       <PageHero
-        eyebrow="Running now"
-        title={BOOTCAMP_NAME}
-        intro="Six builds. Every one of them a working system by the end, not a slide about one."
+        eyebrow={copy.cohort.status}
+        title={copy.cohort.name}
+        intro={copy.hero.intro}
         actions={
           <>
-            <LeadButton kind="bootcamp_application" prefill={{ cohort: "Next cohort" }} className="btn-primary">
+            <LeadButton kind="bootcamp_application" prefill={{ cohort: copy.cohort.name }} className="btn-primary">
               Join the next cohort <ArrowRight className="h-4 w-4" />
             </LeadButton>
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
@@ -60,16 +67,16 @@ export default function BootcampPage() {
             </a>
           </>
         }
-        aside={<BootcampHeroReel />}
+        aside={<BootcampHeroReel name={copy.cohort.name} />}
       />
 
       {/* ------------------------------------------------------------ builds */}
       <section className="container-default section-shell" aria-labelledby="builds">
         <SectionHeader
           id="builds"
-          eyebrow="What this cohort builds"
-          title="Six systems, start to finish."
-          intro="Sensing, decisions and actuation: the same loop, six different problems."
+          eyebrow={copy.builds.eyebrow}
+          title={copy.builds.title}
+          intro={copy.builds.intro}
           action={
             <ol className="flex flex-wrap items-center gap-x-3 gap-y-2" aria-label="The loop every build runs">
               {LOOP.map(({ icon: Icon, label }, i) => (
@@ -104,15 +111,15 @@ export default function BootcampPage() {
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="group block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
               <SpotlightCard className="flex h-full flex-col justify-between gap-8 p-8">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Follow the builds</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{copy.follow.eyebrow}</p>
                   <p className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] dark:text-white">
-                    Cohort work goes up on YouTube.
+                    {copy.follow.title}
                   </p>
                   <p className="mt-2 text-base text-black/65 dark:text-white/65">{YOUTUBE_HANDLE}</p>
                 </div>
                 <span className="inline-flex items-center gap-2 self-start text-base font-medium text-[#0e0e0e] underline-offset-4 group-hover:underline dark:text-white">
                   <Youtube className="h-5 w-5 text-black/60 dark:text-white/60" aria-hidden />
-                  Open the channel
+                  {copy.follow.linkLabel}
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </span>
               </SpotlightCard>
@@ -122,10 +129,10 @@ export default function BootcampPage() {
       </section>
 
       <CtaPanel
-        title="Join the next cohort."
+        title={copy.cta.title}
         actions={
           <>
-            <LeadButton kind="bootcamp_application" prefill={{ cohort: "Next cohort" }} className="btn-primary">
+            <LeadButton kind="bootcamp_application" prefill={{ cohort: copy.cohort.name }} className="btn-primary">
               Join the next cohort <ArrowRight className="h-4 w-4" />
             </LeadButton>
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">

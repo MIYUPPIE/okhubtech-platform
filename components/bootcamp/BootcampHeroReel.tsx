@@ -27,7 +27,8 @@ function Caption({ text }: { text: string | undefined }) {
   return <figcaption className="mt-2 text-sm text-black/60 dark:text-white/60">{text}</figcaption>;
 }
 
-export default function BootcampHeroReel() {
+/** `name` is the cohort name from the page's content; the default is the seed's. */
+export default function BootcampHeroReel({ name = BOOTCAMP_NAME }: { name?: string }) {
   const main = byId("bootcamp-ultrasonic-door-demo") ?? BOOTCAMP_CLIPS[0];
   const side = [byId("bootcamp-cardboard-prototype"), actuatorClip].filter(
     (c): c is Captioned<VideoAsset> => c !== undefined && c.asset.id !== main?.asset.id,
@@ -41,7 +42,7 @@ export default function BootcampHeroReel() {
             <VideoLoop item={main} fill />
           </div>
           <figcaption className="mt-2 flex flex-wrap gap-x-3 text-sm text-black/60 dark:text-white/60">
-            <span className="font-semibold text-black/75 dark:text-white/75">{BOOTCAMP_NAME}</span>
+            <span className="font-semibold text-black/75 dark:text-white/75">{name}</span>
             {main.caption !== undefined && <span>{main.caption}</span>}
           </figcaption>
         </figure>

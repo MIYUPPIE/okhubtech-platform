@@ -18,4 +18,8 @@ export const validators = {
   services: generated.validate_services,
   pages: generated.validate_pages,
   site: generated.validate_site,
+  nfc: generated.validate_nfc,
+  bootcamp: generated.validate_bootcamp,
+  schools: generated.validate_schools,
+  studio: generated.validate_studio,
 };

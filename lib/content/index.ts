@@ -25,6 +25,10 @@ import { PAGES } from "@/lib/pages";
 import { PRODUCTS } from "@/lib/products";
 import { SECURITY_CONTENT } from "@/lib/security";
 import { SERVICE_PAGES } from "@/lib/service-pages";
+import { NFC } from "@/lib/nfc";
+import { BOOTCAMP_PAGE } from "@/lib/bootcamp-page";
+import { SCHOOLS } from "@/lib/schools";
+import { STUDIO } from "@/lib/studio";
 
 import type { ContentMap, ContentName, Loaded } from "./types";
 
@@ -43,6 +47,10 @@ export const LOCAL: ContentMap = {
   services: SERVICE_PAGES,
   pages: PAGES,
   site: CONTACT_DEFAULTS,
+  nfc: NFC,
+  bootcamp: BOOTCAMP_PAGE,
+  schools: SCHOOLS,
+  studio: STUDIO,
 };
 
 type Snapshot = {

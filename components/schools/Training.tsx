@@ -1,15 +1,18 @@
 import { ChevronDown } from "lucide-react";
 
 import SpotlightCard from "@/components/site/SpotlightCard";
-import { HANDOVER, OPTIONAL_CHAPTERS, SESSIONS, THREE_DAY, TRACKS, TRAINING_OPTIONS } from "@/lib/schools";
+import {
+  OPTIONAL_CHAPTERS, SESSIONS, THREE_DAY, trainingHours,
+  type HandoverStep, type SchoolsTrack, type TrainingOptionCopy,
+} from "@/lib/schools";
 
 import { body, eyebrow, row, rowNumber, rowTitle } from "./styles";
 
 /** Tracks A, B, C as lettered rows between hairlines. */
-export function TrackGrid() {
+export function TrackGrid({ tracks }: { tracks: readonly SchoolsTrack[] }) {
   return (
     <ul>
-      {TRACKS.map((t) => (
+      {tracks.map((t) => (
         <li key={t.track} className={row}>
           <span className={rowNumber} aria-hidden="true">
             {t.track}
@@ -77,16 +80,16 @@ function AcademySessions() {
 }
 
 /** The two ways into teacher training, side by side, each with its timetable behind a disclosure. */
-export function TrainingOptions() {
+export function TrainingOptions({ options }: { options: readonly TrainingOptionCopy[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      {TRAINING_OPTIONS.map((o) => (
+      {options.map((o) => (
         <SpotlightCard key={o.key} className="flex flex-col">
           <article>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <h4 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] sm:text-3xl dark:text-white">{o.name}</h4>
               <p className="text-right">
-                <span className="block font-display text-5xl font-semibold tracking-[-0.04em] text-[#0e0e0e] tabular-nums dark:text-white">{o.hours}</span>
+                <span className="block font-display text-5xl font-semibold tracking-[-0.04em] text-[#0e0e0e] tabular-nums dark:text-white">{trainingHours(o.key)}</span>
                 <span className={eyebrow}>contact hours</span>
               </p>
             </div>
@@ -106,7 +109,7 @@ export function TrainingOptions() {
 
             <details className="group mt-6">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-[#0e0e0e] dark:text-white [&::-webkit-details-marker]:hidden">
-                {o.key === "intensive" ? "See the three days" : "See the ten sessions"}
+                {o.timetableLabel}
                 <ChevronDown
                   className="h-5 w-5 text-black/60 motion-safe:transition-transform group-open:rotate-180 dark:text-white/60"
                   aria-hidden="true"
@@ -122,10 +125,10 @@ export function TrainingOptions() {
 }
 
 /** Observe, co-teach, lead: three terms as numbered rows. */
-export function HandoverSteps() {
+export function HandoverSteps({ steps }: { steps: readonly HandoverStep[] }) {
   return (
     <ol>
-      {HANDOVER.map((h, i) => (
+      {steps.map((h, i) => (
         <li key={h.term} className={row}>
           <span className={rowNumber}>{String(i + 1).padStart(2, "0")}</span>
           <div className="grid gap-x-8 gap-y-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">

@@ -1,0 +1,626 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SchoolsContent",
+  "definitions": {
+    "SchoolsContent": {
+      "type": "object",
+      "properties": {
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 60
+            },
+            "description": {
+              "type": "string",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 10
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 40
+            },
+            "onThisPage": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SchoolsAnchor"
+              },
+              "description": "The \"On this page\" chips.",
+              "minItems": 1
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "onThisPage"
+          ],
+          "additionalProperties": false
+        },
+        "parts": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "readMore": {
+              "type": "string",
+              "minLength": 2
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SchoolsPart"
+              },
+              "minItems": 1,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "readMore",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "studentLab": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "introBefore": {
+              "type": "string",
+              "description": "Intro, before the link to the bootcamp."
+            },
+            "introLink": {
+              "type": "string",
+              "description": "The link to /bootcamp in the middle of the intro.",
+              "minLength": 2
+            },
+            "introAfter": {
+              "type": "string",
+              "description": "Intro, after the link."
+            },
+            "pathwayHeading": {
+              "type": "string",
+              "minLength": 5
+            },
+            "pathway": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PathwayStage"
+              },
+              "minItems": 1
+            },
+            "toolsHeading": {
+              "type": "string",
+              "minLength": 5
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SchoolsTool"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "introBefore",
+            "introLink",
+            "introAfter",
+            "pathwayHeading",
+            "pathway",
+            "toolsHeading",
+            "tools"
+          ],
+          "additionalProperties": false
+        },
+        "staff": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 20
+            },
+            "tracks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SchoolsTrack"
+              },
+              "minItems": 1
+            },
+            "optionsHeading": {
+              "type": "string",
+              "minLength": 5
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TrainingOptionCopy"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "handoverHeading": {
+              "type": "string",
+              "minLength": 5
+            },
+            "handover": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/HandoverStep"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "tracks",
+            "optionsHeading",
+            "options",
+            "handoverHeading",
+            "handover"
+          ],
+          "additionalProperties": false
+        },
+        "book": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "bylineSuffix": {
+              "type": "string",
+              "description": "After \"By {author}\", e.g. \", founder of OKHub Technology.\"",
+              "minLength": 2
+            },
+            "description": {
+              "type": "string",
+              "minLength": 40
+            }
+          },
+          "required": [
+            "eyebrow",
+            "bylineSuffix",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "labPacks": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 20
+            },
+            "allKitsLabel": {
+              "type": "string",
+              "minLength": 2
+            },
+            "intensive": {
+              "type": "object",
+              "properties": {
+                "eyebrow": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 5
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 10
+                }
+              },
+              "required": [
+                "eyebrow",
+                "title",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "allKitsLabel",
+            "intensive"
+          ],
+          "additionalProperties": false
+        },
+        "roles": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "okhubTitle": {
+              "type": "string",
+              "minLength": 2
+            },
+            "okhub": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "schoolTitle": {
+              "type": "string",
+              "minLength": 2
+            },
+            "school": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "milestonesHeading": {
+              "type": "string",
+              "minLength": 5
+            },
+            "milestones": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Milestone"
+              },
+              "description": "Proposed targets, not results.",
+              "minItems": 1
+            },
+            "milestonesNote": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "okhubTitle",
+            "okhub",
+            "schoolTitle",
+            "school",
+            "milestonesHeading",
+            "milestones",
+            "milestonesNote"
+          ],
+          "additionalProperties": false
+        },
+        "footage": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "linkLabel": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "linkLabel"
+          ],
+          "additionalProperties": false
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "body": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "title",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "seo",
+        "hero",
+        "parts",
+        "studentLab",
+        "staff",
+        "book",
+        "labPacks",
+        "roles",
+        "footage",
+        "cta"
+      ],
+      "additionalProperties": false
+    },
+    "SchoolsAnchor": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "href": {
+          "type": "string",
+          "description": "One of the page's sections.",
+          "pattern": "^#[a-z0-9-]+$"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "additionalProperties": false,
+      "description": "A link to a section of /schools, e.g. \"#lab-packs\"."
+    },
+    "SchoolsPart": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        },
+        "href": {
+          "type": "string",
+          "description": "The section that covers it. Leave it out for no \"Read more\".",
+          "pattern": "^#[a-z0-9-]+$"
+        }
+      },
+      "required": [
+        "title",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "PathwayStage": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "string",
+          "minLength": 2
+        },
+        "level": {
+          "type": "string",
+          "description": "Class levels, e.g. \"JSS1 to JSS2\".",
+          "minLength": 2
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        },
+        "chapters": {
+          "type": "string",
+          "description": "Book chapters, e.g. \"Ch. 4 to 6\".",
+          "minLength": 2
+        },
+        "kits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Kit slugs from the catalogue. Empty shows \"any lab kit\"."
+        }
+      },
+      "required": [
+        "stage",
+        "level",
+        "detail",
+        "chapters",
+        "kits"
+      ],
+      "additionalProperties": false
+    },
+    "SchoolsTool": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 2
+        },
+        "level": {
+          "type": "string",
+          "minLength": 2
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "tool",
+        "level",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "SchoolsTrack": {
+      "type": "object",
+      "properties": {
+        "track": {
+          "type": "string",
+          "description": "The letter in the margin.",
+          "minLength": 1,
+          "maxLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "track",
+        "title",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "TrainingOptionCopy": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "enum": [
+            "intensive",
+            "academy"
+          ],
+          "description": "Which option: its contact hours and timetable come from the session plan. Each appears once."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "when": {
+          "type": "string",
+          "minLength": 10
+        },
+        "builds": {
+          "type": "string",
+          "minLength": 5
+        },
+        "after": {
+          "type": "string",
+          "minLength": 10
+        },
+        "bestFor": {
+          "type": "string",
+          "minLength": 10
+        },
+        "timetableLabel": {
+          "type": "string",
+          "description": "The text on the timetable disclosure, e.g. \"See the three days\".",
+          "minLength": 3
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "when",
+        "builds",
+        "after",
+        "bestFor",
+        "timetableLabel"
+      ],
+      "additionalProperties": false
+    },
+    "HandoverStep": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "term",
+        "title",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "Milestone": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "type": "string",
+          "minLength": 2
+        },
+        "what": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "when",
+        "what"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/schools.schema.json",
+  "title": "Schools page"
+}

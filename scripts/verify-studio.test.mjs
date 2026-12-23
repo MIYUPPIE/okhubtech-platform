@@ -42,8 +42,8 @@ const goodHtml = () => {
     .join("");
   return (
     `<html><body>${posters}` +
-    `<h3>Building the first robot.</h3><h3>Block code driving real hardware.</h3>` +
-    `<h3>The 4IR cohort&#x27;s own builds.</h3><h3>The wider archive.</h3>` +
+    `<article id="level-primary"></article><article id="level-secondary"></article>` +
+    `<article id="level-bootcamp"></article><article id="level-training"></article>` +
     `</body></html>`
   );
 };
@@ -82,7 +82,7 @@ const goodHtml = () => {
     problems.push("a clip listed in media.ts but absent from the HTML should fail");
   }
 
-  const droppedHeading = goodHtml().replace("<h3>The wider archive.</h3>", "");
+  const droppedHeading = goodHtml().replace('<article id="level-training"></article>', "");
   if (checkRendered(goodHtml(), GOOD_GROUPS).length === 0 && checkRendered(droppedHeading, GOOD_GROUPS).length === 0) {
     problems.push("a missing level heading should fail");
   }

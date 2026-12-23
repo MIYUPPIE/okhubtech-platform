@@ -19,6 +19,10 @@ import type { CompanyPages } from "../../lib/pages";
 import type { Product } from "../../lib/products";
 import type { SecurityContent } from "../../lib/security";
 import type { ServicePage } from "../../lib/service-pages";
+import type { NfcContent } from "../../lib/nfc";
+import type { BootcampContent } from "../../lib/bootcamp-page";
+import type { SchoolsContent } from "../../lib/schools";
+import type { StudioContent } from "../../lib/studio";
 
 export type ProductsItem = Product;
 export type KitsItem = Kit;
@@ -32,3 +36,7 @@ export type PortfolioPageDocument = PortfolioPageContent;
 export type ServicePagesItem = ServicePage;
 export type CompanyPagesDocument = CompanyPages;
 export type SiteDocument = SiteContact;
+export type NfcDocument = NfcContent;
+export type BootcampDocument = BootcampContent;
+export type SchoolsDocument = SchoolsContent;
+export type StudioDocument = StudioContent;

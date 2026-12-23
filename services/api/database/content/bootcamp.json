@@ -1,0 +1,39 @@
+{
+  "seo": {
+    "description": "Robotics and AI training in Ibadan. The OKHub {cohortName} cohort builds {buildCount} working systems, from a self-driving robot car to a smart water pump."
+  },
+  "cohort": {
+    "name": "4IR Bootcamp",
+    "status": "Running now"
+  },
+  "hero": {
+    "intro": "{BuildCount} builds. Every one of them a working system by the end, not a slide about one."
+  },
+  "builds": {
+    "eyebrow": "What this cohort builds",
+    "title": "{BuildCount} systems, start to finish.",
+    "intro": "Sensing, decisions and actuation: the same loop, {buildCount} different problems.",
+    "loop": [
+      {
+        "icon": "radar",
+        "label": "Sensing"
+      },
+      {
+        "icon": "cpu",
+        "label": "Decisions"
+      },
+      {
+        "icon": "zap",
+        "label": "Actuation"
+      }
+    ]
+  },
+  "follow": {
+    "eyebrow": "Follow the builds",
+    "title": "Cohort work goes up on YouTube.",
+    "linkLabel": "Open the channel"
+  },
+  "cta": {
+    "title": "Join the next cohort."
+  }
+}

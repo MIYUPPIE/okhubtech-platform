@@ -14,6 +14,10 @@ import type { CompanyPages } from "@/lib/pages";
 import type { Product } from "@/lib/products";
 import type { SecurityContent } from "@/lib/security";
 import type { ServicePage } from "@/lib/service-pages";
+import type { NfcContent } from "@/lib/nfc";
+import type { BootcampContent } from "@/lib/bootcamp-page";
+import type { SchoolsContent } from "@/lib/schools";
+import type { StudioContent } from "@/lib/studio";
 
 export type ContentMap = {
   products: readonly Product[];
@@ -28,6 +32,10 @@ export type ContentMap = {
   services: readonly ServicePage[];
   pages: CompanyPages;
   site: SiteContact;
+  nfc: NfcContent;
+  bootcamp: BootcampContent;
+  schools: SchoolsContent;
+  studio: StudioContent;
 };
 
 export type ContentName = keyof ContentMap;
@@ -41,4 +49,4 @@ export type Loaded<K extends ContentName> = {
   readonly source: "api" | "local";
 };
 
-export const DOCUMENTS: ReadonlySet<ContentName> = new Set<ContentName>(["security", "home", "portfolio-page", "pages", "site"]);
+export const DOCUMENTS: ReadonlySet<ContentName> = new Set<ContentName>(["security", "home", "portfolio-page", "pages", "site", "nfc", "bootcamp", "schools", "studio"]);

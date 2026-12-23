@@ -127,12 +127,16 @@ const goodHome = () => {
     problems.push('a blurb mentioning "4IR Bootcamp" was mistaken for the bootcamp teaser');
   }
 
+  // /studio's words are an editable document, so its sections are found by id.
   const studio =
-    "<p>Build log</p><p>In the classroom</p><p>Six builds this cohort</p>" +
-    "<p>Impact Metrics</p><p>build the machines</p>";
+    '<h1>We train minds</h1><h2 id="build-log">x</h2><h2 id="showreel">x</h2><h2 id="bootcamp-teaser">x</h2>' +
+    '<section id="impact"><p>By the numbers</p></section>';
   if (checkStudio(studio).length !== 0) problems.push("a complete /studio reported missing sections");
-  if (checkStudio(studio.replace("<p>Impact Metrics</p>", "")).length === 0) {
-    problems.push("a /studio missing impact metrics should fail");
+  if (checkStudio(studio.replace('<section id="impact">', "<section>")).length === 0) {
+    problems.push("a /studio missing the numbers strip should fail");
+  }
+  if (checkStudio(studio.replace("<h1>We train minds</h1>", "")).length === 0) {
+    problems.push("a /studio missing its hero should fail");
   }
   if (checkStudio(null).length === 0) problems.push("a missing /studio should fail");
 

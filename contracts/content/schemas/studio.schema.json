@@ -1,0 +1,524 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/StudioContent",
+  "definitions": {
+    "StudioContent": {
+      "type": "object",
+      "properties": {
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 60
+            },
+            "description": {
+              "type": "string",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The headline, one line per entry.",
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            },
+            "primary": {
+              "$ref": "#/definitions/StudioLink"
+            },
+            "secondary": {
+              "$ref": "#/definitions/StudioLink"
+            },
+            "clipLabel": {
+              "type": "string",
+              "description": "The bold word before the main clip's caption.",
+              "minLength": 2
+            },
+            "stats": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StudioStat"
+              },
+              "description": "Counted figures under the intro. Leave empty for none.",
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "primary",
+            "secondary",
+            "clipLabel",
+            "stats"
+          ],
+          "additionalProperties": false
+        },
+        "showreel": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 5
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro"
+          ],
+          "additionalProperties": false
+        },
+        "levels": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StudioLevel"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "buildLog": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro"
+          ],
+          "additionalProperties": false
+        },
+        "bootcamp": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Small line above the cohort's name.",
+              "minLength": 2
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            },
+            "buildsLabel": {
+              "type": "string",
+              "minLength": 2
+            },
+            "youtubeLabel": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "status",
+            "intro",
+            "buildsLabel",
+            "youtubeLabel"
+          ],
+          "additionalProperties": false
+        },
+        "numbers": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StudioStat"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "note": {
+              "type": "string",
+              "description": "Small print under the strip.",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "items",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "services": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The small line above the heading, one part per entry.",
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "title": {
+              "type": "string",
+              "minLength": 10
+            },
+            "lead": {
+              "type": "string",
+              "minLength": 20
+            },
+            "body": {
+              "type": "string",
+              "minLength": 20
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Topic chips."
+            },
+            "card": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 5
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 20
+                },
+                "buttons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Button labels.",
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "title",
+                "body",
+                "buttons"
+              ],
+              "additionalProperties": false
+            },
+            "photoKicker": {
+              "type": "string",
+              "minLength": 2
+            },
+            "photoTitle": {
+              "type": "string",
+              "minLength": 5
+            },
+            "researchEyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "research": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StudioResearch"
+              }
+            },
+            "catalogueEyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "catalogueTitle": {
+              "type": "string",
+              "minLength": 5
+            },
+            "catalogueIntro": {
+              "type": "string",
+              "minLength": 20
+            },
+            "catalogueButton": {
+              "$ref": "#/definitions/StudioLink"
+            },
+            "serviceLinkLabel": {
+              "type": "string",
+              "description": "The link text on every service row.",
+              "minLength": 2
+            },
+            "catalogue": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StudioService"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kicker",
+            "title",
+            "lead",
+            "body",
+            "topics",
+            "card",
+            "photoKicker",
+            "photoTitle",
+            "researchEyebrow",
+            "research",
+            "catalogueEyebrow",
+            "catalogueTitle",
+            "catalogueIntro",
+            "catalogueButton",
+            "serviceLinkLabel",
+            "catalogue"
+          ],
+          "additionalProperties": false
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 3
+            },
+            "primary": {
+              "$ref": "#/definitions/StudioLink"
+            },
+            "secondary": {
+              "$ref": "#/definitions/StudioLink"
+            }
+          },
+          "required": [
+            "title",
+            "primary",
+            "secondary"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "seo",
+        "hero",
+        "showreel",
+        "levels",
+        "buildLog",
+        "bootcamp",
+        "numbers",
+        "services",
+        "cta"
+      ],
+      "additionalProperties": false
+    },
+    "StudioLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "additionalProperties": false,
+      "description": "A link. Internal only: the gate checks it opens a page the site has."
+    },
+    "StudioStat": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "$ref": "#/definitions/StudioCount"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "count",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "StudioCount": {
+      "type": "string",
+      "enum": [
+        "products",
+        "portfolio",
+        "kits",
+        "bootcamp"
+      ],
+      "description": "What a number counts. The number itself is never typed."
+    },
+    "StudioLevel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "bootcamp",
+            "training"
+          ],
+          "description": "Which footage group. Its clips come from lib/media.ts. Each appears once."
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5
+        },
+        "blurb": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "id",
+        "heading",
+        "title",
+        "blurb"
+      ],
+      "additionalProperties": false
+    },
+    "StudioResearch": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "title",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "StudioService": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 3
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "icon": {
+          "type": "string",
+          "enum": [
+            "globe",
+            "chart",
+            "brain",
+            "layers",
+            "bot",
+            "plane",
+            "video",
+            "zap",
+            "shield",
+            "network",
+            "activity"
+          ],
+          "description": "Picks the icon."
+        },
+        "href": {
+          "type": "string",
+          "description": "The service page.",
+          "pattern": "^/"
+        }
+      },
+      "required": [
+        "title",
+        "tagline",
+        "highlights",
+        "icon",
+        "href"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/studio.schema.json",
+  "title": "Studio page"
+}

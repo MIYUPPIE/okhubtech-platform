@@ -105,6 +105,34 @@ export async function gateProblems(name, data, root = ROOT, context = {}) {
       const { checkSiteContact } = await gate("verify-pages.mjs");
       return checkSiteContact(data);
     }
+    case "nfc": {
+      const { checkNfcDocument } = await gate("verify-programmes.mjs");
+      const { knownRoutes } = await gate("verify-lab.mjs");
+      const nfc = await import(pathToFileURL(join(root, "lib/nfc.ts")).href);
+      return checkNfcDocument(data, nfc, knownRoutes(root));
+    }
+    case "bootcamp": {
+      const { checkBootcampDocument } = await gate("verify-programmes.mjs");
+      const { knownRoutes } = await gate("verify-lab.mjs");
+      const { BOOTCAMP_TOKENS } = await import(pathToFileURL(join(root, "lib/bootcamp-page.ts")).href);
+      return checkBootcampDocument(data, knownRoutes(root), Object.keys(BOOTCAMP_TOKENS));
+    }
+    case "schools": {
+      const { checkSchoolsDocument } = await gate("verify-programmes.mjs");
+      const { knownRoutes } = await gate("verify-lab.mjs");
+      const { SCHOOLS_TOKENS, SCHOOLS_SECTIONS } = await import(pathToFileURL(join(root, "lib/schools.ts")).href);
+      const { KITS } = await import(pathToFileURL(join(root, "lib/kits.ts")).href);
+      const kits = new Set(context.kitSlugs ?? KITS.map((k) => k.slug));
+      return checkSchoolsDocument(data, knownRoutes(root), Object.keys(SCHOOLS_TOKENS), kits, SCHOOLS_SECTIONS);
+    }
+    case "studio": {
+      const { checkStudioDocument } = await gate("verify-programmes.mjs");
+      const { knownRoutes } = await gate("verify-lab.mjs");
+      const { STUDIO_TOKENS } = await import(pathToFileURL(join(root, "lib/studio.ts")).href);
+      const routes = knownRoutes(root);
+      for (const slug of context.productSlugs ?? []) routes.add(`/products/${slug}`);
+      return checkStudioDocument(data, routes, Object.keys(STUDIO_TOKENS));
+    }
     default:
       return [];
   }
@@ -178,6 +206,7 @@ export async function sync({ api, fetcher, root = ROOT, log = console.log }) {
     }
     snapshot.collections[name] = { version: read.version, data: read.data };
     if (name === "products") context.productSlugs = read.data.map((p) => p.slug);
+    if (name === "kits") context.kitSlugs = read.data.map((k) => k.slug);
     log(`content: ${name.padEnd(18)} API v${read.version}${registry.collections[name].kind === "collection" ? ` (${read.data.length} items)` : ""}`);
   }
   return { snapshot, refused };

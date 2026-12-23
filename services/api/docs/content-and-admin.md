@@ -50,6 +50,10 @@ Three promises hold the design together:
 | services | collection | no (each is a route) | /services/{3d-technologies,cybersecurity,digital-marketing,drone-technology,networking,renewable-energy}, and their title and line on /services |
 | pages | document | n/a | /about and /contact: hero, figures, the two lists, the story, the message form (also on /studio), direct channels, further reading, search titles |
 | site | document | n/a | the contact details on every page (phone, email, address, social pages, bank details), applied at the next build |
+| nfc | document | n/a | /nfc: hero, search title, card names and minimums, chip and extra wording, and every price (breaks per card, chip, extras, setup, design) |
+| bootcamp | document | n/a | /bootcamp around the build list: cohort name and status, hero line, headings, YouTube panel, closing title |
+| schools | document | n/a | /schools: hero, parts, pathway, tools, tracks, training options, handover, book blurb, lab pack copy, who does what, targets, footage, closing |
+| studio | document | n/a | /studio: hero and its numbers, showreel, levels, build log, cohort teaser, numbers strip, services, closing |
 
 The home page never takes a typed price or count. Copy writes a token such
 as `From {kitFrom}` and the site fills it from the catalogue; the numbers
@@ -93,6 +97,28 @@ Its pictures and build files are paths of files already in the site's
 image must be one of `public/media/og/*.png`). Copy never types a figure
 nothing backs: no "500+" and no "students trained" style claims, on save
 and at build. The index count line writes `{projects}` and `{withFiles}`.
+
+/bootcamp, /schools and /studio work the same way: counts are tokens such
+as `{BuildCount}` (from the published bootcamp builds) or `{KitCount}`,
+listed under each box and generated from `BOOTCAMP_TOKENS`,
+`SCHOOLS_TOKENS` and `STUDIO_TOKENS`. The /studio numbers pick what to
+count; the old "500+ trained" figures and the impact strip are gone. These
+three pages take admin edits on the next site build (they stay plain
+server-rendered pages). What stays in code: the YouTube channel
+(`lib/bootcamp.ts`), the book, the ten sessions and the three-day
+timetable (`lib/schools.ts`, which must match the schools PDF word for
+word), the lab packs and their totals (`lib/kits.ts`), and all footage
+(`lib/media.ts`). The rules for all four page documents are
+`scripts/verify-programmes.mjs` on the site and `ContentValidator` here.
+
+NFC prices go live without a rebuild. The page swaps in a newer "nfc"
+document only when it passes the schema and the same price checks the
+admin save runs (`pricingProblems` in `lib/nfc.ts`), and then for
+everything at once: the card list, the running total, the order PDF and
+the WhatsApp caption all price from that one accepted copy, which the
+order carries (`Order.catalogue`). A customer never sees one price and is
+sent another. Card sizes, chip memory, which card takes which extra, the
+tap actions and the delivery promises are fixed in `lib/nfc.ts`.
 
 Kit prices edited in the admin override the printed catalogue on the live
 site. The site's catalogue gate keeps checking `lib/kits.ts` against the

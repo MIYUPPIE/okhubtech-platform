@@ -12,3 +12,7 @@ export declare const validate_portfolio_page: Validator;
 export declare const validate_services: Validator;
 export declare const validate_pages: Validator;
 export declare const validate_site: Validator;
+export declare const validate_nfc: Validator;
+export declare const validate_bootcamp: Validator;
+export declare const validate_schools: Validator;
+export declare const validate_studio: Validator;
