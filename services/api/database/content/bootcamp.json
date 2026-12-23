@@ -1,6 +1,6 @@
 {
   "seo": {
-    "description": "{cohortName} {intake}, Ibadan: robotics, AI, coding and IoT for ages {ageRange}. {months} months, {practical} practical, {tuition}. Own laptop required."
+    "description": "{cohortName} {intake}, Ibadan: robotics, drones, AI, coding and IoT for ages {ageRange}. {months} months, {practical} practical, {tuition}. Own laptop required."
   },
   "cohort": {
     "name": "4IR Bootcamp",
@@ -16,7 +16,7 @@
   "hero": {
     "eyebrow": "{cohortName} · {intake} · ages {ageRange}",
     "title": "The future is built, not just learned.",
-    "intro": "Robotics, artificial intelligence, software, electronics, IoT, smart security, automation and digital fabrication. For {months} months the {intake} spends {practical} of its time building, testing, breaking and fixing real technology, and {theory} on the theory it needs to do that. Saturdays in term, weekdays in the holidays.",
+    "intro": "Robotics, drones, artificial intelligence, software, electronics, IoT, smart security, automation and digital fabrication. For {months} months the {intake} spends {practical} of its time building, testing, breaking and fixing real technology, and {theory} on the theory it needs to do that. Saturdays in term, weekdays in the holidays, 12pm to 3pm.",
     "facts": [
       {
         "value": "{practical}",
@@ -122,6 +122,10 @@
         "here": "Build a robot"
       },
       {
+        "usual": "Learn about drones",
+        "here": "Assemble, program and fly a drone"
+      },
+      {
         "usual": "Learn about CCTV",
         "here": "Configure a miniature CCTV system"
       },
@@ -189,7 +193,7 @@
         "id": "month-2",
         "month": 2,
         "theme": "Make machines think and move",
-        "title": "Robotics, IoT and automation",
+        "title": "Robotics, drones, IoT and automation",
         "weeks": [
           {
             "week": 5,
@@ -198,13 +202,13 @@
           },
           {
             "week": 6,
-            "activity": "Program ultrasonic and infrared sensors",
-            "output": "Obstacle detection"
+            "activity": "Program ultrasonic and infrared sensors into autonomous behaviours",
+            "output": "Obstacle-avoiding robot"
           },
           {
             "week": 7,
-            "activity": "Build autonomous robot behaviours",
-            "output": "Obstacle-avoiding robot"
+            "activity": "Drone flight principles, assembly, safety checks and first flights",
+            "output": "Flying drone"
           },
           {
             "week": 8,
@@ -212,8 +216,9 @@
             "output": "IoT monitoring device"
           }
         ],
-        "challenge": "Build a robot that navigates an obstacle course and responds to what is around it.",
+        "challenge": "Build a robot that navigates an obstacle course, then fly a drone through a gate course.",
         "extras": [
+          "Programmed drone flight paths",
           "Smart plant watering",
           "Temperature monitoring",
           "Automatic streetlights",
@@ -283,6 +288,7 @@
           "RFID identification",
           "Automated gate prototype",
           "CCTV monitoring",
+          "Drone patrol of the school grounds",
           "Smart lighting",
           "Environmental sensors",
           "Attendance management software",
@@ -294,7 +300,7 @@
   "timetable": {
     "eyebrow": "Timetable",
     "title": "Short explanation, long build, then show it.",
-    "intro": "Every session opens with about twenty minutes of explanation and closes with students showing their work. Breaks and lunch sit outside the practical and theory count.",
+    "intro": "Every session runs from 12pm to 3pm. It opens with about twenty minutes of explanation and closes with students showing their work. Breaks sit outside the practical and theory count.",
     "tables": [
       {
         "id": "saturdays",
@@ -302,32 +308,27 @@
         "when": "Saturdays",
         "slots": [
           {
-            "time": "9:00 to 9:20",
+            "time": "12:00 to 12:20",
             "activity": "Challenge introduction and technical explanation",
             "kind": "theory"
           },
           {
-            "time": "9:20 to 10:30",
+            "time": "12:20 to 1:20",
             "activity": "Practical building",
             "kind": "practical"
           },
           {
-            "time": "10:30 to 11:00",
+            "time": "1:20 to 1:40",
             "activity": "Break",
             "kind": "break"
           },
           {
-            "time": "11:00 to 12:15",
-            "activity": "Coding and experimentation",
+            "time": "1:40 to 2:40",
+            "activity": "Coding, drone flight and project development",
             "kind": "practical"
           },
           {
-            "time": "12:15 to 1:15",
-            "activity": "Project development",
-            "kind": "practical"
-          },
-          {
-            "time": "1:15 to 1:30",
+            "time": "2:40 to 3:00",
             "activity": "Demonstration and feedback",
             "kind": "practical"
           }
@@ -339,32 +340,27 @@
         "when": "Monday to Friday",
         "slots": [
           {
-            "time": "9:00 to 9:20",
+            "time": "12:00 to 12:20",
             "activity": "Daily engineering challenge",
             "kind": "theory"
           },
           {
-            "time": "9:20 to 10:45",
+            "time": "12:20 to 1:20",
             "activity": "Practical development",
             "kind": "practical"
           },
           {
-            "time": "10:45 to 11:15",
+            "time": "1:20 to 1:40",
             "activity": "Break",
             "kind": "break"
           },
           {
-            "time": "11:15 to 12:30",
-            "activity": "Coding and hardware integration",
+            "time": "1:40 to 2:30",
+            "activity": "Coding, drone flight and hardware integration",
             "kind": "practical"
           },
           {
-            "time": "12:30 to 1:00",
-            "activity": "Lunch",
-            "kind": "break"
-          },
-          {
-            "time": "1:00 to 2:00",
+            "time": "2:30 to 3:00",
             "activity": "Project testing and presentation",
             "kind": "practical"
           }
@@ -414,6 +410,7 @@
       "Program Arduino and ESP32 boards",
       "Design 3D objects",
       "Simulate robots",
+      "Program drone flight paths",
       "Build AI and computer vision applications",
       "Configure and monitor networks",
       "Document every engineering project",
@@ -543,6 +540,10 @@
         "detail": "Students race the robots they built and programmed."
       },
       {
+        "title": "Drone Flight Challenge",
+        "detail": "Students fly the drones they assembled through a gate course, by hand and by program."
+      },
+      {
         "title": "Innovation Challenge",
         "detail": "A real problem from the community, and a deadline to solve it."
       },
@@ -589,6 +590,7 @@
       "Best Young Engineer",
       "Best Programmer",
       "Best Robotics Innovator",
+      "Best Drone Pilot",
       "Best Problem Solver",
       "Best Team Player",
       "Most Improved Student"

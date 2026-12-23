@@ -5,6 +5,8 @@ import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import LeadButton from "@/components/leads/LeadButton";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
+import RegistrationBand from "@/components/registration/RegistrationBand";
+import { bootcampRegistration } from "@/lib/registration";
 import SectionHeader from "@/components/site/SectionHeader";
 import BookPanel from "@/components/schools/BookPanel";
 import { FootageGrid, HeroClip } from "@/components/schools/Footage";
@@ -243,6 +245,14 @@ export default function SchoolsPage() {
           </div>
         </section>
       )}
+
+      {/* ------------------------------------------------ open for students */}
+      <RegistrationBand
+        bootcamp={bootcampRegistration(getContent("bootcamp").data)}
+        eyebrowText="For your students"
+        title="Open for registration now."
+        intro="Students who want more than the school lab can join the next bootcamp cohort or enter the Engineering Family Challenge."
+      />
 
       {/* ----------------------------------------------------------------- CTA */}
       <CtaPanel

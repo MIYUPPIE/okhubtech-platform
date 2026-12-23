@@ -30,6 +30,7 @@ const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "/lab": ["lib/lab.ts"],
   "/bootcamp": ["lib/bootcamp.ts", "lib/bootcamp-page.ts"],
   "/studio": ["lib/studio.ts"],
+  "/efc": ["lib/efc.ts", "components/efc/EfcLive.tsx"],
   "/products": ["lib/products.ts"],
   "/portfolio": ["lib/portfolio.ts", "components/portfolio/PortfolioIndex.tsx"],
   "/services/ai-machine-learning": PRACTICE_SOURCES,

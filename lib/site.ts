@@ -25,7 +25,7 @@ export const TOP_LEVEL_PAGES = [
  * that template paints a permanent black gradient, so anything living in it
  * ignores the light theme.
  */
-export const STANDALONE_PAGES = ["bootcamp", "kits", "lab", "nfc", "products", "schools", "studio"] as const;
+export const STANDALONE_PAGES = ["bootcamp", "efc", "kits", "lab", "nfc", "products", "schools", "studio"] as const;
 
 /** Mirrors the directories under app/services/. */
 export const SERVICE_SLUGS = [
@@ -115,4 +115,11 @@ export const REDIRECTS: readonly { readonly from: string; readonly to: string }[
 ];
 
 /** Routes that exist in the export but must never be indexed. */
-export const NOINDEX_ROUTES = ["/portfolio/view", "/products/view"] as const;
+export const NOINDEX_ROUTES = [
+  "/efc/dashboard",
+  "/efc/judge",
+  "/efc/organiser",
+  "/efc/verify",
+  "/portfolio/view",
+  "/products/view",
+] as const;

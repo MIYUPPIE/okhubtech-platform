@@ -34,14 +34,24 @@ final class JudgeController
             ->orderBy('id')
             ->get();
 
-        $scored = Score::query()->where('judge_id', $judge->id)->pluck('team_id')->all();
+        $scores = Score::query()->where('judge_id', $judge->id)->get()->keyBy('team_id');
+        $vivas = Viva::query()->where('judge_id', $judge->id)->get()->groupBy('team_id');
 
         return response()->json($teams->map(fn (Team $t): array => [
             'id' => $t->id,
             'name' => $t->name,
             'challenge' => $t->challenge->title,
             'conflict_of_interest' => $this->conflicted($judge, $t),
-            'scored' => in_array($t->id, $scored, true),
+            'scored' => $scores->has($t->id),
+            // This judge's own marks, so reopening a team edits them instead of resetting.
+            'my_score' => $scores->has($t->id)
+                ? $scores[$t->id]->only([...Scoring::CRITERIA, 'safety_concern', 'notes'])
+                : null,
+            'my_vivas' => ($vivas[$t->id] ?? collect())->map(static fn (Viva $v): array => [
+                'participant_id' => $v->participant_id,
+                'score' => $v->score,
+                'notes' => $v->notes,
+            ])->values()->all(),
             'final_summary' => $t->final_summary,
             'bom_cost_ngn' => $t->bom_cost_ngn,
             'budget_cap_ngn' => $t->challenge->budget_cap_ngn,

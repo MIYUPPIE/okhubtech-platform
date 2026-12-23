@@ -11,6 +11,7 @@ import { Check, Laptop, Minus } from "lucide-react";
 import SpotlightCard from "@/components/site/SpotlightCard";
 import { body, eyebrow, heading, row, rowNumber, rowTitle } from "@/components/schools/styles";
 import { naira, type BootcampContent, type BootcampStep } from "@/lib/bootcamp-page";
+import { sessionHours, slotLabel } from "@/lib/cohort-schedule";
 
 type Copy = BootcampContent;
 
@@ -151,17 +152,18 @@ export function TimetableTables({ timetable }: { timetable: Copy["timetable"] })
         <div key={t.id}>
           <p className={eyebrow}>{t.label}</p>
           <h3 className={`mt-3 ${heading}`}>{t.when}</h3>
+          {sessionHours(t) !== "" && <p className={`mt-1 text-lg tabular-nums ${body}`}>{sessionHours(t)}</p>}
           <table className="mt-6 w-full">
             <thead>
               <tr>
-                <th scope="col" className={`${th} w-40`}>Time</th>
+                <th scope="col" className={`${th} w-48`}>Time</th>
                 <th scope="col" className={th}>Activity</th>
               </tr>
             </thead>
             <tbody>
               {t.slots.map((s) => (
                 <tr key={s.time}>
-                  <td className={`${td} tabular-nums ${body}`}>{s.time}</td>
+                  <td className={`${td} whitespace-nowrap tabular-nums ${body}`}>{slotLabel(s.time)}</td>
                   <td className={`${td} ${s.kind === "break" ? "text-black/50 dark:text-white/50" : "text-[#0e0e0e] dark:text-white"}`}>
                     {s.activity}
                   </td>

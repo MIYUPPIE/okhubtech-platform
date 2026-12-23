@@ -67,6 +67,7 @@ export default function HomePage({
   clips,
   office,
   carousel,
+  registration,
 }: {
   initial: Loaded<"home">;
   facts: HomeFacts;
@@ -77,6 +78,8 @@ export default function HomePage({
   clips: ReactNode;
   office: ReactNode;
   carousel: ReactNode;
+  /** The "registration open" band: the enrolling bootcamp cohort and the Engineering Family Challenge. */
+  registration: ReactNode;
 }) {
   const home = useLiveContent(initial);
   const fill = (text: string) => fillTokens(text, facts);
@@ -106,6 +109,8 @@ export default function HomePage({
       >
         <div className="mt-14">{clips}</div>
       </PageHero>
+
+      {registration}
 
       {/* ----------------------------------------------------------- audiences */}
       <section className="container-default section-shell" aria-labelledby="paths">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, Cpu, Radar, Youtube, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, Cpu, Radar, Youtube, Zap, type LucideIcon } from "lucide-react";
 
 import JsonLd from "@/components/JsonLd";
 import BootcampBuilds from "@/components/bootcamp/BootcampBuilds";
@@ -20,6 +20,9 @@ import {
 } from "@/components/bootcamp/Cohort";
 import LeadButton from "@/components/leads/LeadButton";
 import MediaFrame from "@/components/media/MediaFrame";
+import DroneFlight from "@/components/motion/DroneFlight";
+import Reveal from "@/components/motion/Reveal";
+import RegistrationBand from "@/components/registration/RegistrationBand";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
@@ -29,6 +32,7 @@ import type { BootcampLoopStep, BootcampSectionCopy } from "@/lib/bootcamp-page"
 import { getContent } from "@/lib/content";
 import { BOOTCAMP_CLIPS } from "@/lib/media";
 import { bootcampFacts } from "@/lib/programme-facts";
+import { bootcampRegistration } from "@/lib/registration";
 import { courseJsonLd, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { fillDeep } from "@/lib/tokens";
@@ -43,6 +47,9 @@ import { fillDeep } from "@/lib/tokens";
 const projects = getContent("bootcamp-projects");
 const page = getContent("bootcamp").data;
 const copy = fillDeep(page, bootcampFacts({ cohort: page.cohort, projects: projects.data }));
+/** Days, hours and the drone week, read from the timetable and the plan. */
+const registration = bootcampRegistration(page);
+const droneMonth = page.curriculum.months.find((m) => m.weeks.some((w) => w.week === registration.droneWeek));
 
 export const metadata: Metadata = pageMetadata({
   path: "/bootcamp",
@@ -107,6 +114,12 @@ export default function BootcampPage() {
         aside={<BootcampHeroReel name={copy.cohort.name} />}
       >
         <CohortFacts hero={copy.hero} />
+        {registration.schedule !== "" && (
+          <p className="mt-4 flex items-center gap-3 text-base font-medium text-[#0e0e0e] dark:text-white">
+            <CalendarClock className="h-5 w-5 shrink-0 text-black/60 dark:text-white/60" aria-hidden />
+            {registration.schedule}.
+          </p>
+        )}
         <nav aria-label="On this page" className="mt-10">
           <ul className="flex flex-wrap gap-2">
             {copy.hero.onThisPage.map((l) => (
@@ -142,6 +155,27 @@ export default function BootcampPage() {
       <CohortSection id="curriculum" section={copy.curriculum}>
         <CurriculumMonths curriculum={copy.curriculum} />
       </CohortSection>
+
+      {registration.droneWeek !== null && droneMonth !== undefined && (
+        <section className="container-default pb-4" aria-labelledby="drones">
+          <div className="grid items-center gap-x-6 gap-y-10 rounded-xl border border-[#d6d6d1] bg-white p-7 sm:p-10 lg:grid-cols-12 dark:border-white/10 dark:bg-[#141414]">
+            <Reveal className="lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">
+                Month {droneMonth.month}, week {registration.droneWeek}
+              </p>
+              <h3 id="drones" className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] sm:text-3xl dark:text-white">
+                Every student assembles, programs and flies a drone.
+              </h3>
+              <p className="mt-4 text-lg text-black/70 dark:text-white/70">
+                {droneMonth.weeks.find((w) => w.week === registration.droneWeek)?.activity}. Then a gate course, flown by hand and by program.
+              </p>
+            </Reveal>
+            <Reveal className="lg:col-span-7" delay={0.1}>
+              <DroneFlight className="mx-auto w-full max-w-xl" />
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       <CohortSection id="timetable" section={copy.timetable}>
         <TimetableTables timetable={copy.timetable} />
@@ -234,6 +268,15 @@ export default function BootcampPage() {
           </div>
         </div>
       </section>
+
+      <RegistrationBand
+        bootcamp={registration}
+        except="bootcamp"
+        id="competition"
+        eyebrowText="Also open to students"
+        title="Older, or already studying engineering?"
+        intro="The Engineering Family Challenge puts an engineer, a technologist, a technician and a craftsman on one team to build one working machine."
+      />
 
       <CtaPanel
         title={copy.cta.title}

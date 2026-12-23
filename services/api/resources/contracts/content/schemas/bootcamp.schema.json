@@ -854,7 +854,7 @@
       "properties": {
         "time": {
           "type": "string",
-          "description": "\"9:00 to 9:20\", morning to early afternoon.",
+          "description": "\"12:00 to 12:20\", morning to afternoon.",
           "pattern": "^\\d{1,2}:\\d{2} to \\d{1,2}:\\d{2}$"
         },
         "activity": {

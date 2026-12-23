@@ -156,11 +156,23 @@ final class ResultsService
         return ['awards' => count($awards), 'certificates' => $certificates];
     }
 
+    /**
+     * "EFC27" for the 2027 competition. The year is the competition's own,
+     * not the day the record was created: an edition set up in December 2026
+     * for a 2027 finale must issue EFC27 certificates.
+     */
+    public static function certificatePrefix(Edition $edition): string
+    {
+        $date = $edition->finale_at ?? $edition->demo_day_at ?? $edition->build_starts_at ?? now();
+
+        return 'EFC'.$date->format('y');
+    }
+
     private function certificateCode(Edition $edition): string
     {
-        $year = $edition->created_at?->format('y') ?? now()->format('y');
+        $prefix = self::certificatePrefix($edition);
         do {
-            $code = 'EFC'.$year.'-'.Tokens::code(4).'-'.Tokens::code(4);
+            $code = $prefix.'-'.Tokens::code(4).'-'.Tokens::code(4);
         } while (Certificate::query()->where('code', $code)->exists());
 
         return $code;

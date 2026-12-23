@@ -16,7 +16,7 @@
  *            panel ground; dark scrims over media (from-black/70) are fine
  *  glow      a gold glow shadow or a 2xl shadow
  *
- * Scope: app/ and components/, minus the EFC app, the NFC
+ * Scope: app/ and components/, minus the NFC
  * card designer (user-chosen card colours) and the 3D office scene, which
  * draw their own surfaces.
  *
@@ -31,8 +31,6 @@ import process from "node:process";
 const ROOT = process.argv[2] ?? new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const DIRS = ["app", "components"];
 const SKIP = [
-  ["app", "efc"],
-  ["components", "efc"],
   ["components", "nfc"],
   ["components", "office3d"],
   ["app", "api"],

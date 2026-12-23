@@ -54,14 +54,14 @@ test("a padding shorthand on .container-default fires; padding-inline passes", (
   assert.equal(checkCss(".container-default {\n  padding-inline: 1.5rem;\n}").length, 0);
 });
 
-test("the CLI fails on a violating tree, passes on a clean one, and skips the EFC app and the NFC designer", () => {
+test("the CLI fails on a violating tree, passes on a clean one, skips the NFC designer and covers the EFC app", () => {
   const root = mkdtempSync(join(tmpdir(), "okhub-design-"));
   try {
     mkdirSync(join(root, "app/about"), { recursive: true });
     mkdirSync(join(root, "app/efc"), { recursive: true });
     mkdirSync(join(root, "components/nfc"), { recursive: true });
     writeFileSync(join(root, "app/globals.css"), ".container-default { padding-inline: 1.5rem; }");
-    writeFileSync(join(root, "app/efc/page.tsx"), '<div className="rounded-[2rem] bg-gold-primary/10" />');
+    writeFileSync(join(root, "app/efc/page.tsx"), '<div className="rounded-xl bg-white" />');
     writeFileSync(join(root, "components/nfc/x.tsx"), '<div className="shadow-2xl" />');
     writeFileSync(join(root, "app/about/page.tsx"), '<div className="rounded-xl bg-white" />');
     const run = () => {
@@ -78,6 +78,13 @@ test("the CLI fails on a violating tree, passes on a clean one, and skips the EF
     assert.equal(bad.code, 1);
     assert.match(bad.out, /app\/about\/page\.tsx/);
     assert.match(bad.out, /bubble/);
+    // The EFC app was exempt until 2026-12-23; it now keeps the house style too.
+    writeFileSync(join(root, "app/about/page.tsx"), '<div className="rounded-xl bg-white" />');
+    writeFileSync(join(root, "app/efc/page.tsx"), '<div className="rounded-[2rem] bg-gold-primary/10" />');
+    const efc = run();
+    assert.equal(efc.code, 1);
+    assert.match(efc.out, /app\/efc\/page\.tsx/);
+    assert.match(efc.out, /gold-tint/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

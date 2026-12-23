@@ -5,10 +5,12 @@ import HomePage from "@/components/home/HomePage";
 import JsonLd from "@/components/JsonLd";
 import OfficeStage from "@/components/office3d/OfficeStage";
 import ProjectCarousel from "@/components/ProjectCarousel";
+import RegistrationBand from "@/components/registration/RegistrationBand";
 import { getContent } from "@/lib/content";
 import { whatsappLink } from "@/lib/contact";
 import { fillTokens } from "@/lib/home";
 import { homeFacts } from "@/lib/home-facts";
+import { bootcampRegistration } from "@/lib/registration";
 import { faqJsonLd, localBusinessJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -39,6 +41,9 @@ const { facts, counts } = homeFacts({
   portfolio: getContent("portfolio").data,
   courses: security.COURSES,
 });
+
+/** The enrolling cohort, read from the same bootcamp document /bootcamp is built from. */
+const cohort = bootcampRegistration(getContent("bootcamp").data);
 
 const OG_IMAGE = "/media/brand/og-image.png";
 const { title, description } = home.data.seo;
@@ -88,6 +93,14 @@ export default function Home() {
         clips={<HeroSideClips />}
         office={<OfficeStage />}
         carousel={<ProjectCarousel />}
+        registration={
+          <RegistrationBand
+            bootcamp={cohort}
+            eyebrowText="Registration open"
+            title="Build with us this year."
+            intro={`The ${cohort.name} ${cohort.intake} is enrolling now for ages ${cohort.ageRange}. The Engineering Family Challenge is for engineering, technology, technician and craft students.`}
+          />
+        }
       />
     </>
   );

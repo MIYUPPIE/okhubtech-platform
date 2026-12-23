@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
 import JsonLd from "@/components/JsonLd";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { getContent } from "@/lib/content";
+import { bootcampRegistration } from "@/lib/registration";
 import { SITE_URL } from "@/lib/site";
 import { LOGO } from "@/lib/media";
 import { SITE_NAME, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
@@ -69,6 +71,10 @@ export const metadata: Metadata = {
   },
 };
 
+/** The registration bar above the header: the enrolling 4IR Bootcamp cohort, from the bootcamp document. */
+const cohort = bootcampRegistration(getContent("bootcamp").data);
+const ANNOUNCEMENT = { name: cohort.name, intake: cohort.intake, hours: cohort.hours };
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -89,7 +95,7 @@ export default function RootLayout({
         >
           <div className="relative min-h-screen overflow-clip">
             <div className="relative z-10 flex min-h-screen flex-col">
-              <Header />
+              <Header announcement={ANNOUNCEMENT} />
               <main className="flex-1">
                 {children}
               </main>

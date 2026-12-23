@@ -114,6 +114,13 @@ final class BuildAndJudgingRulesTest extends TestCase
         $this->as($fair)->putJson("/api/v1/efc/judge/teams/{$teamId}/score", ['functionality' => 9] + $score)->assertOk()->assertJsonPath('functionality', 9);
         $this->assertSame(1, Score::query()->count(), 'rescoring updates, never duplicates');
 
+        // A judge sees only their own previous marks, to edit rather than reset them.
+        $this->as($fair)->getJson('/api/v1/efc/judge/teams')
+            ->assertJsonPath('0.scored', true)
+            ->assertJsonPath('0.my_score.functionality', 9)
+            ->assertJsonPath('0.my_vivas', []);
+        $this->as($conflicted)->getJson('/api/v1/efc/judge/teams')->assertJsonPath('0.my_score', null);
+
         $this->as($fair)->putJson("/api/v1/efc/judge/teams/{$teamId}/vivas", ['vivas' => [['participant_id' => 999999, 'score' => 8]]])
             ->assertJsonPath('rule', 'not_a_member');
     }

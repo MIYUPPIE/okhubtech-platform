@@ -104,7 +104,7 @@ export type CohortMonth = {
 };
 
 export type TimetableSlot = {
-  /** "9:00 to 9:20", morning to early afternoon. @pattern ^\d{1,2}:\d{2} to \d{1,2}:\d{2}$ */
+  /** "12:00 to 12:20", morning to afternoon. @pattern ^\d{1,2}:\d{2} to \d{1,2}:\d{2}$ */
   readonly time: string;
   /** @minLength 2 */
   readonly activity: string;
@@ -372,7 +372,7 @@ export function cohortProblems(doc: BootcampContent): string[] {
 export const BOOTCAMP_PAGE: BootcampContent = {
   seo: {
     description:
-      "{cohortName} {intake}, Ibadan: robotics, AI, coding and IoT for ages {ageRange}. {months} months, {practical} practical, {tuition}. Own laptop required.",
+      "{cohortName} {intake}, Ibadan: robotics, drones, AI, coding and IoT for ages {ageRange}. {months} months, {practical} practical, {tuition}. Own laptop required.",
   },
   cohort: {
     name: "4IR Bootcamp",
@@ -389,7 +389,7 @@ export const BOOTCAMP_PAGE: BootcampContent = {
     eyebrow: "{cohortName} · {intake} · ages {ageRange}",
     title: "The future is built, not just learned.",
     intro:
-      "Robotics, artificial intelligence, software, electronics, IoT, smart security, automation and digital fabrication. For {months} months the {intake} spends {practical} of its time building, testing, breaking and fixing real technology, and {theory} on the theory it needs to do that. Saturdays in term, weekdays in the holidays.",
+      "Robotics, drones, artificial intelligence, software, electronics, IoT, smart security, automation and digital fabrication. For {months} months the {intake} spends {practical} of its time building, testing, breaking and fixing real technology, and {theory} on the theory it needs to do that. Saturdays in term, weekdays in the holidays, 12pm to 3pm.",
     facts: [
       { value: "{practical}", label: "Practical: building, coding, testing" },
       { value: "{theory}", label: "Theory, taught when the build needs it" },
@@ -432,6 +432,7 @@ export const BOOTCAMP_PAGE: BootcampContent = {
     contrastCaption: "Every topic ends in something that works",
     contrast: [
       { usual: "Learn about robots", here: "Build a robot" },
+      { usual: "Learn about drones", here: "Assemble, program and fly a drone" },
       { usual: "Learn about CCTV", here: "Configure a miniature CCTV system" },
       { usual: "Learn about AI", here: "Build an object detection application" },
       { usual: "Learn about programming", here: "Develop a working application" },
@@ -464,15 +465,22 @@ export const BOOTCAMP_PAGE: BootcampContent = {
         id: "month-2",
         month: 2,
         theme: "Make machines think and move",
-        title: "Robotics, IoT and automation",
+        title: "Robotics, drones, IoT and automation",
         weeks: [
           { week: 5, activity: "Assemble a robot chassis and connect the motors", output: "Moving robot" },
-          { week: 6, activity: "Program ultrasonic and infrared sensors", output: "Obstacle detection" },
-          { week: 7, activity: "Build autonomous robot behaviours", output: "Obstacle-avoiding robot" },
+          { week: 6, activity: "Program ultrasonic and infrared sensors into autonomous behaviours", output: "Obstacle-avoiding robot" },
+          { week: 7, activity: "Drone flight principles, assembly, safety checks and first flights", output: "Flying drone" },
           { week: 8, activity: "Connect an ESP32 to a wireless network", output: "IoT monitoring device" },
         ],
-        challenge: "Build a robot that navigates an obstacle course and responds to what is around it.",
-        extras: ["Smart plant watering", "Temperature monitoring", "Automatic streetlights", "Water-level monitoring", "Smart dustbin"],
+        challenge: "Build a robot that navigates an obstacle course, then fly a drone through a gate course.",
+        extras: [
+          "Programmed drone flight paths",
+          "Smart plant watering",
+          "Temperature monitoring",
+          "Automatic streetlights",
+          "Water-level monitoring",
+          "Smart dustbin",
+        ],
       },
       {
         id: "month-3",
@@ -505,6 +513,7 @@ export const BOOTCAMP_PAGE: BootcampContent = {
           "RFID identification",
           "Automated gate prototype",
           "CCTV monitoring",
+          "Drone patrol of the school grounds",
           "Smart lighting",
           "Environmental sensors",
           "Attendance management software",
@@ -517,19 +526,18 @@ export const BOOTCAMP_PAGE: BootcampContent = {
     eyebrow: "Timetable",
     title: "Short explanation, long build, then show it.",
     intro:
-      "Every session opens with about twenty minutes of explanation and closes with students showing their work. Breaks and lunch sit outside the practical and theory count.",
+      "Every session runs from 12pm to 3pm. It opens with about twenty minutes of explanation and closes with students showing their work. Breaks sit outside the practical and theory count.",
     tables: [
       {
         id: "saturdays",
         label: "During school term",
         when: "Saturdays",
         slots: [
-          { time: "9:00 to 9:20", activity: "Challenge introduction and technical explanation", kind: "theory" },
-          { time: "9:20 to 10:30", activity: "Practical building", kind: "practical" },
-          { time: "10:30 to 11:00", activity: "Break", kind: "break" },
-          { time: "11:00 to 12:15", activity: "Coding and experimentation", kind: "practical" },
-          { time: "12:15 to 1:15", activity: "Project development", kind: "practical" },
-          { time: "1:15 to 1:30", activity: "Demonstration and feedback", kind: "practical" },
+          { time: "12:00 to 12:20", activity: "Challenge introduction and technical explanation", kind: "theory" },
+          { time: "12:20 to 1:20", activity: "Practical building", kind: "practical" },
+          { time: "1:20 to 1:40", activity: "Break", kind: "break" },
+          { time: "1:40 to 2:40", activity: "Coding, drone flight and project development", kind: "practical" },
+          { time: "2:40 to 3:00", activity: "Demonstration and feedback", kind: "practical" },
         ],
       },
       {
@@ -537,12 +545,11 @@ export const BOOTCAMP_PAGE: BootcampContent = {
         label: "During school holidays",
         when: "Monday to Friday",
         slots: [
-          { time: "9:00 to 9:20", activity: "Daily engineering challenge", kind: "theory" },
-          { time: "9:20 to 10:45", activity: "Practical development", kind: "practical" },
-          { time: "10:45 to 11:15", activity: "Break", kind: "break" },
-          { time: "11:15 to 12:30", activity: "Coding and hardware integration", kind: "practical" },
-          { time: "12:30 to 1:00", activity: "Lunch", kind: "break" },
-          { time: "1:00 to 2:00", activity: "Project testing and presentation", kind: "practical" },
+          { time: "12:00 to 12:20", activity: "Daily engineering challenge", kind: "theory" },
+          { time: "12:20 to 1:20", activity: "Practical development", kind: "practical" },
+          { time: "1:20 to 1:40", activity: "Break", kind: "break" },
+          { time: "1:40 to 2:30", activity: "Coding, drone flight and hardware integration", kind: "practical" },
+          { time: "2:30 to 3:00", activity: "Project testing and presentation", kind: "practical" },
         ],
       },
     ],
@@ -566,6 +573,7 @@ export const BOOTCAMP_PAGE: BootcampContent = {
       "Program Arduino and ESP32 boards",
       "Design 3D objects",
       "Simulate robots",
+      "Program drone flight paths",
       "Build AI and computer vision applications",
       "Configure and monitor networks",
       "Document every engineering project",
@@ -622,6 +630,7 @@ export const BOOTCAMP_PAGE: BootcampContent = {
     intro: "Races, battles and demo days keep the cohort building. Points reward helping a classmate as much as winning.",
     events: [
       { title: "Robot Race Day", detail: "Students race the robots they built and programmed." },
+      { title: "Drone Flight Challenge", detail: "Students fly the drones they assembled through a gate course, by hand and by program." },
       { title: "Innovation Challenge", detail: "A real problem from the community, and a deadline to solve it." },
       { title: "Coding Battles", detail: "Friendly contests in logic, debugging and problem-solving." },
       { title: "Team Engineering", detail: "Groups design and build one working system together." },
@@ -639,6 +648,7 @@ export const BOOTCAMP_PAGE: BootcampContent = {
       "Best Young Engineer",
       "Best Programmer",
       "Best Robotics Innovator",
+      "Best Drone Pilot",
       "Best Problem Solver",
       "Best Team Player",
       "Most Improved Student",

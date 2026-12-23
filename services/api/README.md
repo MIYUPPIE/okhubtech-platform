@@ -67,6 +67,8 @@ Three bearer tokens:
 - **Students** get a token once, at registration. Organisers can reissue it.
 - **Judges** get a token once, when an organiser adds them.
 
+The website pages are listed in the rulebook, section 12. The site calls this API from the browser, so `CORS_ALLOWED_ORIGINS` must include the site's origin.
+
 Only SHA-256 hashes are stored. Rule violations return `422` with a stable `rule` code, for example `{"message": "...", "rule": "cadre_taken"}`.
 
 Public:

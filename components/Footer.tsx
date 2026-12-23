@@ -15,6 +15,7 @@ const footerLinks = [
       { label: "Leadership", href: "/about#leadership" },
       { label: "Studio", href: "/studio" },
       { label: "Bootcamp", href: "/bootcamp" },
+      { label: "Engineering Family Challenge", href: "/efc" },
     ],
   },
   {

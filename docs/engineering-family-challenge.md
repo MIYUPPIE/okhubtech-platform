@@ -126,7 +126,7 @@ This is how a simple machine that works beats a beautiful one that does not, and
 
 The four cadre awards give craftsmen, technicians and technologists the same visibility in front of industry as engineers.
 
-**Equal recognition.** A team award is issued to all four members as four identical certificates. Every member of a competing team gets a participation certificate. Members of teams whose prototype worked get a completion certificate. Every certificate has a public verification code (for example `EFC27-ABCD-EFGH`) that employers can check.
+**Equal recognition.** A team award is issued to all four members as four identical certificates. Every member of a competing team gets a participation certificate. Members of teams whose prototype worked get a completion certificate. Every certificate has a public verification code (for example `EFC27-ABCD-EFGH`) that employers can check. The two digits are the competition's year, taken from the finale date, then demo day, then build start, and only if none is set, the year results are published.
 
 ## 9. After the competition
 
@@ -159,3 +159,20 @@ Every state change is recorded in an activity log and in the application log.
 - judges and their affiliations
 - the partner small factory that provides the real production problem
 - `EFC_ADMIN_TOKEN` on the server
+
+## 12. The website
+
+The competition runs on six pages of the static site. Every page talks to the PHP API from the browser.
+
+| Page | Who | What |
+|---|---|---|
+| `/efc/` | Public, indexed | The rules, the four seats, the rubric, the prize gates and FAQ. A live strip shows the current edition: phase, dates, registrations by cadre with the most-needed seat, hubs, and the results once published. |
+| `/efc/register/` | Students, indexed | Registration. The seat decides which programmes and institution types are offered. Guardian consent appears for anyone under 18 at build start. The access token is shown once and saved in that browser. |
+| `/efc/dashboard/` | Students, noindex | Charter, create or join a team, matching opt-in, teammates' contacts, team balance, work log and teammate verification, milestones, final submission, certificates. |
+| `/efc/judge/` | Judges, noindex | Teams to score, with conflicts of interest blocked. Rubric sliders and a viva mark per member. A judge's earlier marks are loaded back in when they return. |
+| `/efc/organiser/` | Organisers, noindex | Editions, status moves, setup (dates, rules, hubs, challenges), participant verification, teams (demo result, safety, milestones, replacements, false work entries), matching, judges, standings and publishing. The organiser token is kept for the browser tab only. |
+| `/efc/verify/?code=` | Employers, noindex | Certificate check. |
+
+**Deploying.** Build the site with `NEXT_PUBLIC_PHP_API_URL` set to the API's public URL, and add the site's origin to the API's `CORS_ALLOWED_ORIGINS`.
+
+**Checks.** `npm run verify:efc` (part of `npm run build`) fails the build when a rule stated on the page (cadres, programmes, rubric weights, milestones, thresholds, awards, charter) differs from `services/api/config/efc.php`, when the client calls a route the API does not serve, or when an API route has no screen. `scripts/e2e-efc.mjs` drives the whole competition in a real browser against a throwaway database; its header lists the setup.

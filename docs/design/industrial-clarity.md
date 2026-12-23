@@ -78,6 +78,29 @@ The Tailwind scale is raised one step in `globals.css` (`text-xs` 13px,
   (ink outline pill). The header's "Talk to us" is an ink pill, so gold
   stays free for the page's own primary action.
 
+## Motion
+
+Added 2026-12-23 with the registration band. Motion explains a thing; it is
+never a border, glow or background effect. All of it is framer-motion
+(already a dependency) and lives in `components/motion/`:
+
+- `Reveal`: a section fades and lifts in the first time it scrolls into
+  view. Server HTML is fully visible; only content that starts below the
+  fold is hidden, after hydration. Use it on section headers, rows and cards.
+- `DroneFlight`: the 4IR Bootcamp drone flying its gate course. Shown only
+  while the bootcamp plan has a drone week (`droneWeek` in lib/registration.ts).
+- `FamilyAssembly`: the EFC's four seats joining one machine.
+- `components/efc/RubricBars`: judging weights drawn as bars.
+
+Rules: every animation pauses off screen and stands still under
+`prefers-reduced-motion`; nothing a reader needs is only in the motion
+(labels are real text, figures are in the markup); never render a different
+element on the server and the client because of the motion setting (React
+hydration error #418), only change its animation.
+
+The EFC app (`app/efc`, `components/efc`) is in the gate's scope from
+2026-12-23; only the NFC card designer and the 3D office are exempt.
+
 ## Do not
 
 - Cream or beige panels, gradient grounds, glows, `shadow-2xl`.

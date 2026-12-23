@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MessageCircle, PhoneCall }
 
 import { EMAIL, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
 
+import AnnouncementBar, { type AnnouncementData } from "./registration/AnnouncementBar";
 import { LogoLink } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -39,7 +40,7 @@ function isCurrent(pathname: string, href: string): boolean {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const Header = () => {
+const Header = ({ announcement }: { announcement?: AnnouncementData }) => {
   const pathname = usePathname() ?? "/";
   const [isScrolled, setIsScrolled] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -75,6 +76,10 @@ const Header = () => {
 
   // While the menu is open: the page behind it does not scroll, focus starts
   // on the first page link, and widening to desktop closes it.
+  // The menu panel starts where the header ends: 72px once the registration
+  // bar above it has scrolled away, lower while the bar is still on screen.
+  const [panelTop, setPanelTop] = useState(72);
+
   useEffect(() => {
     if (!menuOpen) return;
     const root = document.documentElement;
@@ -120,6 +125,8 @@ const Header = () => {
     }`;
 
   return (
+    <>
+    {announcement !== undefined && <AnnouncementBar data={announcement} pathname={pathname} />}
     <header
       ref={headerRef}
       onKeyDown={onHeaderKeyDown}
@@ -204,7 +211,11 @@ const Header = () => {
             type="button"
             aria-expanded={menuOpen}
             aria-controls={menuId}
-            onClick={() => (menuOpen ? closeMenu(false) : setMenuOpen(true))}
+            onClick={() => {
+              if (menuOpen) return closeMenu(false);
+              setPanelTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 72)));
+              setMenuOpen(true);
+            }}
             className="inline-flex h-11 items-center gap-2.5 rounded-full border border-[#0e0e0e] px-4 text-sm font-semibold text-[#0e0e0e] transition-colors hover:bg-[#0e0e0e] hover:text-white lg:hidden dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0e0e0e]"
           >
             <span>{menuOpen ? "Close" : "Menu"}</span>
@@ -228,7 +239,8 @@ const Header = () => {
       <div
         id={menuId}
         hidden={!menuOpen}
-        className="fixed inset-x-0 bottom-0 top-[4.5rem] overflow-y-auto overscroll-contain border-t border-[#d6d6d1] bg-[#f7f7f5] motion-safe:animate-[okhub-menu-in_180ms_ease-out] lg:hidden dark:border-white/10 dark:bg-[#0b0b0b]"
+        style={{ top: panelTop }}
+        className="fixed inset-x-0 bottom-0 overflow-y-auto overscroll-contain border-t border-[#d6d6d1] bg-[#f7f7f5] motion-safe:animate-[okhub-menu-in_180ms_ease-out] lg:hidden dark:border-white/10 dark:bg-[#0b0b0b]"
       >
         <div className="mx-auto grid w-full max-w-[1280px] gap-x-10 gap-y-12 px-6 pb-16 pt-8 sm:px-10 md:grid-cols-12 md:pt-12">
           <nav aria-label="Pages" className="md:col-span-7">
@@ -321,6 +333,7 @@ const Header = () => {
         </div>
       </div>
     </header>
+    </>
   );
 };
 
