@@ -32,12 +32,14 @@ function lastCommitDate(files: readonly string[]): string | undefined {
 }
 
 /**
- * PUBLIC_ROUTES plus products published from the admin panel that are not in
- * lib/products.ts yet. app/products/[slug]/page.tsx exports a page for each.
+ * PUBLIC_ROUTES plus products and portfolio projects published from the admin
+ * panel that are not in lib/ yet. app/products/[slug] and app/portfolio/[slug]
+ * export a page for each.
  */
 function routes(): string[] {
-  const published = getContent("products").data.map((p) => `/products/${p.slug}`);
-  return [...new Set([...PUBLIC_ROUTES, ...published])];
+  const products = getContent("products").data.map((p) => `/products/${p.slug}`);
+  const portfolio = getContent("portfolio").data.map((p) => `/portfolio/${p.slug}`);
+  return [...new Set([...PUBLIC_ROUTES, ...products, ...portfolio])];
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

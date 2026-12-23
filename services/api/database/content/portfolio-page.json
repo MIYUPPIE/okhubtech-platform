@@ -1,0 +1,56 @@
+{
+  "seo": {
+    "title": "Portfolio",
+    "description": "Systems OKHub has shipped: an offline AI assistant, a serving robot, hydroponics automation, agriculture, fraud detection, campus automation and more."
+  },
+  "hero": {
+    "eyebrow": "Portfolio",
+    "title": "Our Portfolio",
+    "intro": "Systems OKHub has shipped: a serving robot, hydroponics automation, a patient vitals monitor, agriculture, fraud detection, campus automation and more.",
+    "primary": {
+      "label": "Discuss a project",
+      "href": "/contact"
+    },
+    "secondary": {
+      "label": "See the products",
+      "href": "/products"
+    },
+    "counts": "{projects} projects, {withFiles} with the schematics, flowcharts and CAD from the build."
+  },
+  "buildFiles": {
+    "eyebrow": "Shown in full",
+    "title": "With the build files",
+    "intro": "Schematics, flowcharts and CAD from the build, on each page."
+  },
+  "more": {
+    "eyebrow": "Portfolio",
+    "title": "More projects"
+  },
+  "cta": {
+    "title": "Have something that needs building?",
+    "body": "Tell us what it has to do and where it has to run.",
+    "primary": {
+      "label": "Start a conversation",
+      "href": "/contact"
+    },
+    "secondary": {
+      "label": "See what we do",
+      "href": "/services"
+    }
+  },
+  "caseStudy": {
+    "back": "All projects",
+    "discuss": "Discuss a similar build",
+    "seeAll": "See all projects",
+    "buildEyebrow": "The build",
+    "featuresTitle": "How it works",
+    "glance": "At a glance",
+    "impactEyebrow": "Result",
+    "impactTitle": "Project impact",
+    "moreEyebrow": "Portfolio",
+    "moreTitle": "More work",
+    "moreButton": "All projects",
+    "cardCta": "Read the case study",
+    "buildFilesBadge": "Build files"
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/PortfolioPageContent",
+  "definitions": {
+    "PortfolioPageContent": {
+      "type": "object",
+      "properties": {
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Browser tab title, before \" | OKHub Technology\".",
+              "minLength": 3,
+              "maxLength": 60
+            },
+            "description": {
+              "type": "string",
+              "minLength": 50,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 3
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 20
+            },
+            "primary": {
+              "$ref": "#/definitions/PortfolioLink"
+            },
+            "secondary": {
+              "$ref": "#/definitions/PortfolioLink"
+            },
+            "counts": {
+              "type": "string",
+              "description": "Line under the buttons. Use {projects} and {withFiles}; never type the numbers.",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro",
+            "primary",
+            "secondary",
+            "counts"
+          ],
+          "additionalProperties": false
+        },
+        "buildFiles": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 3
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title",
+            "intro"
+          ],
+          "additionalProperties": false
+        },
+        "more": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "required": [
+            "eyebrow",
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 5
+            },
+            "body": {
+              "type": "string",
+              "minLength": 10
+            },
+            "primary": {
+              "$ref": "#/definitions/PortfolioLink"
+            },
+            "secondary": {
+              "$ref": "#/definitions/PortfolioLink"
+            }
+          },
+          "required": [
+            "title",
+            "body",
+            "primary",
+            "secondary"
+          ],
+          "additionalProperties": false
+        },
+        "caseStudy": {
+          "type": "object",
+          "properties": {
+            "back": {
+              "type": "string",
+              "description": "The link back to the index.",
+              "minLength": 2
+            },
+            "discuss": {
+              "type": "string",
+              "description": "First button under the opening paragraph; opens /contact.",
+              "minLength": 2
+            },
+            "seeAll": {
+              "type": "string",
+              "description": "Second button; opens /portfolio.",
+              "minLength": 2
+            },
+            "buildEyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "featuresTitle": {
+              "type": "string",
+              "description": "Default heading above the numbered lines.",
+              "minLength": 3
+            },
+            "glance": {
+              "type": "string",
+              "minLength": 2
+            },
+            "impactEyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "impactTitle": {
+              "type": "string",
+              "minLength": 3
+            },
+            "moreEyebrow": {
+              "type": "string",
+              "minLength": 2
+            },
+            "moreTitle": {
+              "type": "string",
+              "minLength": 3
+            },
+            "moreButton": {
+              "type": "string",
+              "minLength": 2
+            },
+            "cardCta": {
+              "type": "string",
+              "description": "The link line at the foot of every card.",
+              "minLength": 2
+            },
+            "buildFilesBadge": {
+              "type": "string",
+              "description": "Badge on the card of a project with build files.",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "back",
+            "discuss",
+            "seeAll",
+            "buildEyebrow",
+            "featuresTitle",
+            "glance",
+            "impactEyebrow",
+            "impactTitle",
+            "moreEyebrow",
+            "moreTitle",
+            "moreButton",
+            "cardCta",
+            "buildFilesBadge"
+          ],
+          "additionalProperties": false,
+          "description": "Words every case study page and card shares."
+        }
+      },
+      "required": [
+        "seo",
+        "hero",
+        "buildFiles",
+        "more",
+        "cta",
+        "caseStudy"
+      ],
+      "additionalProperties": false
+    },
+    "PortfolioLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "additionalProperties": false,
+      "description": "A button. Internal only: the gate checks it opens a page the site has."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/portfolio-page.schema.json",
+  "title": "Portfolio index page"
+}

@@ -136,6 +136,68 @@ test("the API's token list matches the site's", async () => {
   assert.deepEqual(rules.tokens.home, Object.keys(HOME_TOKENS));
 });
 
+test("an admin-edited portfolio is used, and a bad one falls back to lib/", async () => {
+  const portfolio = seed("portfolio");
+  const edited = structuredClone(portfolio);
+  edited[0].intro = "A serving robot for restaurants, edited in the admin to say it more plainly than before.";
+  edited.push({ ...structuredClone(edited.at(-1)), slug: "new-build", title: "A new build" });
+  const ok = await sync({ api: "http://api.test", fetcher: stubApi({ portfolio: edited }), ...quiet });
+  assert.deepEqual(ok.refused, []);
+  assert.deepEqual(ok.snapshot.collections.portfolio.data, edited);
+
+  const bad = (change) => {
+    const items = structuredClone(portfolio);
+    change(items);
+    return items;
+  };
+  for (const [why, items] of [
+    ["an N+ figure", bad((d) => { d[0].impact = "Serves 200+ tables a day."; })],
+    ["an unsourced impact claim", bad((d) => { d[1].intro += " Hundreds of students trained on it."; })],
+    ["a picture not in public/", bad((d) => { d[2].card.src = "/media/portfolio/missing.webp"; })],
+    ["a build file not in public/", bad((d) => { d[0].artifacts[0].src = "/media/projects/serving-robot/missing.webp"; })],
+    ["a share image that does not exist", bad((d) => { d[3].seo.ogSlug = "missing"; })],
+    ["a duplicate slug", bad((d) => { d.push(structuredClone(d[0])); })],
+    ["build files with no heading", bad((d) => { delete d[0].artifactsHeading; })],
+    ["an external picture", bad((d) => { d[4].image.src = "https://example.com/a.webp"; })],
+    ["one feature", bad((d) => { d[4].features = ["Only one line"]; })],
+  ]) {
+    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ portfolio: items }), ...quiet });
+    assert.deepEqual(refused, ["portfolio"], why);
+  }
+});
+
+test("an admin-edited portfolio index is used, and a bad one falls back to lib/", async () => {
+  const page = seed("portfolio-page");
+  const edited = structuredClone(page);
+  edited.hero.title = "Work we have shipped";
+  edited.hero.counts = "{projects} builds, {withFiles} with the drawings.";
+  const ok = await sync({ api: "http://api.test", fetcher: stubApi({ "portfolio-page": edited }), ...quiet });
+  assert.deepEqual(ok.refused, []);
+  assert.deepEqual(ok.snapshot.collections["portfolio-page"].data, edited);
+
+  const bad = (change) => {
+    const doc = structuredClone(page);
+    change(doc);
+    return doc;
+  };
+  for (const [why, doc] of [
+    ["a typed count", bad((d) => { d.hero.counts = "40+ projects shipped so far."; })],
+    ["an unknown token", bad((d) => { d.hero.counts = "{clients} clients so far."; })],
+    ["a link to a page the site lacks", bad((d) => { d.cta.secondary.href = "/case-studies"; })],
+    ["both buttons to one page", bad((d) => { d.hero.secondary.href = d.hero.primary.href; })],
+    ["an em dash", bad((d) => { d.more.title = "More \u2014 projects"; })],
+  ]) {
+    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ "portfolio-page": doc }), ...quiet });
+    assert.deepEqual(refused, ["portfolio-page"], why);
+  }
+});
+
+test("the API's portfolio token list matches the site's", async () => {
+  const rules = JSON.parse(readFileSync(join(ROOT, "services/api/resources/contracts/content/rules.json"), "utf8"));
+  const { PORTFOLIO_TOKENS } = await import(join(ROOT, "lib/portfolio.ts"));
+  assert.deepEqual(rules.tokens["portfolio-page"], Object.keys(PORTFOLIO_TOKENS));
+});
+
 test("an empty or mislabelled payload is refused", () => {
   assert.ok(readPayload("kits", "collection", { collection: "kits", version: "x", items: [] }).problems.length);
   assert.ok(readPayload("kits", "collection", { collection: "lab", version: "x", items: seed("kits") }).problems.length);

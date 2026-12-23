@@ -13,4 +13,6 @@ export const validators = {
   "bootcamp-projects": generated.validate_bootcamp_projects,
   security: generated.validate_security,
   home: generated.validate_home,
+  portfolio: generated.validate_portfolio,
+  "portfolio-page": generated.validate_portfolio_page,
 };

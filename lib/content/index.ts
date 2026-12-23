@@ -18,6 +18,7 @@ import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
 import { HOME } from "@/lib/home";
 import { KITS } from "@/lib/kits";
 import { LAB } from "@/lib/lab";
+import { PORTFOLIO, PORTFOLIO_PAGE } from "@/lib/portfolio";
 import { PRACTICES } from "@/lib/practices";
 import { PRODUCTS } from "@/lib/products";
 import { SECURITY_CONTENT } from "@/lib/security";
@@ -34,6 +35,8 @@ export const LOCAL: ContentMap = {
   "bootcamp-projects": BOOTCAMP_PROJECTS,
   security: SECURITY_CONTENT,
   home: HOME,
+  portfolio: PORTFOLIO,
+  "portfolio-page": PORTFOLIO_PAGE,
 };
 
 type Snapshot = {

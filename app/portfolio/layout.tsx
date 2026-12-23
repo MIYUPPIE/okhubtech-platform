@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 /**
@@ -7,16 +8,19 @@ import { pageMetadata } from "@/lib/seo";
  * component (it fetched /api/portfolio in a useEffect), and a client component
  * cannot export `metadata`: Next drops it silently, which is how this route
  * once inherited the root layout's title, description and share image. The
- * page is static markup now; the metadata stays here so it cannot regress.
+ * words come from the "portfolio-page" content and take effect at the next
+ * build.
  */
-export const metadata: Metadata = pageMetadata({
-  path: "/portfolio",
-  title: "Portfolio",
-  description:
-    "Systems OKHub has shipped: an offline AI assistant, a serving robot, hydroponics automation, agriculture, fraud detection, campus automation and more.",
-  ogSlug: "portfolio",
-  ogAlt: "OKHub portfolio",
-});
+export function generateMetadata(): Metadata {
+  const { seo } = getContent("portfolio-page").data;
+  return pageMetadata({
+    path: "/portfolio",
+    title: seo.title,
+    description: seo.description,
+    ogSlug: "portfolio",
+    ogAlt: "OKHub portfolio",
+  });
+}
 
 export default function PortfolioLayout({ children }: { children: React.ReactNode }) {
   return children;

@@ -3,8 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import SpotlightCard from "@/components/site/SpotlightCard";
-
-import type { PortfolioProject } from "./projects";
+import { hasBuildFiles, type PortfolioItem, type PortfolioPageContent } from "@/lib/portfolio";
 
 /**
  * A portfolio project as the site's one card (SpotlightCard: white, hairline,
@@ -13,22 +12,30 @@ import type { PortfolioProject } from "./projects";
  *
  * Photos crop to fill a dark letterbox; line drawings (`fit: "contain"`) sit
  * whole on white so the strokes stay readable in both themes.
+ *
+ * Everything it says comes from the "portfolio" content (lib/portfolio.ts):
+ * the project's card fields, and the two shared labels from "portfolio-page".
  */
 export default function ProjectCard({
   project,
+  href,
+  labels,
   large = false,
   headingLevel = "h3",
 }: {
-  project: PortfolioProject;
+  project: PortfolioItem;
+  /** /portfolio/<slug>, or the quick view for a project added after the build. */
+  href: string;
+  labels: Pick<PortfolioPageContent["caseStudy"], "cardCta" | "buildFilesBadge">;
   large?: boolean;
   headingLevel?: "h2" | "h3";
 }) {
   const Heading = headingLevel;
-  const contain = project.fit === "contain";
+  const contain = project.card.fit === "contain";
 
   return (
     <Link
-      href={`/portfolio/${project.slug}`}
+      href={href}
       className="group block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e0e0e] dark:focus-visible:outline-white"
     >
       <SpotlightCard className="flex h-full flex-col">
@@ -38,15 +45,15 @@ export default function ProjectCard({
           } ${contain ? "bg-white" : "bg-[#0e0e0e]"}`}
         >
           <Image
-            src={project.image}
-            alt={project.alt}
+            src={project.card.src}
+            alt={project.card.alt}
             fill
             sizes={large ? "(max-width: 1024px) 100vw, 33vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
             className={contain ? "object-contain p-5" : "object-cover"}
           />
-          {project.buildFiles && (
+          {hasBuildFiles(project) && (
             <span className="absolute left-4 top-4 inline-flex items-center rounded-full border border-[#d6d6d1] bg-white px-3 py-1 text-xs font-semibold text-[#0e0e0e]">
-              Build files
+              {labels.buildFilesBadge}
             </span>
           )}
         </div>
@@ -68,7 +75,7 @@ export default function ProjectCard({
           </Heading>
           <p className="mt-3 text-base text-black/65 dark:text-white/65">{project.summary}</p>
           <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-base font-semibold text-[#0e0e0e] group-hover:underline group-hover:underline-offset-4 dark:text-white">
-            Read the case study
+            {labels.cardCta}
             <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
           </span>
         </div>

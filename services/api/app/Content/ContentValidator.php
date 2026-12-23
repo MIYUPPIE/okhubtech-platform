@@ -109,6 +109,8 @@ final class ContentValidator
             'security' => $this->securityRules($data),
             'home' => $this->homeRules($data),
             'products' => $this->productRules($data),
+            'portfolio' => $this->portfolioRules($data),
+            'portfolio-page' => $this->portfolioPageRules($data),
             default => [],
         };
     }
@@ -159,6 +161,64 @@ final class ContentValidator
         $band = $doc['security'];
         if (preg_match('/access control/i', implode(' ', [$band['kicker'], $band['title'], $band['summary'], $band['buttonLabel']])) !== 1) {
             $problems[] = 'security: the band must say "access control"';
+        }
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * A portfolio project. Mirrors checkPortfolio in the site's
+     * scripts/verify-portfolio.mjs; whether each picture is really a file in
+     * the site's public/ folder needs the site, so the build checks that.
+     *
+     * @return list<string>
+     */
+    private function portfolioRules(array $item): array
+    {
+        $problems = [];
+        $tags = array_map('mb_strtolower', $item['tags']);
+        if (count($tags) !== count(array_unique($tags))) {
+            $problems[] = 'tags: a tag is listed twice';
+        }
+        $files = array_column($item['artifacts'] ?? [], 'src');
+        if (count($files) !== count(array_unique($files))) {
+            $problems[] = 'artifacts: a build file is listed twice';
+        }
+        if ($files !== [] && ! isset($item['artifactsHeading'])) {
+            $problems[] = 'artifactsHeading: build files need a heading';
+        }
+        if ($files === [] && (isset($item['artifactsHeading']) || isset($item['artifactsNote']))) {
+            $problems[] = 'artifactsHeading: a build files heading or note with no build files';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * The /portfolio index document. Mirrors checkPortfolioPage in the site's
+     * scripts/verify-portfolio.mjs; whether each link opens a real page needs
+     * the site's route list, so the build checks that.
+     *
+     * @return list<string>
+     */
+    private function portfolioPageRules(array $doc): array
+    {
+        $problems = [];
+        $path = static fn (string $href): string => rtrim(explode('#', $href)[0], '/') ?: '/';
+        foreach (['hero', 'cta'] as $section) {
+            if ($path($doc[$section]['primary']['href']) === $path($doc[$section]['secondary']['href'])) {
+                $problems[] = "{$section}: both buttons open the same page";
+            }
+        }
+
+        $known = $this->rules()['tokens']['portfolio-page'] ?? [];
+        foreach (self::strings($doc) as $text) {
+            preg_match_all('/\{([^{}]*)\}/', $text, $m);
+            foreach ($m[1] as $name) {
+                if (! in_array($name, $known, true)) {
+                    $problems[] = "{{$name}} is not a known value; use one of {".implode('}, {', $known).'}';
+                }
+            }
         }
 
         return array_values(array_unique($problems));

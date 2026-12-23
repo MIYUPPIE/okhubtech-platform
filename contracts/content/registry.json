@@ -73,6 +73,26 @@
       "export": "HOME",
       "gate": "home",
       "creatable": false
+    },
+    "portfolio": {
+      "kind": "collection",
+      "label": "Portfolio projects",
+      "type": "PortfolioEntry",
+      "key": "slug",
+      "titleField": "title",
+      "module": "lib/portfolio.ts",
+      "export": "PORTFOLIO",
+      "gate": "portfolio",
+      "creatable": true
+    },
+    "portfolio-page": {
+      "kind": "document",
+      "label": "Portfolio index page",
+      "type": "PortfolioPageDocument",
+      "module": "lib/portfolio.ts",
+      "export": "PORTFOLIO_PAGE",
+      "gate": "portfolio",
+      "creatable": false
     }
   }
 }

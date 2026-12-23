@@ -42,7 +42,13 @@ export const SERVICE_SLUGS = [
   "web-design-development",
 ] as const;
 
-/** Mirrors the directories under app/portfolio/. */
+/**
+ * The slugs in lib/portfolio.ts, the seed of the "portfolio" content that
+ * app/portfolio/[slug] renders. scripts/verify-portfolio.mjs fails if the two
+ * lists differ. A project added in the admin after the build is not here; it
+ * gets its page at the next build and is listed in the sitemap from the
+ * content snapshot (app/sitemap.ts).
+ */
 export const PORTFOLIO_SLUGS = [
   "ai-agriculture",
   "ai-health-assistant",
@@ -112,6 +118,7 @@ export const REDIRECTS: readonly { readonly from: string; readonly to: string }[
 export const NOINDEX_ROUTES = [
   "/admin",
   "/login",
+  "/portfolio/view",
   "/products/view",
   "/register",
   "/unauthorized",
