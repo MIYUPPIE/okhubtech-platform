@@ -1,0 +1,239 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Practice",
+  "definitions": {
+    "Practice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/PracticeId"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title: the page <title> and the services-list name."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/services/[a-z0-9-]+$"
+        },
+        "description": {
+          "type": "string",
+          "description": "70 to 160 characters.",
+          "minLength": 70,
+          "maxLength": 160
+        },
+        "ogSlug": {
+          "type": "string",
+          "description": "Card built by scripts/build_media.py."
+        },
+        "headline": {
+          "type": "string"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "serviceType": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WorkGroup"
+          },
+          "minItems": 1
+        },
+        "stepsTitle": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Optional \"what we work with\" grid."
+        },
+        "learn": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PracticeLink"
+          },
+          "minItems": 1
+        },
+        "enquiry": {
+          "type": "string",
+          "description": "Pre-filled WhatsApp text."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "path",
+        "description",
+        "ogSlug",
+        "headline",
+        "intro",
+        "serviceType",
+        "groups",
+        "stepsTitle",
+        "steps",
+        "learn",
+        "enquiry"
+      ],
+      "additionalProperties": false
+    },
+    "PracticeId": {
+      "type": "string",
+      "enum": [
+        "ai",
+        "web",
+        "data",
+        "robotics"
+      ],
+      "description": "The four practice pages: AI, web, data and robotics.\n\nEach practice used to have three pages: a page on the shared marketing template (/ai, /web, /robotics) or a standalone one (/data), a thin /expertise/<x> page, and a thin /services/<x> page. Three pages on one topic split search ranking three ways and said the same thing in three tones. Now each practice is one page under /services/, rendered by components/PracticePage.tsx from the data below, and every retired route is a 301 (REDIRECTS in lib/site.ts, rules in public/.htaccess).\n\nRules, enforced by scripts/verify-practices.mjs:\n\n - Show the work, do not describe it. Every group names products in    lib/products.ts and portfolio pages that exist. Product names and    taglines render from lib/products.ts; portfolio titles must match the    title each portfolio page sets for itself.  - No figures that are not on file. The retired pages claimed \"9 custom    LLMs\", \"42 edge sites\", \"100% responsible AI\", \"14 data lakes\" and \"280+    real-time pipelines\"; none had a source and none moved here.  - Descriptions fit a search result: 70 to 160 characters.\n\nImport-free so Node can load it directly in the gate."
+    },
+    "WorkGroup": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "work": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WorkRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "summary",
+        "work"
+      ],
+      "additionalProperties": false
+    },
+    "WorkRef": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "product"
+            },
+            "slug": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "slug"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "portfolio"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string",
+              "description": "The title the portfolio page itself uses."
+            },
+            "image": {
+              "type": "string",
+              "description": "A file under public/, shown above the card."
+            },
+            "technique": {
+              "type": "string",
+              "description": "The technique, in a few words."
+            },
+            "summary": {
+              "type": "string",
+              "description": "One or two sentences on how it was built."
+            }
+          },
+          "required": [
+            "kind",
+            "slug",
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PracticeLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "href",
+        "detail"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/practices.schema.json",
+  "title": "Service practices"
+}

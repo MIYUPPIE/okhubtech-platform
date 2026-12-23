@@ -50,3 +50,6 @@ next-env.d.ts
 # python
 __pycache__/
 *.py[cod]
+
+# Content pulled from the PHP API at build time (scripts/content/sync-content.mjs)
+/.content/

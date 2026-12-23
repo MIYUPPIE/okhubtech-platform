@@ -12,8 +12,8 @@ import {
   School,
 } from "lucide-react";
 
+import HeroShowcase from "@/components/home/HeroShowcase";
 import JsonLd from "@/components/JsonLd";
-import { VideoLoop } from "@/components/media/VideoLoop";
 import OfficeStage from "@/components/office3d/OfficeStage";
 import ProjectCarousel from "@/components/ProjectCarousel";
 import ReelsSection from "@/components/ReelsSection";
@@ -21,7 +21,6 @@ import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
 import { EMAIL, LOCATION, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
 import { AUDIENCES, HERO, HOME_DESCRIPTION, HOME_TITLE, PRACTICES, SECURITY_BAND, type Audience } from "@/lib/home";
 import { DISCOUNT_TIERS, KITS, KIT_PROMISES, naira } from "@/lib/kits";
-import { HERO_LOOP } from "@/lib/media";
 import { PRICING } from "@/lib/nfc";
 import { PRODUCTS } from "@/lib/products";
 import { COURSES, SECURITY_TRACKS } from "@/lib/security";
@@ -140,14 +139,15 @@ export default function Home() {
       {/* ---------------------------------------------------------------- hero */}
       <section className="container-default pb-10 pt-12 sm:pt-16">
         <div className="relative overflow-hidden rounded-[2rem] border border-black/10 bg-[#f4f1e8] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 dark:border-white/10 dark:bg-[#090909]">
+          <div className="spotlight-glow" aria-hidden="true" />
           <div className="hero-grid absolute inset-0 opacity-60" aria-hidden="true" />
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">
                 <span className="h-2 w-2 rounded-full bg-gold-primary" aria-hidden="true" />
                 {HERO.eyebrow}
               </p>
-              <h1 className="mt-6 font-display text-[clamp(2.4rem,5.5vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-black dark:text-white">
+              <h1 className="mt-6 font-display text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-black dark:text-white">
                 {HERO.headline}
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-7 text-black/70 sm:text-lg dark:text-white/70">
@@ -165,12 +165,7 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <figure className="overflow-hidden rounded-[1.5rem] border border-black/10 bg-black/90 shadow-xl dark:border-white/10">
-              <VideoLoop item={HERO_LOOP} />
-              <figcaption className="border-t border-black/10 bg-white px-4 py-3 text-xs text-black/60 dark:border-white/10 dark:bg-black dark:text-white/60">
-                A practical robotics class at OKHub, Ibadan.
-              </figcaption>
-            </figure>
+            <HeroShowcase />
           </div>
         </div>
       </section>

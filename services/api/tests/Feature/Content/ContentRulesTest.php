@@ -1,0 +1,201 @@
+<?php
+
+namespace Tests\Feature\Content;
+
+use App\Content\ContentNormalizer;
+use App\Content\ContentRepository;
+use App\Content\ContentValidator;
+use App\Content\InvalidContent;
+use App\Models\ContentEntry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * The admin can only save what the site's own build gates would accept.
+ * Each case here is a claim or shape the gates in scripts/verify-*.mjs reject.
+ */
+final class ContentRulesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private ContentRepository $content;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('okhub:content-import')->assertSuccessful();
+        $this->content = app(ContentRepository::class);
+    }
+
+    private function entry(string $collection, ?string $key = null): ContentEntry
+    {
+        $q = ContentEntry::query()->inCollection($collection);
+
+        return ($key ? $q->where('key', $key) : $q->orderBy('position'))->firstOrFail();
+    }
+
+    /** @return list<string> */
+    private function problemsAfter(string $collection, callable $change, ?string $key = null): array
+    {
+        $entry = $this->entry($collection, $key);
+        $data = $entry->data;
+        $change($data);
+        try {
+            $this->content->save($collection, $data, $entry);
+        } catch (InvalidContent $e) {
+            $this->assertSame($data === $entry->fresh()->data, false, 'a refused save must not be written');
+
+            return $e->problems;
+        }
+
+        return [];
+    }
+
+    private function assertRefused(string $collection, callable $change, string $needle, ?string $key = null): void
+    {
+        $problems = $this->problemsAfter($collection, $change, $key);
+        $this->assertNotEmpty($problems, "expected {$collection} to refuse the change");
+        $this->assertStringContainsString($needle, implode(' | ', $problems));
+    }
+
+    public function test_every_rule_pattern_compiles_as_pcre(): void
+    {
+        $rules = json_decode((string) file_get_contents(resource_path('contracts/content/rules.json')), true);
+        foreach ([...$rules['global'], ...array_merge(...array_values($rules['collections']))] as $rule) {
+            $this->assertNotFalse(@preg_match(ContentValidator::pcre($rule['pattern'], $rule['flags']), ''), $rule['pattern']);
+        }
+    }
+
+    public function test_schema_rejects_missing_fields_wrong_types_and_unknown_fields(): void
+    {
+        $this->assertRefused('products', function (&$d) { unset($d['tagline']); }, 'tagline');
+        $this->assertRefused('kits', function (&$d) { $d['price'] = 'cheap'; }, 'price');
+        $this->assertRefused('lab', function (&$d) { $d['secret'] = 'x'; }, 'secret');
+    }
+
+    public function test_schema_enforces_minimum_counts_and_lengths(): void
+    {
+        $this->assertRefused('products', function (&$d) { $d['highlights'] = ['one']; }, 'highlights');
+        $this->assertRefused('practices', function (&$d) { $d['description'] = 'Too short.'; }, 'description');
+        $this->assertRefused('security', function (&$d) { $d['QUOTE_CHECKLIST'] = ['a', 'b']; }, 'QUOTE_CHECKLIST');
+    }
+
+    public function test_slug_format(): void
+    {
+        $entry = $this->entry('products');
+        $data = $entry->data;
+        $data['slug'] = 'Has Spaces';
+        $this->expectException(InvalidContent::class);
+        $this->content->save('products', $data);
+    }
+
+    public function test_em_dash_is_refused_everywhere(): void
+    {
+        $this->assertRefused('products', function (&$d) { $d['tagline'] = "Fast \u{2014} and cheap"; }, 'em dash');
+    }
+
+    public function test_practices_refuse_unsourced_figures(): void
+    {
+        $this->assertRefused('practices', function (&$d) { $d['intro'] = 'We have shipped 500+ systems.'; }, 'N+');
+        $this->assertRefused('practices', function (&$d) { $d['intro'] = 'Accuracy of 99% on every job.'; }, 'percentage');
+        $this->assertRefused('practices', function (&$d) { $d['headline'] = 'World-class AI'; }, 'claim');
+    }
+
+    public function test_practices_refuse_work_that_does_not_exist(): void
+    {
+        $this->assertRefused('practices', function (&$d) { $d['groups'][0]['work'][] = ['kind' => 'product', 'slug' => 'no-such-product']; }, 'does not exist');
+    }
+
+    public function test_security_page_refuses_prices_brands_and_warranties(): void
+    {
+        $this->assertRefused('security', function (&$d) { $d['QUOTE_CHECKLIST'][] = 'Cameras from ₦45,000'; }, 'price');
+        $this->assertRefused('security', function (&$d) { $d['EQUIPMENT'][0]['items'][] = 'Hikvision dome camera'; }, 'brand');
+        $this->assertRefused('security', function (&$d) { $d['SECURITY_TRACKS'][0]['summary'] .= ' Two-year warranty.'; }, 'warranty');
+        $this->assertRefused('security', function (&$d) { $d['SECURITY_TRACKS'][0]['enquiry'] = 'Call 08031234567 about CCTV'; }, 'phone');
+    }
+
+    public function test_security_page_keeps_its_three_tracks_and_survey_and_handover(): void
+    {
+        $this->assertRefused('security', function (&$d) { $d['SECURITY_TRACKS'][2]['id'] = 'training'; }, 'installation');
+        $this->assertRefused('security', function (&$d) { foreach ($d['INSTALL_STEPS'] as &$s) { $s['title'] = str_ireplace('survey', 'visit', $s['title']); } }, 'survey');
+    }
+
+    public function test_kits_refuse_list_price_below_price_and_claims(): void
+    {
+        $this->assertRefused('kits', function (&$d) { $d['listPrice'] = $d['price']; }, 'listPrice');
+        $this->assertRefused('kits', function (&$d) { $d['tagline'] = 'Our best-selling kit'; }, 'popularity');
+        $this->assertRefused('kits', function (&$d) { $d['chapters'] = [21]; }, 'chapters');
+    }
+
+    public function test_lab_refuses_third_party_work_and_publication_claims(): void
+    {
+        $this->assertRefused('lab', function (&$d) { $d['summary'] = 'Based on the NVIDIA course.'; }, 'NVIDIA');
+        $this->assertRefused('lab', function (&$d) { $d['status'] = 'Published in Nature'; }, 'publication');
+        $this->assertRefused('lab', function (&$d) { $d['summary'] = 'Runs on 10.0.0.12'; }, 'server address');
+    }
+
+    public function test_practices_and_kits_cannot_be_created_from_the_admin(): void
+    {
+        $data = $this->entry('kits')->data;
+        $data['slug'] = 'a-brand-new-kit';
+        $this->expectException(InvalidContent::class);
+        $this->content->save('kits', $data);
+    }
+
+    public function test_products_can_be_created_but_not_with_a_taken_slug(): void
+    {
+        $data = $this->entry('products')->data;
+        try {
+            $this->content->save('products', $data);
+            $this->fail('duplicate slug was accepted');
+        } catch (InvalidContent $e) {
+            $this->assertStringContainsString('already used', implode(' ', $e->problems));
+        }
+
+        $data['slug'] = 'brand-new-product';
+        $created = $this->content->save('products', $data);
+        $this->assertSame('brand-new-product', $created->key);
+        $this->assertSame(1, $created->revision);
+    }
+
+    public function test_restoring_a_revision_brings_back_old_content_as_a_new_revision(): void
+    {
+        $entry = $this->entry('bootcamp-projects');
+        $original = $entry->data;
+        $edited = $original;
+        $edited['summary'] = 'Changed.';
+        $this->content->save('bootcamp-projects', $edited, $entry);
+
+        $first = $entry->fresh()->revisions()->where('revision', 1)->firstOrFail();
+        $restored = $this->content->restore($first);
+
+        $this->assertSame($original, $restored->data);
+        $this->assertSame(3, $restored->revision);
+    }
+
+    public function test_normalizer_cleans_admin_form_state_into_contract_shape(): void
+    {
+        $normalized = app(ContentNormalizer::class)->normalize('kits', [
+            'slug' => ' ignite-genesis ',
+            'price' => '15000',
+            'variants' => ['6b3e-uuid' => ['label' => 'UNO', 'price' => '9000']],
+            'contents' => ['a' => 'One', 'b' => '', 'c' => 'Two'],
+            'chapters' => ['4', '5'],
+        ]);
+        $this->assertSame('ignite-genesis', $normalized['slug']);
+        $this->assertSame(15000, $normalized['price']);
+        $this->assertSame([['label' => 'UNO', 'price' => 9000]], $normalized['variants']);
+        $this->assertSame(['One', 'Two'], $normalized['contents']);
+        $this->assertSame([4, 5], $normalized['chapters']);
+
+        $product = app(ContentNormalizer::class)->normalize('products', ['url' => '', 'reel' => null, 'name' => '']);
+        $this->assertArrayNotHasKey('url', $product, 'an empty optional field is dropped');
+        $this->assertArrayNotHasKey('reel', $product);
+        $this->assertSame('', $product['name'], 'an empty required field stays, so it is reported');
+
+        $work = app(ContentNormalizer::class)->normalize('practices', ['groups' => [['work' => [
+            ['kind' => 'product', 'slug' => 'oics', 'title' => null, 'image' => ''],
+        ]]]]);
+        $this->assertSame([['kind' => 'product', 'slug' => 'oics']], $work['groups'][0]['work']);
+    }
+}

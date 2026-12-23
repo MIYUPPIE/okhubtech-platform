@@ -68,6 +68,11 @@ DIAGRAM_QUALITY = 92
 # be played with sound, in full.
 VIDEO_POLICY: dict[str, dict[str, object]] = {
     "okhub-showreel": {"audio": True, "max_seconds": None, "width": 720},
+    # Home page hero: the whole gate-pass walk-through, scan to barrier, as a
+    # muted portrait loop. 540px is sharp in the hero frame at 2x density.
+    # Parts of the phone recording carry black bars top and bottom (rows
+    # 69-890 of 960 hold the picture); the crop removes them everywhere.
+    "qr-gate-pass-access-control": {"max_seconds": None, "width": 540, "crf": 32, "crop": "iw:ih*0.85"},
 }
 
 # Social share cards. Brand fonts, not a system fallback: DejaVu on a card
@@ -364,6 +369,7 @@ def build_videos() -> None:
         keep_audio = bool(policy.get("audio", False))
         max_seconds = policy.get("max_seconds", VIDEO_MAX_SECONDS)
         width = int(policy.get("width", VIDEO_WIDTH))
+        crf = int(policy.get("crf", VIDEO_CRF))
 
         if newer(src, mp4):
             # Audio is stripped by default: the class clips play as muted
@@ -375,8 +381,10 @@ def build_videos() -> None:
             cmd += ["-c:a", "aac", "-b:a", "128k"] if keep_audio else ["-an"]
             if max_seconds is not None and src_duration > float(max_seconds) * 1.5:
                 cmd += ["-t", str(max_seconds)]
-            cmd += ["-vf", f"scale={width}:-2",
-                    "-c:v", "libx264", "-crf", str(VIDEO_CRF), "-preset", "slow",
+            crop = policy.get("crop")
+            scale = f"scale={width}:-2"
+            cmd += ["-vf", f"crop={crop},{scale}" if crop else scale,
+                    "-c:v", "libx264", "-crf", str(crf), "-preset", "slow",
                     "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                     str(mp4), "-y"]
             run(cmd)
@@ -438,6 +446,7 @@ OG_CARDS: list[OGCardSpec] = [
     OGCardSpec("schools", "For secondary schools", "A robotics lab, trained staff and the kits to run it.",
                photo="video/secondary-block-programming-poster.webp"),
     OGCardSpec("nfc", "NFC cards", "Design it, price it, order it. Straight to WhatsApp."),
+    OGCardSpec("efc", "EFC Nigeria", "Engineering Family Challenge: one problem, four skills, one solution."),
     OGCardSpec("portfolio-serving-robot", "Portfolio · Robotics", "Restaurant Serving Robot",
                photo="portfolio/serving-robot.webp"),
     OGCardSpec("portfolio-ai-health-assistant", "Portfolio · Health", "Patient Vitals Monitor",

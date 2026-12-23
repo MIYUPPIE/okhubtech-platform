@@ -1,0 +1,288 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Content;
+
+use JsonSchema\Constraints\Constraint;
+use JsonSchema\Validator;
+
+/**
+ * Decides whether a piece of content may be published.
+ *
+ * Three layers, the first two straight from the shared contract:
+ *
+ *  1. Shape: the JSON Schema generated from the site's TypeScript types.
+ *  2. Claims: the forbidden patterns copied from the site's build gates
+ *     (no unsourced figures, prices or brands on the CCTV page, third-party
+ *     names in the lab, em dashes anywhere).
+ *  3. Rules a schema cannot say: a list price above the selling price, a
+ *     paper that says "Submitted", a practice that points at a product that
+ *     exists. These mirror scripts/verify-*.mjs; the site build re-runs the
+ *     full gates on whatever this API serves and falls back if they fail.
+ *
+ * Returns human-readable problems, empty when the content is fine.
+ */
+final class ContentValidator
+{
+    private const SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
+
+    /** @var array<string, mixed>|null */
+    private ?array $rules = null;
+
+    /** @var array<string, object> */
+    private array $schemas = [];
+
+    public function __construct(private readonly ContentRegistry $registry) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  callable(string): list<string>  $keysIn  keys already used in a collection
+     * @return list<string>
+     */
+    public function validate(string $collection, array $data, callable $keysIn): array
+    {
+        $problems = [
+            ...$this->checkSchema($collection, $data),
+            ...$this->checkClaims($collection, $data),
+        ];
+
+        // Only reason about specific fields once the shape is right.
+        if ($problems === []) {
+            $problems = $this->checkRules($collection, $data, $keysIn);
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    public function checkSchema(string $collection, array $data): array
+    {
+        $value = json_decode(json_encode($data, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION));
+        // An empty PHP array encodes as [], which a schema expecting an object rejects.
+        if ($data === []) {
+            $value = new \stdClass;
+        }
+
+        $validator = new Validator;
+        $validator->validate($value, $this->schema($collection), Constraint::CHECK_MODE_NORMAL);
+        if ($validator->isValid()) {
+            return [];
+        }
+
+        $problems = [];
+        foreach ($validator->getErrors() as $error) {
+            $where = $error['property'] !== '' ? $error['property'] : '(item)';
+            $problems[] = "{$where}: {$error['message']}";
+        }
+
+        return array_values(array_unique($problems));
+    }
+
+    /** @return list<string> */
+    public function checkClaims(string $collection, array $data): array
+    {
+        $rules = $this->rules();
+        $patterns = [...$rules['global'], ...($rules['collections'][$collection] ?? [])];
+        $problems = [];
+        foreach (self::strings($data) as $text) {
+            foreach ($patterns as $rule) {
+                if (preg_match(self::pcre($rule['pattern'], $rule['flags']), $text) === 1) {
+                    $problems[] = sprintf('"%s" contains %s', mb_substr($text, 0, 70), $rule['why']);
+                }
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * @param  callable(string): list<string>  $keysIn
+     * @return list<string>
+     */
+    private function checkRules(string $collection, array $data, callable $keysIn): array
+    {
+        return match ($collection) {
+            'kits' => $this->kitRules($data),
+            'lab' => $this->labRules($data),
+            'practices' => $this->practiceRules($data, $keysIn),
+            'security' => $this->securityRules($data),
+            'products' => $this->productRules($data),
+            default => [],
+        };
+    }
+
+    /** @return list<string> */
+    private function kitRules(array $kit): array
+    {
+        $problems = [];
+        if ($kit['listPrice'] <= $kit['price']) {
+            $problems[] = "listPrice {$kit['listPrice']} must be above price {$kit['price']}";
+        }
+        $labels = array_column($kit['variants'], 'label');
+        if (count($labels) !== count(array_unique($labels))) {
+            $problems[] = 'variants: two variants share a label';
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    private function labRules(array $item): array
+    {
+        $problems = [];
+        if ($item['kind'] === 'paper') {
+            if (preg_match('/^Submitted\b/', $item['status']) !== 1) {
+                $problems[] = 'status: a paper\'s status must start with "Submitted"';
+            }
+            if (($item['authors'] ?? []) === []) {
+                $problems[] = 'authors: a paper needs its authors';
+            }
+        } elseif (array_key_exists('authors', $item)) {
+            $problems[] = 'authors: only papers carry authors';
+        }
+        if (preg_match('/\bpublished\b/i', $item['status']) === 1) {
+            $problems[] = 'status: do not claim publication';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * @param  callable(string): list<string>  $keysIn
+     * @return list<string>
+     */
+    private function practiceRules(array $practice, callable $keysIn): array
+    {
+        $problems = [];
+        $products = $keysIn('products');
+        $groups = [];
+        $work = 0;
+        foreach ($practice['groups'] as $group) {
+            if (in_array($group['slug'], $groups, true)) {
+                $problems[] = "groups: \"{$group['slug']}\" is used twice";
+            }
+            $groups[] = $group['slug'];
+            $seen = [];
+            foreach ($group['work'] as $ref) {
+                $work++;
+                $id = $ref['kind'].':'.$ref['slug'];
+                if (in_array($id, $seen, true)) {
+                    $problems[] = "groups.{$group['slug']}: {$id} is listed twice";
+                }
+                $seen[] = $id;
+                if ($ref['kind'] === 'product' && ! in_array($ref['slug'], $products, true)) {
+                    $problems[] = "groups.{$group['slug']}: product \"{$ref['slug']}\" does not exist";
+                }
+            }
+        }
+        if ($work < 3) {
+            $problems[] = "groups: only {$work} pieces of work; needs 3";
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    private function securityRules(array $doc): array
+    {
+        $problems = [];
+        $ids = array_column($doc['SECURITY_TRACKS'], 'id');
+        foreach (['training', 'purchase', 'installation'] as $id) {
+            if (! in_array($id, $ids, true)) {
+                $problems[] = "SECURITY_TRACKS: missing the \"{$id}\" track";
+            }
+        }
+        if (count($ids) !== count(array_unique($ids))) {
+            $problems[] = 'SECURITY_TRACKS: a track appears twice';
+        }
+        $steps = strtolower(implode(' ', array_column($doc['INSTALL_STEPS'], 'title')));
+        if (! str_contains($steps, 'survey')) {
+            $problems[] = 'INSTALL_STEPS: no site survey step';
+        }
+        if (preg_match('/hand ?over/', $steps) !== 1) {
+            $problems[] = 'INSTALL_STEPS: no handover step';
+        }
+        foreach ($doc['RELATED'] as $link) {
+            if (! str_starts_with($link['href'], '/')) {
+                $problems[] = "RELATED: {$link['href']} is not an internal link";
+            }
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> */
+    private function productRules(array $product): array
+    {
+        $url = $product['url'] ?? null;
+        if ($url !== null && preg_match('/(example\.|localhost|127\.0\.0\.1|TODO|your-)/i', $url) === 1) {
+            return ["url: \"{$url}\" is a placeholder"];
+        }
+
+        return [];
+    }
+
+    /** The item's own key, read from its data, or null for a document. */
+    public function keyOf(string $collection, array $data): ?string
+    {
+        $field = $this->registry->keyField($collection);
+        if ($field === null) {
+            return null;
+        }
+        $key = $data[$field] ?? null;
+
+        return is_string($key) && preg_match(self::SLUG, $key) === 1 ? $key : null;
+    }
+
+    private function schema(string $collection): object
+    {
+        return $this->schemas[$collection] ??= json_decode(
+            (string) file_get_contents($this->registry->schemaPath($collection)),
+            false,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function rules(): array
+    {
+        return $this->rules ??= json_decode(
+            (string) file_get_contents($this->registry->rulesPath()),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+    }
+
+    /** A JavaScript RegExp source and flags as a PCRE pattern. */
+    public static function pcre(string $source, string $flags): string
+    {
+        $modifiers = 'u';
+        foreach (['i', 'm', 's'] as $flag) {
+            if (str_contains($flags, $flag)) {
+                $modifiers .= $flag;
+            }
+        }
+
+        return '#'.str_replace('#', '\#', $source).'#'.$modifiers;
+    }
+
+    /** @return list<string> every string anywhere inside a value */
+    public static function strings(mixed $value): array
+    {
+        if (is_string($value)) {
+            return [$value];
+        }
+        if (! is_array($value)) {
+            return [];
+        }
+        $out = [];
+        foreach ($value as $inner) {
+            array_push($out, ...self::strings($inner));
+        }
+
+        return $out;
+    }
+}

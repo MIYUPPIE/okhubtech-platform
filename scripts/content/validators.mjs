@@ -1,0 +1,15 @@
+/**
+ * The contract's validators by collection name, for Node scripts. Same
+ * compiled functions the browser uses (lib/content/validators.generated.mjs).
+ */
+
+import * as generated from "../../lib/content/validators.generated.mjs";
+
+export const validators = {
+  products: generated.validate_products,
+  kits: generated.validate_kits,
+  lab: generated.validate_lab,
+  practices: generated.validate_practices,
+  "bootcamp-projects": generated.validate_bootcamp_projects,
+  security: generated.validate_security,
+};

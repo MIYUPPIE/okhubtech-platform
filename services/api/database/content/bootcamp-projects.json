@@ -1,0 +1,68 @@
+[
+  {
+    "id": "dual-mode-robotic-car",
+    "title": "Dual-Mode Robotic Car",
+    "summary": "A car you can drive yourself, or leave to drive itself around whatever is in the way.",
+    "capabilities": [
+      "Manual control mode",
+      "Autonomous mode",
+      "Obstacle detection and avoidance"
+    ],
+    "board": "ESP32-S3",
+    "icon": "Car"
+  },
+  {
+    "id": "obstacle-avoidance-robot",
+    "title": "Obstacle-Avoidance Robot",
+    "summary": "An autonomous robot that senses what is in front of it and decides which way to go.",
+    "capabilities": [
+      "Obstacle detection",
+      "Direction decision-making"
+    ],
+    "board": "Arduino",
+    "icon": "Bot"
+  },
+  {
+    "id": "smart-classroom",
+    "title": "Smart Classroom Automation",
+    "summary": "A classroom that watches its own conditions and reacts without anyone getting up.",
+    "capabilities": [
+      "Temperature and humidity monitoring",
+      "Automatic fan control",
+      "Automated door on a limit switch"
+    ],
+    "icon": "School"
+  },
+  {
+    "id": "deaf-blind-alert",
+    "title": "Deaf-Blind Communication & Obstacle Alert",
+    "summary": "Assistive hardware that reports obstacles through touch, for someone who can use neither sight nor sound.",
+    "capabilities": [
+      "Tactile feedback",
+      "Obstacle identification"
+    ],
+    "icon": "Hand"
+  },
+  {
+    "id": "smart-water-pump",
+    "title": "Smart Water Pump",
+    "summary": "A pump that knows when the tank is full and stops on its own.",
+    "capabilities": [
+      "Water-level sensing",
+      "Automatic pump cut-off at level"
+    ],
+    "icon": "Droplets"
+  },
+  {
+    "id": "railway-crossing-safety",
+    "title": "Smart Railway Crossing Safety",
+    "summary": "A crossing that feels the train coming and closes itself down before it arrives.",
+    "capabilities": [
+      "Train vibration detection",
+      "Barrier control",
+      "Warning system",
+      "Traffic lights and junction lighting"
+    ],
+    "icon": "TrainFront"
+  }
+]

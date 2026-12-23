@@ -15,9 +15,16 @@ final class NewsletterSubscriber extends Model
         'email',
         'source',
         'subscribed_at',
+        'unsubscribed_at',
     ];
 
     protected $casts = [
         'subscribed_at' => 'immutable_datetime',
+        'unsubscribed_at' => 'immutable_datetime',
     ];
+
+    public function isActive(): bool
+    {
+        return $this->unsubscribed_at === null;
+    }
 }

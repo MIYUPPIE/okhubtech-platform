@@ -41,9 +41,13 @@ export type WorkRef =
     };
 
 export type WorkGroup = {
+  /** @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   readonly slug: string;
+  /** @minLength 1 */
   readonly title: string;
+  /** @minLength 1 */
   readonly summary: string;
+  /** @minItems 1 */
   readonly work: readonly WorkRef[];
 };
 
@@ -53,20 +57,26 @@ export type Practice = {
   readonly id: PracticeId;
   /** Short title: the page <title> and the services-list name. */
   readonly title: string;
+  /** @pattern ^/services/[a-z0-9-]+$ */
   readonly path: string;
-  /** 70 to 160 characters. */
+  /** 70 to 160 characters.
+   * @minLength 70
+   * @maxLength 160 */
   readonly description: string;
   /** Card built by scripts/build_media.py. */
   readonly ogSlug: string;
   readonly headline: string;
   readonly intro: string;
   readonly serviceType: readonly string[];
+  /** @minItems 1 */
   readonly groups: readonly WorkGroup[];
   readonly stepsTitle: string;
+  /** @minItems 3 */
   readonly steps: readonly { readonly title: string; readonly detail: string }[];
   /** Optional "what we work with" grid. */
   readonly stack?: readonly { readonly label: string; readonly value: string }[];
   /** "Where next" links at the foot of the page. */
+  /** @minItems 1 */
   readonly learn: readonly PracticeLink[];
   /** Pre-filled WhatsApp text. */
   readonly enquiry: string;

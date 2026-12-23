@@ -19,21 +19,29 @@
  */
 
 export type Product = {
-  /** URL segment under /products/. */
+  /** URL segment under /products/.
+   * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   slug: string;
+  /** @minLength 1 */
   name: string;
-  /** One line, shown on the index card. */
+  /** One line, shown on the index card.
+   * @minLength 1 */
   tagline: string;
-  /** The domain it serves, used to group the index. */
+  /** The domain it serves, used to group the index.
+   * @minLength 1 */
   sector: string;
-  /** Public URL. Only set where the domain was checked and answered. */
+  /** Public URL. Only set where the domain was checked and answered.
+   * @pattern ^https://[^\s]*[^/\s]$ */
   url?: string;
   /** Instagram shortcode of a reel showing this working: see REELS in lib/contact.ts. */
   reel?: string;
-  /** Two or three paragraphs for the detail page. */
+  /** Two or three paragraphs for the detail page.
+   * @minItems 2 */
   summary: string[];
-  /** The engineering decisions worth reading about. */
+  /** The engineering decisions worth reading about.
+   * @minItems 3 */
   highlights: string[];
+  /** @minItems 2 */
   stack: string[];
 };
 

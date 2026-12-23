@@ -60,7 +60,8 @@ export function readCohort(root) {
       summary: field("summary"),
       board: field("board"),
       capabilities: [...capsRaw.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]),
-      icon: /\bicon:\s*([A-Za-z]+)/.exec(block)?.[1],
+      // A name from BOOTCAMP_ICONS, stored as a string so the API can serve it.
+      icon: /\bicon:\s*"?([A-Za-z]+)"?/.exec(block)?.[1],
     });
   }
 

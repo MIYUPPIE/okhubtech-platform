@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "collections": {
+    "products": {
+      "kind": "collection",
+      "label": "Products",
+      "type": "ProductsItem",
+      "key": "slug",
+      "titleField": "name",
+      "module": "lib/products.ts",
+      "export": "PRODUCTS",
+      "gate": "products",
+      "creatable": true
+    },
+    "kits": {
+      "kind": "collection",
+      "label": "Robotics kits",
+      "type": "KitsItem",
+      "key": "slug",
+      "titleField": "name",
+      "module": "lib/kits.ts",
+      "export": "KITS",
+      "gate": "kits",
+      "creatable": false
+    },
+    "lab": {
+      "kind": "collection",
+      "label": "Lab items",
+      "type": "LabItemEntry",
+      "key": "slug",
+      "titleField": "title",
+      "module": "lib/lab.ts",
+      "export": "LAB",
+      "gate": "lab",
+      "creatable": true
+    },
+    "practices": {
+      "kind": "collection",
+      "label": "Service practices",
+      "type": "PracticesItem",
+      "key": "id",
+      "titleField": "title",
+      "module": "lib/practices.ts",
+      "export": "PRACTICES",
+      "gate": "practices",
+      "creatable": false
+    },
+    "bootcamp-projects": {
+      "kind": "collection",
+      "label": "Bootcamp projects",
+      "type": "BootcampProjectsItem",
+      "key": "id",
+      "titleField": "title",
+      "module": "lib/bootcamp.ts",
+      "export": "BOOTCAMP_PROJECTS",
+      "gate": "bootcamp",
+      "creatable": true
+    },
+    "security": {
+      "kind": "document",
+      "label": "CCTV and access control page",
+      "type": "SecurityDocument",
+      "module": "lib/security.ts",
+      "export": "SECURITY_CONTENT",
+      "gate": "security",
+      "creatable": false
+    }
+  }
+}

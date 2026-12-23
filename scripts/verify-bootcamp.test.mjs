@@ -29,6 +29,7 @@ const project = ({
   capabilities = ["Water-level sensing", "Automatic pump cut-off at level"],
   board,
   icon = "Droplets",
+  quotedIcon = false,
 } = {}) =>
   [
     "  {",
@@ -38,7 +39,7 @@ const project = ({
     `      "${summary}",`,
     `    capabilities: [${capabilities.map((c) => `"${c}"`).join(", ")}],`,
     ...(board === undefined ? [] : [`    board: "${board}",`]),
-    `    icon: ${icon},`,
+    quotedIcon ? `    icon: "${icon}",` : `    icon: ${icon},`,
     "  },",
   ].join("\n");
 
@@ -77,6 +78,13 @@ const cases = [];
 const test = (name, setup, expect) => cases.push({ name, setup, expect });
 
 test("clean tree passes", (root) => goodTree(root), { fails: 0 });
+
+// lib/bootcamp.ts stores icons by name so the PHP API can serve them.
+test(
+  "an icon given by name as a string is accepted",
+  (root) => goodTree(root, { projects: [project({ quotedIcon: true }), project({ id: "railway-crossing-safety", title: "Railway Crossing", icon: "TrainFront", quotedIcon: true })] }),
+  { fails: 0 },
+);
 
 test(
   "a project id that is not a slug is rejected",

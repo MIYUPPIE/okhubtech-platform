@@ -142,6 +142,22 @@ export const HERO_LOOP: Captioned<VideoAsset> = captionedVideo(
   "Students wiring an actuator circuit during a practical robotics class",
 );
 
+/**
+ * Home hero, main frame: a visitor's QR gate pass scanned at an estate gate,
+ * then the walk through the barrier. Real access control work, filmed on
+ * site; portrait, 36s, muted.
+ */
+export const HERO_GATE_PASS: Captioned<VideoAsset> = captionedVideo(
+  "qr-gate-pass-access-control",
+  "A visitor shows a QR gate pass on a phone at an estate gate, then walks through the barrier",
+);
+
+/** Home hero, side frames: the training and robotics half of the business. */
+export const HERO_SIDE_CLIPS: readonly Captioned<VideoAsset>[] = [
+  captionedVideo("students-actuator-class", "Students wiring an actuator circuit during a practical robotics class"),
+  captionedVideo("secondary-block-programming", "Secondary school students programming robots with blocks on laptops"),
+];
+
 /** The offline AI assistant build, shown as proof rather than described in prose. */
 export const ASSISTANT_PROOF: readonly Captioned<ImageAsset>[] = [
   captionedPhoto(

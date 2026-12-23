@@ -28,24 +28,29 @@ export type SecurityTrack = {
   /** One line under the title. */
   readonly tagline: string;
   readonly summary: string;
+  /** @minItems 3 */
   readonly points: readonly string[];
   /** Pre-filled WhatsApp text for an enquiry about this track. */
   readonly enquiry: string;
 };
 
 export type Course = {
+  /** @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   readonly slug: string;
   readonly title: string;
   /** Who it is for, in one line. */
   readonly audience: string;
+  /** @minItems 5 */
   readonly modules: readonly string[];
   /** What a trainee can do at the end. */
   readonly outcome: string;
 };
 
 export type EquipmentGroup = {
+  /** @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   readonly slug: string;
   readonly title: string;
+  /** @minItems 2 */
   readonly items: readonly string[];
 };
 
@@ -229,3 +234,31 @@ export const RELATED: readonly SecurityLink[] = [
     detail: "A guard box beside the recorder that warns intruders by voice and calls the owner.",
   },
 ];
+
+/**
+ * The whole page as one document: what the PHP API stores under the
+ * "security" key and what /services/cctv-surveillance renders. Field names
+ * follow the constants above so the gate can check either.
+ */
+export type SecurityContent = {
+  /** @minItems 3 */
+  readonly SECURITY_TRACKS: readonly SecurityTrack[];
+  /** @minItems 2 */
+  readonly COURSES: readonly Course[];
+  /** @minItems 1 */
+  readonly EQUIPMENT: readonly EquipmentGroup[];
+  /** @minItems 4 */
+  readonly INSTALL_STEPS: readonly Step[];
+  /** @minItems 5 */
+  readonly QUOTE_CHECKLIST: readonly string[];
+  readonly RELATED: readonly SecurityLink[];
+};
+
+export const SECURITY_CONTENT: SecurityContent = {
+  SECURITY_TRACKS,
+  COURSES,
+  EQUIPMENT,
+  INSTALL_STEPS,
+  QUOTE_CHECKLIST,
+  RELATED,
+};

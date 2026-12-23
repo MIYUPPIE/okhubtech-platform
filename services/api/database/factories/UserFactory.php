@@ -42,4 +42,16 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /** Full panel access, including accounts. */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'admin']);
+    }
+
+    /** Content and messages, not accounts. */
+    public function editor(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'editor']);
+    }
 }

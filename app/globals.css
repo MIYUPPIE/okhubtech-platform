@@ -317,3 +317,90 @@ body {
     animation: none !important;
   }
 }
+
+/*
+ * Aceternity-style effects, done in CSS so they cost no JavaScript.
+ * Every animation here stops for prefers-reduced-motion.
+ */
+
+/* A gold light that travels round a card's edge. The card needs a 1-2px
+ * padding; the light shows through it. */
+.moving-border {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.1);
+}
+.dark .moving-border {
+  background: rgba(255, 255, 255, 0.12);
+}
+.moving-border::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  z-index: -1;
+  background: conic-gradient(from 0deg, transparent 0 68%, var(--gold-primary) 80%, transparent 92%);
+  animation: okhub-orbit 7s linear infinite;
+}
+
+/* A soft gold spotlight that settles in from the top left. */
+.spotlight-glow {
+  position: absolute;
+  pointer-events: none;
+  width: 56rem;
+  height: 56rem;
+  top: -28rem;
+  left: -18rem;
+  background: radial-gradient(circle, rgba(247, 184, 1, 0.22) 0%, transparent 60%);
+  animation: okhub-spotlight 1.6s ease-out both;
+}
+.dark .spotlight-glow {
+  background: radial-gradient(circle, rgba(247, 184, 1, 0.16) 0%, transparent 60%);
+}
+
+/* A card that lights up under the pointer. Set --x/--y from JS or leave
+ * centred; the glow only shows on hover. */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), rgba(247, 184, 1, 0.14), transparent 45%);
+}
+.spotlight-card:hover::after,
+.spotlight-card:focus-within::after {
+  opacity: 1;
+}
+
+@keyframes okhub-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes okhub-spotlight {
+  from {
+    opacity: 0;
+    transform: translate(-4rem, -4rem) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-border::before,
+  .spotlight-glow {
+    animation: none;
+  }
+  .spotlight-card::after {
+    transition: none;
+  }
+}

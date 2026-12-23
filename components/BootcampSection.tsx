@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Youtube } from "lucide-react";
 
-import { BOOTCAMP_NAME, BOOTCAMP_PROJECTS, YOUTUBE_CHANNEL } from "@/lib/bootcamp";
+import { BOOTCAMP_ICONS, type BootcampIconName, BOOTCAMP_NAME, BOOTCAMP_PROJECTS, YOUTUBE_CHANNEL } from "@/lib/bootcamp";
 
 /**
  * The current cohort, on the homepage.
@@ -42,10 +42,10 @@ const BootcampSection = () => (
               href={`/bootcamp#${project.id}`}
               className="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3 transition hover:border-black/30 dark:border-white/10 dark:hover:border-white/40"
             >
-              <project.icon
+              <ProjectIcon
+                name={project.icon}
                 className="h-5 w-5 shrink-0"
                 style={{ color: "var(--gold-ink)" }}
-                aria-hidden
               />
               <span className="text-sm text-black dark:text-white">{project.title}</span>
             </Link>
@@ -57,3 +57,8 @@ const BootcampSection = () => (
 );
 
 export default BootcampSection;
+
+function ProjectIcon({ name, ...rest }: { name: BootcampIconName; className?: string; style?: React.CSSProperties }) {
+  const Icon = BOOTCAMP_ICONS[name];
+  return <Icon aria-hidden {...rest} />;
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Product",
+  "definitions": {
+    "Product": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL segment under /products/.",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagline": {
+          "type": "string",
+          "description": "One line, shown on the index card.",
+          "minLength": 1
+        },
+        "sector": {
+          "type": "string",
+          "description": "The domain it serves, used to group the index.",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "description": "Public URL. Only set where the domain was checked and answered.",
+          "pattern": "^https://[^\\s]*[^/\\s]$"
+        },
+        "reel": {
+          "type": "string",
+          "description": "Instagram shortcode of a reel showing this working: see REELS in lib/contact.ts."
+        },
+        "summary": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Two or three paragraphs for the detail page.",
+          "minItems": 2
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The engineering decisions worth reading about.",
+          "minItems": 3
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "tagline",
+        "sector",
+        "summary",
+        "highlights",
+        "stack"
+      ],
+      "additionalProperties": false,
+      "description": "The product catalogue: the software OKHub has actually built.\n\nSingle source of truth for /products and every product detail page, in the same spirit as lib/contact.ts: one place to change a fact, and a gate test (scripts/verify-products.test.mjs) that keeps the routes, the sitemap and this file from drifting apart.\n\nRules for what belongs here, because getting these wrong misrepresents someone:\n\n - OKHub-authored only. Forks and clones of other people's projects do not    go on the site as our work.  - `url` is only set where the domain was actually resolved and answered.    A link to a dead domain is the okhub.tech mailbox failure again.  - `stack` lists what the project actually depends on, read off its own    manifest or README, not what would sound good.  - No third-party client is named without their permission."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/products.schema.json",
+  "title": "Products"
+}

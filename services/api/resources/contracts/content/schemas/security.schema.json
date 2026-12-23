@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SecurityContent",
+  "definitions": {
+    "SecurityContent": {
+      "type": "object",
+      "properties": {
+        "SECURITY_TRACKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SecurityTrack"
+          },
+          "minItems": 3
+        },
+        "COURSES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Course"
+          },
+          "minItems": 2
+        },
+        "EQUIPMENT": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EquipmentGroup"
+          },
+          "minItems": 1
+        },
+        "INSTALL_STEPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Step"
+          },
+          "minItems": 4
+        },
+        "QUOTE_CHECKLIST": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 5
+        },
+        "RELATED": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SecurityLink"
+          }
+        }
+      },
+      "required": [
+        "SECURITY_TRACKS",
+        "COURSES",
+        "EQUIPMENT",
+        "INSTALL_STEPS",
+        "QUOTE_CHECKLIST",
+        "RELATED"
+      ],
+      "additionalProperties": false,
+      "description": "The whole page as one document: what the PHP API stores under the \"security\" key and what /services/cctv-surveillance renders. Field names follow the constants above so the gate can check either."
+    },
+    "SecurityTrack": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/SecurityTrackId",
+          "description": "Also the anchor on the page."
+        },
+        "title": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "One line under the title."
+        },
+        "summary": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3
+        },
+        "enquiry": {
+          "type": "string",
+          "description": "Pre-filled WhatsApp text for an enquiry about this track."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "tagline",
+        "summary",
+        "points",
+        "enquiry"
+      ],
+      "additionalProperties": false
+    },
+    "SecurityTrackId": {
+      "type": "string",
+      "enum": [
+        "training",
+        "purchase",
+        "installation"
+      ],
+      "description": "CCTV and access control: training, purchase and installation.\n\nEverything /services/cctv-surveillance says lives here, so the page is only layout. scripts/verify-security.mjs enforces the rules below.\n\nRules:\n\n - No prices. Camera, recorder and lock prices follow the exchange rate, so    a figure published here would be wrong within weeks. Every offer is    quoted against a survey or a written spec.  - No brand names, dealer or partner claims, certifications or warranty    terms. None of them is on file; each would be a promise the page cannot    back up.  - Every track (training, purchase, installation) covers both CCTV and    access control: that is the offer.  - Links are internal routes the site exports, checked by the gate.\n\nImport-free so Node can load it directly in the gate."
+    },
+    "Course": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "audience": {
+          "type": "string",
+          "description": "Who it is for, in one line."
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 5
+        },
+        "outcome": {
+          "type": "string",
+          "description": "What a trainee can do at the end."
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "audience",
+        "modules",
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "EquipmentGroup": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "SecurityLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "href",
+        "detail"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/security.schema.json",
+  "title": "CCTV and access control page"
+}

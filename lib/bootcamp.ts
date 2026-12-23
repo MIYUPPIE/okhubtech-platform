@@ -19,8 +19,16 @@
 import type { LucideIcon } from "lucide-react";
 import { Bot, Car, Droplets, Hand, School, TrainFront } from "lucide-react";
 
+/**
+ * The icons a project may use, by name. Content is plain data so the PHP API
+ * can store and serve it; pages turn the name back into a component here.
+ */
+export type BootcampIconName = "Bot" | "Car" | "Droplets" | "Hand" | "School" | "TrainFront";
+export const BOOTCAMP_ICONS: Readonly<Record<BootcampIconName, LucideIcon>> = { Bot, Car, Droplets, Hand, School, TrainFront };
+
 export type BootcampProject = {
-  /** Stable key, also used as the React key and the anchor id. */
+  /** Stable key, also used as the React key and the anchor id.
+   * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   readonly id: string;
   readonly title: string;
   /** One sentence on what the thing does. */
@@ -29,7 +37,7 @@ export type BootcampProject = {
   readonly capabilities: readonly string[];
   /** Set only where the controller was named. */
   readonly board?: string;
-  readonly icon: LucideIcon;
+  readonly icon: BootcampIconName;
 };
 
 export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
@@ -44,7 +52,7 @@ export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
       "Obstacle detection and avoidance",
     ],
     board: "ESP32-S3",
-    icon: Car,
+    icon: "Car",
   },
   {
     id: "obstacle-avoidance-robot",
@@ -53,7 +61,7 @@ export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
       "An autonomous robot that senses what is in front of it and decides which way to go.",
     capabilities: ["Obstacle detection", "Direction decision-making"],
     board: "Arduino",
-    icon: Bot,
+    icon: "Bot",
   },
   {
     id: "smart-classroom",
@@ -65,7 +73,7 @@ export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
       "Automatic fan control",
       "Automated door on a limit switch",
     ],
-    icon: School,
+    icon: "School",
   },
   {
     id: "deaf-blind-alert",
@@ -73,7 +81,7 @@ export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
     summary:
       "Assistive hardware that reports obstacles through touch, for someone who can use neither sight nor sound.",
     capabilities: ["Tactile feedback", "Obstacle identification"],
-    icon: Hand,
+    icon: "Hand",
   },
   {
     id: "smart-water-pump",
@@ -81,7 +89,7 @@ export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
     summary:
       "A pump that knows when the tank is full and stops on its own.",
     capabilities: ["Water-level sensing", "Automatic pump cut-off at level"],
-    icon: Droplets,
+    icon: "Droplets",
   },
   {
     id: "railway-crossing-safety",
@@ -94,7 +102,7 @@ export const BOOTCAMP_PROJECTS: readonly BootcampProject[] = [
       "Warning system",
       "Traffic lights and junction lighting",
     ],
-    icon: TrainFront,
+    icon: "TrainFront",
   },
 ];
 

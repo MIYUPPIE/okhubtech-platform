@@ -107,6 +107,7 @@ export const VIDEOS = [
   { kind: "video", id: "primary-mobile-robot-build-3", src: "/media/video/primary-mobile-robot-build-3.mp4", poster: "/media/video/primary-mobile-robot-build-3-poster.webp", width: 640, height: 1138, duration: 5.6 },
   { kind: "video", id: "primary-mobile-robot-build-4", src: "/media/video/primary-mobile-robot-build-4.mp4", poster: "/media/video/primary-mobile-robot-build-4-poster.webp", width: 640, height: 1138, duration: 20.0 },
   { kind: "video", id: "primary-mobile-robot-build-5", src: "/media/video/primary-mobile-robot-build-5.mp4", poster: "/media/video/primary-mobile-robot-build-5-poster.webp", width: 640, height: 1138, duration: 14.0 },
+  { kind: "video", id: "qr-gate-pass-access-control", src: "/media/video/qr-gate-pass-access-control.mp4", poster: "/media/video/qr-gate-pass-access-control-poster.webp", width: 540, height: 816, duration: 36.47 },
   { kind: "video", id: "robotics-training-cohort", src: "/media/video/robotics-training-cohort.mp4", poster: "/media/video/robotics-training-cohort-poster.webp", width: 640, height: 662, duration: 20.0 },
   { kind: "video", id: "school-robotics-class", src: "/media/video/school-robotics-class.mp4", poster: "/media/video/school-robotics-class-poster.webp", width: 640, height: 640, duration: 20.0 },
   { kind: "video", id: "secondary-arduino-blocks-1", src: "/media/video/secondary-arduino-blocks-1.mp4", poster: "/media/video/secondary-arduino-blocks-1-poster.webp", width: 640, height: 1138, duration: 20.0 },

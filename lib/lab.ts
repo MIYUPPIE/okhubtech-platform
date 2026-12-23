@@ -21,21 +21,34 @@
 
 export type LabKind = "research" | "paper" | "prototype" | "tool" | "teaching";
 
-export type LabLink = { readonly label: string; readonly href: string };
+export type LabLink = {
+  /** @minLength 1 */
+  readonly label: string;
+  /** Internal: a page or a file under public/.
+   * @pattern ^/ */
+  readonly href: string;
+};
 
 export type LabItem = {
-  /** Anchor on /lab. */
+  /** Anchor on /lab.
+   * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   readonly slug: string;
   readonly kind: LabKind;
+  /** @minLength 1 */
   readonly title: string;
-  /** One line under the title. */
+  /** One line under the title.
+   * @minLength 1 */
   readonly tagline: string;
-  /** How far it has got, in a few words. */
+  /** How far it has got, in a few words.
+   * @minLength 1 */
   readonly status: string;
+  /** @minLength 1 */
   readonly summary: string;
+  /** @minItems 2 */
   readonly points: readonly string[];
   /** Papers only. */
   readonly authors?: readonly string[];
+  /** @minItems 1 */
   readonly stack: readonly string[];
   readonly links: readonly LabLink[];
 };

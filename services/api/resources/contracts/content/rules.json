@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "global": [
+    {
+      "pattern": "—",
+      "flags": "",
+      "why": "an em dash"
+    }
+  ],
+  "collections": {
+    "products": [],
+    "kits": [
+      {
+        "pattern": "guarantee",
+        "flags": "i",
+        "why": "a guarantee"
+      },
+      {
+        "pattern": "best\\s*-?\\s*sell",
+        "flags": "i",
+        "why": "a popularity claim"
+      },
+      {
+        "pattern": "\\bno\\.?\\s*1\\b|number one|#1\\b",
+        "flags": "i",
+        "why": "a ranking claim"
+      },
+      {
+        "pattern": "X{4,}",
+        "flags": "",
+        "why": "a placeholder (the catalogue's 080XXXXXXXX phone)"
+      },
+      {
+        "pattern": "kingspark",
+        "flags": "i",
+        "why": "a named school without permission to publish it"
+      }
+    ],
+    "lab": [
+      {
+        "pattern": "AI for Industry Challenge|intrinsic-dev|\\baic\\b",
+        "flags": "i",
+        "why": "Intrinsic's competition toolkit, not our code"
+      },
+      {
+        "pattern": "agents? for beginners",
+        "flags": "i",
+        "why": "a third-party course"
+      },
+      {
+        "pattern": "drum[- ]?kit|alexbuildstech",
+        "flags": "i",
+        "why": "a fork of someone else's repo"
+      },
+      {
+        "pattern": "naruto",
+        "flags": "i",
+        "why": "third-party IP"
+      },
+      {
+        "pattern": "beginner'?s guide to autonomous robots|nvidia",
+        "flags": "i",
+        "why": "NVIDIA-derived course material"
+      },
+      {
+        "pattern": "\\bKSO\\b|kso\\.ng",
+        "flags": "i",
+        "why": "removed at the owner's request"
+      },
+      {
+        "pattern": "vesi|spirit ?life",
+        "flags": "i",
+        "why": "a client name"
+      },
+      {
+        "pattern": "[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}",
+        "flags": "i",
+        "why": "an email address"
+      },
+      {
+        "pattern": "\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b",
+        "flags": "",
+        "why": "a server address"
+      }
+    ],
+    "practices": [
+      {
+        "pattern": "\\b\\d+(?:\\.\\d+)?\\s?%",
+        "flags": "",
+        "why": "a percentage"
+      },
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?!\\w)",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "sovereign|defen[cs]e|ministr|world-class|cutting-edge|state-of-the-art|luxury-grade|data lakes?",
+        "flags": "i",
+        "why": "a claim with nothing on file behind it"
+      }
+    ],
+    "bootcamp-projects": [],
+    "security": [
+      {
+        "pattern": "₦|\\bNGN\\b|\\bnaira\\b|\\$\\s?\\d|\\d+(?:\\.\\d+)?\\s?k\\b|\\d{1,3}(?:,\\d{3})+",
+        "flags": "i",
+        "why": "a price"
+      },
+      {
+        "pattern": "hikvision|dahua|uniview|reolink|zkteco|axis|hanwha|ezviz|imou|tp-?link|suprema|hid\\b|ubiquiti|unifi",
+        "flags": "i",
+        "why": "a brand name"
+      },
+      {
+        "pattern": "authori[sz]ed|official (?:partner|dealer|distributor)|reseller|distributor",
+        "flags": "i",
+        "why": "a dealer claim"
+      },
+      {
+        "pattern": "certifi(?:ed|cate|cation)|accredit",
+        "flags": "i",
+        "why": "a certification claim"
+      },
+      {
+        "pattern": "guarantee|\\d+[- ]?(?:year|month)s?[- ]warranty|warranty",
+        "flags": "i",
+        "why": "a guarantee or warranty term"
+      },
+      {
+        "pattern": "[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}",
+        "flags": "i",
+        "why": "an email address (import it from lib/contact.ts)"
+      },
+      {
+        "pattern": "\\+?234\\d{6,}|\\b0[789]\\d{9}\\b",
+        "flags": "",
+        "why": "a phone number (import it from lib/contact.ts)"
+      }
+    ]
+  }
+}

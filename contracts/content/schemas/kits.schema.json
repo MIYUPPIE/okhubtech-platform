@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Kit",
+  "definitions": {
+    "Kit": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL fragment on /kits and the photo id in public/media/kits/.",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagline": {
+          "type": "string",
+          "description": "One line under the name.",
+          "minLength": 1
+        },
+        "badge": {
+          "type": "string",
+          "description": "Short label on the card, from the catalogue's corner badge.",
+          "minLength": 1
+        },
+        "isNew": {
+          "type": "boolean",
+          "description": "Marked [NEW] in the current catalogue."
+        },
+        "price": {
+          "type": "integer",
+          "description": "Whole naira.",
+          "minimum": 1
+        },
+        "listPrice": {
+          "type": "integer",
+          "description": "Whole naira, above price.",
+          "minimum": 1
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KitVariant"
+          },
+          "description": "Other configurations printed against this kit."
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What is in the box.",
+          "minItems": 3
+        },
+        "builds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What you can build with it.",
+          "minItems": 2
+        },
+        "level": {
+          "type": "string",
+          "description": "Class levels the schools programme uses it for.",
+          "minLength": 1
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KitChapter"
+          },
+          "description": "Chapters of Robotics for Everyone it supports, 1 to 20."
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "tagline",
+        "badge",
+        "isNew",
+        "price",
+        "listPrice",
+        "variants",
+        "contents",
+        "builds",
+        "level",
+        "chapters"
+      ],
+      "additionalProperties": false
+    },
+    "KitVariant": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "type": "integer",
+          "description": "Whole naira.",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "label",
+        "price"
+      ],
+      "additionalProperties": false,
+      "description": "The kit catalogue: electronics and robotics kits OKHub sells.\n\nSingle source of truth for /kits, the kit packs on /schools, and the kit cards anywhere else on the site. Every price here is checked by scripts/verify-kits.mjs against two things it cannot drift from:\n\n - docs/secondary-school-partnership/content.py, the data behind the schools    sales document, which is itself tested against the customer catalogue;  - assets/OkhubTech-CUSTOMER-Catalog-2024.pdf, when it is present.\n\nRules for what goes in here:\n\n - Prices are naira, exactly as printed in the catalogue. `price` is the    selling price, `listPrice` the struck-through one.  - Contents and builds are the catalogue's own bullets, reworded only for    plain English. Nothing is added that the catalogue does not say.  - No guarantees or popularity claims. The catalogue prints \"High Marks    Guaranteed\" and \"Bestseller\"; neither is something we can stand behind    on a public page, so neither is here. The gate rejects both.\n\nDeliberately import-free: Node runs this file directly (type stripping) in the gate, so it cannot reach for the \"@/\" alias."
+    },
+    "KitChapter": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/kits.schema.json",
+  "title": "Robotics kits"
+}

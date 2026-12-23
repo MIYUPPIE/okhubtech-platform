@@ -24,32 +24,54 @@
  */
 
 export type KitVariant = {
+  /** @minLength 1 */
   readonly label: string;
+  /** Whole naira.
+   * @asType integer
+   * @minimum 1 */
   readonly price: number;
 };
 
+/** @asType integer
+ * @minimum 1
+ * @maximum 20 */
+export type KitChapter = number;
+
 export type Kit = {
-  /** URL fragment on /kits and the photo id in public/media/kits/. */
+  /** URL fragment on /kits and the photo id in public/media/kits/.
+   * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$ */
   readonly slug: string;
+  /** @minLength 1 */
   readonly name: string;
-  /** One line under the name. */
+  /** One line under the name.
+   * @minLength 1 */
   readonly tagline: string;
-  /** Short label on the card, from the catalogue's corner badge. */
+  /** Short label on the card, from the catalogue's corner badge.
+   * @minLength 1 */
   readonly badge: string;
   /** Marked [NEW] in the current catalogue. */
   readonly isNew: boolean;
+  /** Whole naira.
+   * @asType integer
+   * @minimum 1 */
   readonly price: number;
+  /** Whole naira, above price.
+   * @asType integer
+   * @minimum 1 */
   readonly listPrice: number;
   /** Other configurations printed against this kit. */
   readonly variants: readonly KitVariant[];
-  /** What is in the box. */
+  /** What is in the box.
+   * @minItems 3 */
   readonly contents: readonly string[];
-  /** What you can build with it. */
+  /** What you can build with it.
+   * @minItems 2 */
   readonly builds: readonly string[];
-  /** Class levels the schools programme uses it for. */
+  /** Class levels the schools programme uses it for.
+   * @minLength 1 */
   readonly level: string;
-  /** Chapters of Robotics for Everyone it supports. */
-  readonly chapters: readonly number[];
+  /** Chapters of Robotics for Everyone it supports, 1 to 20. */
+  readonly chapters: readonly KitChapter[];
 };
 
 const KITS_DATA: Kit[] = [

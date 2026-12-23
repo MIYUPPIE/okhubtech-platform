@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Efc\JudgeController;
 use App\Http\Controllers\Api\Efc\ParticipantController;
 use App\Http\Controllers\Api\Efc\PublicController;
 use App\Http\Controllers\Api\NewsletterController;
+use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Middleware\EfcAuth;
 use App\Http\Middleware\EnsureContentAdmin;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,13 @@ Route::prefix('v1')->group(function (): void {
     ]));
     Route::get('/content/home', [ContentController::class, 'home']);
     Route::get('/impact', [ContentController::class, 'impact']);
+
+    // Editable site content, managed in the admin panel at /admin.
+    Route::middleware('throttle:240,1')->group(function (): void {
+        Route::get('/content', [PublicContentController::class, 'index']);
+        Route::get('/content/{collection}', [PublicContentController::class, 'show'])
+            ->where('collection', '[a-z0-9-]+');
+    });
 
     Route::post('/contact', [ContactController::class, 'store'])
         ->middleware('throttle:10,1');

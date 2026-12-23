@@ -25,6 +25,12 @@ final class NewsletterController
             ],
         );
 
+        // Signing up again after unsubscribing is a fresh opt-in.
+        if (! $subscriber->wasRecentlyCreated && ! $subscriber->isActive()) {
+            $subscriber->update(['unsubscribed_at' => null, 'subscribed_at' => now()]);
+            $subscriber->wasRecentlyCreated = true;
+        }
+
         return response()->json([
             'success' => true,
             'message' => $subscriber->wasRecentlyCreated

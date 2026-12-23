@@ -1,0 +1,207 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Filament\Resources\ContactSubmissions\Pages\ViewContactSubmission;
+use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\Products\Pages\ListProduct;
+use App\Mail\ContactSubmissionReceived;
+use App\Models\ContactSubmission;
+use App\Models\ContentEntry;
+use App\Models\User;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+final class AdminPanelTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('okhub:content-import')->assertSuccessful();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+    }
+
+    public function test_guests_are_sent_to_login(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+    }
+
+    public function test_only_admins_and_editors_get_in(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/admin')->assertForbidden();
+        $this->actingAs(User::factory()->editor()->create())->get('/admin')->assertOk();
+        $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk();
+    }
+
+    public function test_every_section_renders_for_an_admin(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
+            $this->get("/admin/{$path}")->assertOk();
+        }
+        foreach (ContentEntry::query()->get()->unique('collection') as $entry) {
+            $this->get("/admin/content/{$entry->collection}/{$entry->id}/edit")->assertOk();
+        }
+    }
+
+    public function test_dashboard_shows_what_needs_attention(): void
+    {
+        ContactSubmission::create(['name' => 'Ada', 'email' => 'ada@example.com', 'interest' => 'CCTV', 'message' => 'Quote for four cameras please.', 'status' => 'new']);
+        $this->actingAs(User::factory()->editor()->create())->get('/admin')->assertOk();
+        // Widgets load lazily, so render it directly.
+        Livewire::test(\App\Filament\Widgets\SiteOverview::class)
+            ->assertSee('New messages')
+            ->assertSee('Nothing waiting on anyone', escape: false)
+            ->assertSee('Newsletter subscribers');
+    }
+
+    public function test_signing_in_records_the_time(): void
+    {
+        $user = User::factory()->editor()->create(['password' => 'correct-horse-battery']);
+        $this->assertNull($user->last_login_at);
+        $this->assertTrue(auth()->attempt(['email' => $user->email, 'password' => 'correct-horse-battery']));
+        $this->assertNotNull($user->fresh()->last_login_at);
+    }
+
+    public function test_editors_cannot_manage_the_team(): void
+    {
+        $this->actingAs(User::factory()->editor()->create())->get('/admin/users')->assertForbidden();
+    }
+
+    public function test_editing_through_the_form_saves_a_revision_and_reaches_the_api(): void
+    {
+        $user = User::factory()->editor()->create();
+        $this->actingAs($user);
+        $product = ContentEntry::query()->inCollection('products')->orderBy('position')->firstOrFail();
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['data.tagline' => 'A sharper tagline for the index card.'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $product->refresh();
+        $this->assertSame('A sharper tagline for the index card.', $product->data['tagline']);
+        $this->assertSame(2, $product->revision);
+        $this->assertSame($user->id, $product->updated_by);
+        $this->assertSame($product->data, $product->revisions()->first()->data);
+        $this->assertSame('A sharper tagline for the index card.', $this->getJson('/api/v1/content/products')->json('items.0.tagline'));
+    }
+
+    /** Opening and saving any entry without touching it must leave its content byte-for-byte equal. */
+    public function test_the_form_round_trips_every_seed_item_unchanged(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $pages = [
+            'products' => \App\Filament\Resources\Products\Pages\EditProduct::class,
+            'kits' => \App\Filament\Resources\Kits\Pages\EditKit::class,
+            'lab' => \App\Filament\Resources\Lab\Pages\EditLab::class,
+            'practices' => \App\Filament\Resources\Practices\Pages\EditPractice::class,
+            'bootcamp-projects' => \App\Filament\Resources\BootcampProjects\Pages\EditBootcampProject::class,
+            'security' => \App\Filament\Resources\Security\Pages\EditSecurity::class,
+        ];
+        foreach ($pages as $collection => $page) {
+            foreach (ContentEntry::query()->inCollection($collection)->get() as $entry) {
+                $before = $entry->data;
+                Livewire::test($page, ['record' => $entry->getRouteKey()])->call('save')->assertHasNoFormErrors();
+                $this->assertSame(self::canonical($before), self::canonical($entry->fresh()->data), "{$collection}/{$entry->key} changed on a no-op save");
+            }
+        }
+    }
+
+    public function test_a_refused_save_changes_nothing(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $product = ContentEntry::query()->inCollection('products')->orderBy('position')->firstOrFail();
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['data.tagline' => "Quick \u{2014} and clean"])
+            ->call('save')
+            ->assertNotified();
+
+        $this->assertSame(1, $product->fresh()->revision);
+    }
+
+    public function test_creating_a_product_from_the_admin(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        Livewire::test(CreateProduct::class)
+            ->fillForm([
+                'published' => true,
+                'data.slug' => 'gate-pass',
+                'data.name' => 'Gate Pass',
+                'data.tagline' => 'QR visitor passes for estates.',
+                'data.sector' => 'Security',
+                // A simple repeater holds each line as ['value' => ...] until it is saved.
+                'data.summary' => [['value' => 'Residents issue a pass from their phone.'], ['value' => 'The gate scans it and logs the visit.']],
+                'data.highlights' => [['value' => 'Works offline at the gate'], ['value' => 'One-time codes'], ['value' => 'Visit log per resident']],
+                'data.stack' => ['Laravel', 'Flutter'],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $items = collect($this->getJson('/api/v1/content/products')->json('items'))->keyBy('slug');
+        $this->assertSame(['Residents issue a pass from their phone.', 'The gate scans it and logs the visit.'], $items['gate-pass']['summary'] ?? null);
+    }
+
+    public function test_reorder_is_available_on_lists(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        Livewire::test(ListProduct::class)->assertOk()->assertCanSeeTableRecords(ContentEntry::query()->inCollection('products')->get());
+    }
+
+    public function test_opening_a_new_message_marks_it_open(): void
+    {
+        $this->actingAs(User::factory()->editor()->create());
+        $message = ContactSubmission::create([
+            'name' => 'Ada', 'email' => 'ada@example.com', 'interest' => 'CCTV', 'message' => 'Please quote for four cameras.', 'status' => 'new',
+        ]);
+        Livewire::test(ViewContactSubmission::class, ['record' => $message->getRouteKey()])->assertOk();
+        $this->assertSame('open', $message->fresh()->status);
+    }
+
+    public function test_contact_form_emails_the_team_and_traps_bots(): void
+    {
+        Mail::fake();
+        $payload = ['name' => 'Ada Obi', 'email' => 'ada@example.com', 'interest' => 'Training', 'message' => 'I want to join the next cohort.'];
+
+        $this->postJson('/api/v1/contact', $payload)->assertCreated()->assertJsonPath('reference', 'OKH-000001');
+        Mail::assertSent(ContactSubmissionReceived::class, fn ($m) => $m->hasTo('info@okhubtech.com') && $m->hasReplyTo('ada@example.com'));
+
+        $this->postJson('/api/v1/contact', [...$payload, 'website' => 'http://spam.example'])->assertCreated();
+        $this->assertSame('spam', ContactSubmission::query()->latest('id')->first()->status);
+        Mail::assertSentCount(1);
+    }
+
+    public function test_admin_command_creates_an_admin_without_a_password_argument(): void
+    {
+        putenv('OKHUB_ADMIN_PASSWORD=correct-horse-battery');
+        try {
+            $this->artisan('okhub:admin', ['email' => 'Boss@OKHubTech.com'])->assertSuccessful();
+        } finally {
+            putenv('OKHUB_ADMIN_PASSWORD');
+        }
+        $user = User::query()->where('email', 'boss@okhubtech.com')->firstOrFail();
+        $this->assertSame('admin', $user->role);
+        $this->assertTrue($user->canAccessPanel(Filament::getPanel('admin')));
+    }
+
+    /** JSON objects have no key order; lists do. Sort object keys only. */
+    private static function canonical(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        $value = array_map(self::canonical(...), $value);
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
+    }
+}

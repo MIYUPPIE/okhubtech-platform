@@ -1,0 +1,8 @@
+// Types for the generated validators. Each returns true when a value matches its schema.
+type Validator = (value: unknown) => boolean;
+export declare const validate_products: Validator;
+export declare const validate_kits: Validator;
+export declare const validate_lab: Validator;
+export declare const validate_practices: Validator;
+export declare const validate_bootcamp_projects: Validator;
+export declare const validate_security: Validator;

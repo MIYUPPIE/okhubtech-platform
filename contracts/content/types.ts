@@ -1,0 +1,23 @@
+/**
+ * Entry point for the content contract generator.
+ *
+ * Every content type the PHP API stores is named here. The shapes themselves
+ * live next to their data in lib/*.ts, with JSDoc tags (@minItems, @pattern,
+ * @minLength) carrying the rules. scripts/content/build-contract.mjs turns
+ * these into contracts/content/schemas/*.schema.json; the gate fails if the
+ * committed schemas drift from the types.
+ */
+
+import type { BootcampProject } from "../../lib/bootcamp";
+import type { Kit } from "../../lib/kits";
+import type { LabItem } from "../../lib/lab";
+import type { Practice } from "../../lib/practices";
+import type { Product } from "../../lib/products";
+import type { SecurityContent } from "../../lib/security";
+
+export type ProductsItem = Product;
+export type KitsItem = Kit;
+export type LabItemEntry = LabItem;
+export type PracticesItem = Practice;
+export type BootcampProjectsItem = BootcampProject;
+export type SecurityDocument = SecurityContent;

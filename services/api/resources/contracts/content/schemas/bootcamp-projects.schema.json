@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/BootcampProject",
+  "definitions": {
+    "BootcampProject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable key, also used as the React key and the anchor id.",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "description": "One sentence on what the thing does."
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The specific behaviours the build has to demonstrate."
+        },
+        "board": {
+          "type": "string",
+          "description": "Set only where the controller was named."
+        },
+        "icon": {
+          "$ref": "#/definitions/BootcampIconName"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "capabilities",
+        "icon"
+      ],
+      "additionalProperties": false
+    },
+    "BootcampIconName": {
+      "type": "string",
+      "enum": [
+        "Bot",
+        "Car",
+        "Droplets",
+        "Hand",
+        "School",
+        "TrainFront"
+      ],
+      "description": "The icons a project may use, by name. Content is plain data so the PHP API can store and serve it; pages turn the name back into a component here."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/bootcamp-projects.schema.json",
+  "title": "Bootcamp projects"
+}

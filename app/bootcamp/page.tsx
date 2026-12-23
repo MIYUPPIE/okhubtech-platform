@@ -4,6 +4,7 @@ import { ArrowRight, Youtube } from "lucide-react";
 
 import VideoLoop from "@/components/media/VideoLoop";
 import {
+  BOOTCAMP_ICONS,
   BOOTCAMP_NAME,
   BOOTCAMP_PROJECTS,
   YOUTUBE_CHANNEL,
@@ -83,7 +84,7 @@ export default function BootcampPage() {
                   className="rounded-2xl border border-black/10 p-3 dark:border-white/10"
                   style={{ color: "var(--gold-ink)" }}
                 >
-                  <project.icon className="h-6 w-6" />
+                  {(() => { const Icon = BOOTCAMP_ICONS[project.icon]; return <Icon className="h-6 w-6" aria-hidden />; })()}
                 </span>
                 <span className="font-display text-sm text-black/35 dark:text-white/30">
                   {String(index + 1).padStart(2, "0")}

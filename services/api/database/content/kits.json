@@ -1,0 +1,225 @@
+[
+  {
+    "slug": "ignite-genesis",
+    "name": "Ignite Genesis",
+    "tagline": "The most complete starter kit. Where most people should begin.",
+    "badge": "Best for beginners",
+    "isNew": false,
+    "price": 65500,
+    "listPrice": 78000,
+    "variants": [],
+    "contents": [
+      "Arduino UNO R3 and a Mega2560-compatible board",
+      "LCD 1602, DHT11 temperature sensor, IR remote, joystick",
+      "Servo, stepper motor and driver, 7-segment display, buzzer",
+      "LEDs, resistors, buttons, breadboard and power module"
+    ],
+    "builds": [
+      "50+ projects, each with a tutorial, code and video",
+      "First circuits, first sketches, first sensors and motors"
+    ],
+    "level": "JSS1 to JSS2",
+    "chapters": [
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "slug": "sentinel-rfid-lab",
+    "name": "Sentinel RFID Lab",
+    "tagline": "A smart security kit built around card and keypad access.",
+    "badge": "Final year project",
+    "isNew": false,
+    "price": 60500,
+    "listPrice": 72000,
+    "variants": [],
+    "contents": [
+      "RFID RC522 reader with 2 cards and a key fob",
+      "4x4 keypad, relay module and a servo for the door lock",
+      "LCD 1602 display, IR remote and buzzer",
+      "Project code and circuit diagrams"
+    ],
+    "builds": [
+      "Door access system",
+      "Attendance system",
+      "Smart safe",
+      "RFID car park"
+    ],
+    "level": "SS1 to SS2",
+    "chapters": [
+      9
+    ]
+  },
+  {
+    "slug": "sensorverse-22",
+    "name": "Sensorverse 22",
+    "tagline": "Twenty-two sensor modules in one box.",
+    "badge": "22 sensors",
+    "isNew": false,
+    "price": 38000,
+    "listPrice": 45000,
+    "variants": [
+      {
+        "label": "With an Arduino UNO",
+        "price": 58500
+      }
+    ],
+    "contents": [
+      "PIR, ultrasonic, soil, flame, touch, rain and sound sensors",
+      "Hall effect, vibration, IR tracking, laser and buzzer modules",
+      "DS18B20 temperature, water level and tilt sensors",
+      "Dupont cables"
+    ],
+    "builds": [
+      "Weather station",
+      "Smart farm",
+      "Intruder alarm"
+    ],
+    "level": "JSS2 to JSS3",
+    "chapters": [
+      7,
+      8
+    ]
+  },
+  {
+    "slug": "rover-m2",
+    "name": "Rover M2",
+    "tagline": "A 2WD smart robot car: the first robot that moves.",
+    "badge": "Robotics",
+    "isNew": false,
+    "price": 45500,
+    "listPrice": 55000,
+    "variants": [
+      {
+        "label": "With an Arduino UNO",
+        "price": 68000
+      },
+      {
+        "label": "WiFi version",
+        "price": 80000
+      }
+    ],
+    "contents": [
+      "2WD acrylic chassis, TT motors and wheels",
+      "L298N motor driver and ultrasonic sensor",
+      "IR line-tracking and obstacle-avoidance modules",
+      "Battery box, screws and cables"
+    ],
+    "builds": [
+      "Line follower",
+      "Obstacle avoider",
+      "Bluetooth car"
+    ],
+    "level": "JSS3 to SS1",
+    "chapters": [
+      12,
+      13
+    ]
+  },
+  {
+    "slug": "picode-lab",
+    "name": "PiCode Lab",
+    "tagline": "Python on real hardware, with the Raspberry Pi Pico RP2040.",
+    "badge": "Python",
+    "isNew": false,
+    "price": 40500,
+    "listPrice": 48000,
+    "variants": [],
+    "contents": [
+      "RP2040 board: dual core, MicroPython and C++",
+      "LCD 1602, DHT11, IR receiver, buttons and buzzer",
+      "LEDs, resistors, potentiometer, breadboards and jumper box"
+    ],
+    "builds": [
+      "MicroPython projects in the Thonny IDE",
+      "The same chip as the Pico W, so the code carries over to WiFi"
+    ],
+    "level": "SS1 to SS2",
+    "chapters": [
+      6
+    ]
+  },
+  {
+    "slug": "rover-sense-iot",
+    "name": "Rover Sense IoT",
+    "tagline": "A WiFi robot that streams what its sensors read to your phone.",
+    "badge": "IoT",
+    "isNew": true,
+    "price": 95000,
+    "listPrice": 112000,
+    "variants": [],
+    "contents": [
+      "2WD robot car with 22 sensors",
+      "ESP32 WiFi board for control and data streaming",
+      "Arduino UNO, so the robot runs on two boards",
+      "Blynk app dashboard to read the sensors on a phone"
+    ],
+    "builds": [
+      "Environmental monitoring robot",
+      "Temperature, soil and distance readings streamed to the cloud"
+    ],
+    "level": "SS2 to SS3",
+    "chapters": [
+      9,
+      13
+    ]
+  },
+  {
+    "slug": "rover-guard-iot",
+    "name": "Rover Guard IoT",
+    "tagline": "An RFID security robot you unlock from your phone.",
+    "badge": "Security robot",
+    "isNew": true,
+    "price": 117000,
+    "listPrice": 138000,
+    "variants": [],
+    "contents": [
+      "2WD robot car with the RFID kit",
+      "ESP32 WiFi board for phone unlock and cloud logging",
+      "RFID RC522 with cards, keypad, servo gate and LCD"
+    ],
+    "builds": [
+      "RFID patrol robot",
+      "Attendance bot",
+      "Phone unlock over WiFi"
+    ],
+    "level": "SS2 to SS3",
+    "chapters": [
+      9,
+      13
+    ]
+  },
+  {
+    "slug": "rover-ultimate-x",
+    "name": "Rover Ultimate-X",
+    "tagline": "The everything kit. One box covers a whole semester lab.",
+    "badge": "Flagship",
+    "isNew": false,
+    "price": 158999,
+    "listPrice": 195000,
+    "variants": [
+      {
+        "label": "Invoiced to schools and labs",
+        "price": 175000
+      }
+    ],
+    "contents": [
+      "2WD car, 22 sensors and the full RFID kit",
+      "ESP32 and ESP32-CAM for live video and vision",
+      "2 Arduino UNO boards, breadboards, every module and an OLED display"
+    ],
+    "builds": [
+      "Surveillance robot with a live camera feed",
+      "RFID security gate",
+      "Sensor dashboard",
+      "Object detection on the camera"
+    ],
+    "level": "SS2 to SS3, and staff training",
+    "chapters": [
+      9,
+      13,
+      15
+    ]
+  }
+]
