@@ -29,7 +29,7 @@ const HTACCESS = [
 const ROBOTS = [
   "User-Agent: *",
   "Allow: /",
-  "Disallow: /admin",
+  "Disallow: /api/",
   `Host: ${HOST}`,
   `Sitemap: ${HOST}/sitemap.xml`,
 ].join("\n");
@@ -191,8 +191,8 @@ test(
   "gated route in the sitemap is rejected",
   (root) => {
     goodExport(root);
-    write(join(root, "out"), "admin/index.html", PAGE);
-    write(join(root, "out"), "sitemap.xml", sitemapFor(["", "/services", "/admin"]));
+    write(join(root, "out"), "products/view/index.html", PAGE);
+    write(join(root, "out"), "sitemap.xml", sitemapFor(["", "/services", "/products/view"]));
   },
   { code: 1, contains: ["gated route"] },
 );
@@ -219,13 +219,24 @@ test(
   { code: 1, contains: ["build artifact", "OUT.zip"] },
 );
 
+for (const retired of ["admin/index.html", "login/index.html", "api/impact", "api/portfolio"]) {
+  test(
+    `retired route ${retired} shipped is rejected`,
+    (root) => {
+      goodExport(root);
+      write(join(root, "out"), retired, retired.endsWith(".html") ? PAGE : '{"metrics":[]}');
+    },
+    { code: 1, contains: ["G2: retired route shipped"] },
+  );
+}
+
 test(
   "data-only directory passes while Options -Indexes is set",
   (root) => {
     goodExport(root);
     // out/api/* are extensionless static JSON files from route handlers.
     // They legitimately have no index.html; Options -Indexes makes them 403.
-    write(join(root, "out"), "api/impact", '{"metrics":[]}');
+    write(join(root, "out"), "api/data", '{"items":[]}');
   },
   { code: 0 },
 );
@@ -234,7 +245,7 @@ test(
   "data-only directory is rejected when Options -Indexes is absent",
   (root) => {
     goodExport(root);
-    write(join(root, "out"), "api/impact", '{"metrics":[]}');
+    write(join(root, "out"), "api/data", '{"items":[]}');
     write(join(root, "out"), ".htaccess", "DirectoryIndex index.html\nErrorDocument 404 /404.html\n");
   },
   { code: 1, contains: ["B2: data directory is listable", "api"] },
@@ -340,7 +351,7 @@ test(
     // these, which is how every portfolio thumbnail broke.
     write(
       join(root, "out"),
-      "api/portfolio",
+      "api/data",
       '[{"id":1,"image":"/portfolio/gone.png"}]',
     );
   },
@@ -354,7 +365,7 @@ test(
     write(join(root, "out"), "media/portfolio/real.webp", "RIFF");
     write(
       join(root, "out"),
-      "api/portfolio",
+      "api/data",
       '[{"id":1,"image":"/media/portfolio/real.webp"}]',
     );
   },

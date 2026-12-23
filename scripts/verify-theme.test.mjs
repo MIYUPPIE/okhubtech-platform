@@ -47,9 +47,7 @@ const contrastCases = [
   ["same markup in a component is not checked", COMPONENT, '<h1 className="text-white">x</h1>', 0],
   ["portfolio index is checked", "app/portfolio/page.tsx", '<h1 className="text-white">x</h1>', 1],
   ["services index is checked", "app/services/page.tsx", '<h1 className="text-white">x</h1>', 1],
-  ["admin is exempt (its own dark chrome)", "app/admin/page.tsx", '<h1 className="text-white">x</h1>', 0],
   ["the marketing template is checked (it used to be exempt)", "app/[page]/page.tsx", '<h1 className="text-white">x</h1>', 1],
-  ["the login page is checked", "app/(auth)/login/page.tsx", '<p className="text-white/70">x</p>', 1],
   ["template-literal holes do not crash", CONTENT, 'className={`text-white ${x ? "a" : "b"}`}', 1],
 ];
 
@@ -78,7 +76,7 @@ const groundCases = [
   ["a dark:-only black is fine", PAGE, '<div className="dark:bg-black" />', 0],
   ["a component may letterbox in black", COMPONENT, '<video className="bg-black" />', 0],
   ["a layout is checked too", "app/layout.tsx", '<body className="bg-black" />', 1],
-  ["admin keeps its own dark chrome", "app/admin/layout.tsx", '<div className="bg-black" />', 0],
+  ["a dark-locked layout anywhere fails, the old admin path included", "app/admin/layout.tsx", '<div className="bg-black" />', 1],
 ];
 
 const goldCases = [

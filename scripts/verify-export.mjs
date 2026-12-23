@@ -234,7 +234,7 @@ if (!existsSync(sitemap)) {
     }
   }
 
-  for (const gated of ["/admin", "/login", "/products/view", "/register", "/unauthorized"]) {
+  for (const gated of ["/products/view"]) {
     if (locs.some((l) => l.includes(gated))) {
       fail("F: gated route listed in sitemap", gated);
     }
@@ -248,6 +248,17 @@ for (const entry of readdirSync(OUT, { withFileTypes: true })) {
   if (!entry.isFile()) continue;
   if (junkPatterns.some((re) => re.test(entry.name))) {
     fail("G: build artifact in the web root", `out/${entry.name} would be publicly downloadable`);
+  }
+}
+
+// G2. Retired routes stay retired. The Next.js admin, login and register pages
+// (Prisma + NextAuth) never worked in a static export and were replaced by the
+// Laravel admin; /api/impact and /api/portfolio published made-up figures and
+// a stale portfolio copy. None of them may come back into the web root.
+const RETIRED = ["admin", "login", "register", "unauthorized", "api/impact", "api/portfolio", "api/auth"];
+for (const rel of RETIRED) {
+  if (existsSync(join(OUT, rel)) || existsSync(join(OUT, `${rel}.html`))) {
+    fail("G2: retired route shipped", `out/${rel} is back; the admin lives in the Laravel API (/admin there) and figures must come from data`);
   }
 }
 

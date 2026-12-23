@@ -71,11 +71,9 @@ const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
  * wrapper of their own. Anything here must be theme-aware or it is invisible in
  * one mode.
  *
- * app/[page] and app/(auth) used to be exempt because they painted their own
+ * app/[page] used to be exempt because it painted its own
  * black. They no longer do — that was the bug — so they are checked now.
- * app/admin is still exempt: the console keeps its own permanent dark chrome,
- * it is not linked from the site, and it is a deliberate design, not an
- * oversight. app/bootcamp and app/data are not listed because their heroes put
+ * app/bootcamp and app/data are not listed because their heroes put
  * white type on a `from-black/90` scrim over a video, which is correct in both
  * modes and which this file-scoped check cannot tell apart from a mistake.
  */
@@ -86,7 +84,6 @@ const CONTENT_PAGES = [
   /^app\/portfolio\/[^/]+\/page\.tsx$/,
   /^app\/portfolio\/page\.tsx$/,
   /^app\/\[page\]\/page\.tsx$/,
-  /^app\/\(auth\)\/[^/]+\/page\.tsx$/,
   /^app\/kits\/page\.tsx$/,
   /^app\/nfc\/page\.tsx$/,
   /^app\/schools\/page\.tsx$/,
@@ -205,12 +202,8 @@ export function checkGradientOverColour(rel, src) {
   return problems;
 }
 
-/**
- * Files that decide a page's ground. app/admin keeps its own permanent dark
- * chrome on purpose, so it is excluded.
- */
-const GROUND_FILES = (rel) =>
-  /^app\/.*(page|layout)\.tsx$/.test(rel) && !rel.startsWith("app/admin/");
+/** Files that decide a page's ground. */
+const GROUND_FILES = (rel) => /^app\/.*(page|layout)\.tsx$/.test(rel);
 
 /** Relative luminance, WCAG 2.x. */
 const luminance = (hex) => {

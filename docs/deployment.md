@@ -81,7 +81,9 @@ directory somehow ends up without an `index.html` again, the server returns
 - **D** `.htaccess` missing, or missing `Options -Indexes` / `DirectoryIndex` / `ErrorDocument`
 - **E** `robots.txt` containing TypeScript source instead of robots rules
 - **F** a sitemap entry on the wrong host, one that would 301, one with no
-  exported page, or a gated route (`/admin`, `/login`, …) that should not be indexed
+  exported page, or a gated route (`/products/view`) that should not be indexed
+- **G2** a retired route (`/admin`, `/login`, `/register`, `/unauthorized`,
+  `/api/impact`, `/api/portfolio`) back in the export
 - **G** a build artifact (`*.zip`, `.env`, `*.map`) left in the web root
 - **H** an internal link with no exported page behind it. The homepage used to
   ship eight: `/programs`, `/partners`, `/store`, `/enroll`, `/research`,
@@ -141,18 +143,15 @@ Notable directives:
 
 These do not work on this hosting and are inert in `out/`:
 
-- **`middleware.ts`** — never runs. The `/admin` auth gate it implements does
-  not exist in production; `/admin` is a publicly readable static page. It
-  renders mock data only (`server/admin/overview.ts`), so nothing sensitive
-  leaks, but do not treat it as protected.
-- **NextAuth / Prisma / server actions** — no server to run them.
-- **`app/api/*/route.ts`** — only `dynamic = 'force-static'` GET handlers
-  survive, exported as extensionless files (`out/api/impact`,
-  `out/api/portfolio`) holding baked JSON.
+- **Middleware, server actions, route handlers** — no server to run them.
+  The old Next.js admin, login and register pages (NextAuth + Prisma) were
+  removed for this reason; the admin is the Filament panel in `services/api`.
+  `scripts/verify-export.mjs` check G2 fails the build if `out/admin`,
+  `out/login`, `out/register`, `out/unauthorized` or `out/api/{impact,portfolio,auth}`
+  ever come back.
 - **`next/image` optimisation** — disabled via `images.unoptimized`.
 
-A real admin dashboard needs a Node host (Vercel, a VPS, or cPanel's Node.js
-Selector) rather than this static export.
+Everything dynamic (content, forms, orders, the admin) is the Laravel API.
 
 ## SEO and social sharing
 
@@ -216,14 +215,12 @@ any page that wants a `BreadcrumbList`; nothing forces every page to use it.
 
 ### Noindex, the second layer
 
-`robots.txt` disallows crawling `/admin`, `/login`, `/register` and
-`/unauthorized` - but that only stops a well-behaved crawler from *fetching*
-the page. It does not stop the URL from being indexed if Google reaches it
-some other way (an old link, a bookmark someone shared) - Search Console
-calls this state "Indexed, though blocked by robots.txt." `app/admin/layout.tsx`
-and `app/(auth)/layout.tsx` add `robots: { index: false, follow: false }`,
-which is the layer that actually guarantees these never show up in search or
-carry a social preview.
+`robots.txt` disallows crawling `/api/`, but that only stops a well-behaved
+crawler from *fetching* a URL; it does not stop it being indexed if Google
+reaches it another way ("Indexed, though blocked by robots.txt"). The one
+exported page that must stay out of search, `/products/view` (the client
+fallback for products added after the build), sets
+`robots: { index: false, follow: false }`, the layer that guarantees it.
 
 ### Fake video embeds, found while doing this
 
@@ -247,7 +244,7 @@ from quietly coming back.
   `og:image` are all three identical to the homepage's
 - **E** `twitter:card` not set to `summary_large_image`, or a missing
   `twitter:image`
-- **F** a gated route (`/admin`, `/login`, …) with no `noindex` meta tag
+- **F** a gated route (`/products/view`) with no `noindex` meta tag
 - **G** the homepage missing `Organization` or `WebSite` JSON-LD
 - **H** any of the five known-fake YouTube embed ids
 

@@ -54,15 +54,15 @@ test("a padding shorthand on .container-default fires; padding-inline passes", (
   assert.equal(checkCss(".container-default {\n  padding-inline: 1.5rem;\n}").length, 0);
 });
 
-test("the CLI fails on a violating tree, passes on a clean one, and skips the admin and EFC apps", () => {
+test("the CLI fails on a violating tree, passes on a clean one, and skips the EFC app and the NFC designer", () => {
   const root = mkdtempSync(join(tmpdir(), "okhub-design-"));
   try {
     mkdirSync(join(root, "app/about"), { recursive: true });
     mkdirSync(join(root, "app/efc"), { recursive: true });
-    mkdirSync(join(root, "components/admin"), { recursive: true });
+    mkdirSync(join(root, "components/nfc"), { recursive: true });
     writeFileSync(join(root, "app/globals.css"), ".container-default { padding-inline: 1.5rem; }");
     writeFileSync(join(root, "app/efc/page.tsx"), '<div className="rounded-[2rem] bg-gold-primary/10" />');
-    writeFileSync(join(root, "components/admin/x.tsx"), '<div className="shadow-2xl" />');
+    writeFileSync(join(root, "components/nfc/x.tsx"), '<div className="shadow-2xl" />');
     writeFileSync(join(root, "app/about/page.tsx"), '<div className="rounded-xl bg-white" />');
     const run = () => {
       try {

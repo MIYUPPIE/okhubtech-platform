@@ -70,8 +70,8 @@ export const EXPERTISE_SLUGS = [] as const;
  * Every publicly indexable route, as a site-root path with a leading slash and
  * no trailing slash ("" is the home page).
  *
- * Deliberately excludes /admin, /login, /register, /unauthorized and /404:
- * those are either gated or error pages and must not enter the sitemap.
+ * Deliberately excludes /404 and /products/view (a client fallback for
+ * products added after the build): they must not enter the sitemap.
  *
  * scripts/verify-export.mjs asserts this list matches what `next build`
  * actually wrote into out/, so it cannot silently drift from the app router.
@@ -109,10 +109,4 @@ export const REDIRECTS: readonly { readonly from: string; readonly to: string }[
 ];
 
 /** Routes that exist in the export but must never be indexed. */
-export const NOINDEX_ROUTES = [
-  "/admin",
-  "/login",
-  "/products/view",
-  "/register",
-  "/unauthorized",
-] as const;
+export const NOINDEX_ROUTES = ["/products/view"] as const;

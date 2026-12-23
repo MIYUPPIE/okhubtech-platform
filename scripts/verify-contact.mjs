@@ -22,7 +22,7 @@ import { join, relative } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const SOURCE_OF_TRUTH = "lib/contact.ts";
-const SCAN_DIRS = ["app", "components", "lib", "server", "prisma"];
+const SCAN_DIRS = ["app", "components", "lib"];
 const EXTENSIONS = [".ts", ".tsx"];
 
 /** The retired details. Anywhere in code, these are a bug. */
