@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
-import { HERO } from "@/lib/home";
+import { HOME } from "@/lib/home";
 import { KITS } from "@/lib/kits";
 import { LAB } from "@/lib/lab";
 import { PRACTICES } from "@/lib/practices";
@@ -33,7 +33,7 @@ export const LOCAL: ContentMap = {
   practices: PRACTICES,
   "bootcamp-projects": BOOTCAMP_PROJECTS,
   security: SECURITY_CONTENT,
-  "home-hero": HERO,
+  home: HOME,
 };
 
 type Snapshot = {

@@ -6,4 +6,4 @@ export declare const validate_lab: Validator;
 export declare const validate_practices: Validator;
 export declare const validate_bootcamp_projects: Validator;
 export declare const validate_security: Validator;
-export declare const validate_home_hero: Validator;
+export declare const validate_home: Validator;

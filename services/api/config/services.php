@@ -34,6 +34,5 @@ return [
         ],
     ],
 
-    'content_admin_token' => env('CONTENT_ADMIN_TOKEN'),
 
 ];

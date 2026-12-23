@@ -1,0 +1,444 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/HomeContent",
+  "definitions": {
+    "HomeContent": {
+      "type": "object",
+      "properties": {
+        "seo": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Browser tab and search result title.",
+              "minLength": 20,
+              "maxLength": 70
+            },
+            "description": {
+              "type": "string",
+              "description": "Search result snippet. Under 160 characters so it shows whole.",
+              "minLength": 70,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "title",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "hero": {
+          "$ref": "#/definitions/HomeHero"
+        },
+        "audiences": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 5
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Audience"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "heading",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "security": {
+          "type": "object",
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 2
+            },
+            "title": {
+              "type": "string",
+              "minLength": 10
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 20
+            },
+            "buttonLabel": {
+              "type": "string",
+              "minLength": 2
+            },
+            "whatsappLabel": {
+              "type": "string",
+              "minLength": 2
+            },
+            "whatsappMessage": {
+              "type": "string",
+              "description": "The message WhatsApp opens with.",
+              "minLength": 5
+            }
+          },
+          "required": [
+            "kicker",
+            "title",
+            "summary",
+            "buttonLabel",
+            "whatsappLabel",
+            "whatsappMessage"
+          ],
+          "additionalProperties": false
+        },
+        "shop": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 3
+            },
+            "offers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ShopOffer"
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "note": {
+              "type": "string",
+              "description": "Small print under the cards.",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "heading",
+            "offers",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "proof": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ProofItem"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "office": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 3
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 10
+            }
+          },
+          "required": [
+            "title",
+            "intro"
+          ],
+          "additionalProperties": false
+        },
+        "practices": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 3
+            },
+            "buttonLabel": {
+              "type": "string",
+              "minLength": 2
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/HomeLink"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "heading",
+            "buttonLabel",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "reels": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "required": [
+            "heading"
+          ],
+          "additionalProperties": false
+        },
+        "faq": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 3
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/FaqItem"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "heading",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 3
+            },
+            "body": {
+              "type": "string",
+              "minLength": 10
+            },
+            "readFirst": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/HomeLink"
+              },
+              "description": "\"Prefer to read first?\" links under the body."
+            },
+            "whatsappLabel": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "title",
+            "body",
+            "readFirst",
+            "whatsappLabel"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "seo",
+        "hero",
+        "audiences",
+        "security",
+        "shop",
+        "proof",
+        "office",
+        "practices",
+        "reels",
+        "faq",
+        "cta"
+      ],
+      "additionalProperties": false
+    },
+    "HomeHero": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "description": "Small uppercase line above the headline. Leave it out for none.",
+          "minLength": 1
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 10
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 40
+        },
+        "primary": {
+          "$ref": "#/definitions/HomeLink"
+        },
+        "secondary": {
+          "$ref": "#/definitions/HomeLink"
+        }
+      },
+      "required": [
+        "headline",
+        "summary",
+        "primary",
+        "secondary"
+      ],
+      "additionalProperties": false
+    },
+    "HomeLink": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "additionalProperties": false,
+      "description": "A link. Internal only: the gate checks it opens a page the site has."
+    },
+    "Audience": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "business",
+            "learners",
+            "schools",
+            "partners"
+          ],
+          "description": "Picks the icon. Each lane uses a different one."
+        },
+        "kicker": {
+          "type": "string",
+          "minLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5
+        },
+        "pitch": {
+          "type": "string",
+          "minLength": 20
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HomeLink"
+          },
+          "minItems": 1
+        },
+        "cta": {
+          "$ref": "#/definitions/HomeLink"
+        }
+      },
+      "required": [
+        "id",
+        "kicker",
+        "title",
+        "pitch",
+        "links",
+        "cta"
+      ],
+      "additionalProperties": false
+    },
+    "ShopOffer": {
+      "type": "object",
+      "properties": {
+        "href": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "kicker": {
+          "type": "string",
+          "minLength": 2
+        },
+        "price": {
+          "type": "string",
+          "description": "Large line. Use {kitFrom} or {nfcFrom} for a price.",
+          "minLength": 2
+        },
+        "text": {
+          "type": "string",
+          "minLength": 10
+        },
+        "cta": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "href",
+        "kicker",
+        "price",
+        "text",
+        "cta"
+      ],
+      "additionalProperties": false
+    },
+    "ProofItem": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "string",
+          "enum": [
+            "products",
+            "portfolio",
+            "kits",
+            "bootcamp"
+          ],
+          "description": "Which count to show. The number itself is never typed."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 3
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      },
+      "required": [
+        "count",
+        "label",
+        "href"
+      ],
+      "additionalProperties": false
+    },
+    "FaqItem": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "type": "string",
+          "minLength": 5
+        },
+        "a": {
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "required": [
+        "q",
+        "a"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/home.schema.json",
+  "title": "Home page"
+}

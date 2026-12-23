@@ -9,7 +9,7 @@
  */
 
 import type { BootcampProject } from "../../lib/bootcamp";
-import type { HomeHero } from "../../lib/home";
+import type { HomeContent } from "../../lib/home";
 import type { Kit } from "../../lib/kits";
 import type { LabItem } from "../../lib/lab";
 import type { Practice } from "../../lib/practices";
@@ -22,4 +22,4 @@ export type LabItemEntry = LabItem;
 export type PracticesItem = Practice;
 export type BootcampProjectsItem = BootcampProject;
 export type SecurityDocument = SecurityContent;
-export type HomeHeroDocument = HomeHero;
+export type HomeDocument = HomeContent;

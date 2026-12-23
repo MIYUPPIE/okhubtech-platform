@@ -23,7 +23,7 @@ import process from "node:process";
 import {
   checkConversion,
   checkHome,
-  checkHomeHero,
+  checkHomeDocument,
   checkMoveHome,
   checkRouting,
   checkStudio,
@@ -255,27 +255,54 @@ const goodHome = () => {
 }
 
 // ---------------------------------------------------------------------------
-// checkHomeHero: the admin-editable hero, as the build receives it from the API
+// checkHomeDocument: the admin-editable page, as the build receives it
 {
-  const { HERO } = await import("../lib/home.ts");
-  const routes = new Set(["/", "/contact", "/bootcamp", "/services/cctv-surveillance"]);
+  const { HOME, HOME_TOKENS, fillTokens } = await import("../lib/home.ts");
+  const { knownRoutes } = await import("./verify-lab.mjs");
+  const routes = knownRoutes(ROOT);
+  const tokens = Object.keys(HOME_TOKENS);
   const problems = [];
+  const clone = () => structuredClone(HOME);
+
   // The owner removed "Based in Mokola, Ibadan. Kits delivered across Nigeria."
   // on 2026-12-23. The seed the API imports must not bring it back.
-  if ("eyebrow" in HERO) problems.push(`lib/home.ts HERO has an eyebrow again: "${HERO.eyebrow}"`);
-  const ok = checkHomeHero(HERO, routes);
-  if (ok.length) problems.push(`the shipped hero reported: ${JSON.stringify(ok)}`);
-  const fail = (name, hero) => {
-    if (checkHomeHero(hero, routes).length === 0) problems.push(`${name} should have failed`);
+  if ("eyebrow" in HOME.hero) problems.push(`lib/home.ts hero has an eyebrow again: "${HOME.hero.eyebrow}"`);
+
+  const ok = checkHomeDocument(HOME, routes, tokens);
+  if (ok.length) problems.push(`the shipped home copy reported: ${JSON.stringify(ok)}`);
+
+  const fail = (name, change, needle) => {
+    const doc = clone();
+    change(doc);
+    const found = checkHomeDocument(doc, routes, tokens);
+    if (found.length === 0) problems.push(`${name} should have failed`);
+    else if (needle && !found.join(" | ").includes(needle)) problems.push(`${name} failed for the wrong reason: ${found.join(" | ")}`);
   };
-  fail("an N+ figure in the summary", { ...HERO, summary: `${HERO.summary} 500+ learners so far.` });
-  fail("an awards claim in the eyebrow", { ...HERO, eyebrow: "Awards won across Nigeria" });
-  fail("a button to a page that does not exist", { ...HERO, primary: { label: "Quote", href: "/quote" } });
-  fail("both buttons to the same page", { ...HERO, secondary: { ...HERO.primary } });
-  if (checkHomeHero({ ...HERO, eyebrow: "Mokola, Ibadan", primary: { label: "Quote", href: "/contact/#form" } }, routes).length) {
-    problems.push("an eyebrow and a link with a slash and anchor were refused");
+  fail("an N+ figure in the hero", (d) => { d.hero.summary += " 500+ learners so far."; }, "hero.summary");
+  fail("an awards claim in a FAQ answer", (d) => { d.faq.items[0].a = "We have won awards across Nigeria."; }, "faq.items[0].a");
+  fail("a typed kit price", (d) => { d.shop.offers[0].price = "From \u20a638,000"; }, "typed naira price");
+  fail("a typed price with N", (d) => { d.shop.offers[0].text = "Kits from N 38,000."; }, "typed naira price");
+  fail("an unknown token", (d) => { d.shop.offers[0].price = "From {kitPrice}"; }, "{kitPrice}");
+  fail("a hero button to a page that does not exist", (d) => { d.hero.primary.href = "/quote"; }, "hero.primary.href");
+  fail("a nested link to a missing page", (d) => { d.audiences.items[1].links[0].href = "/academy"; }, "audiences.items[1].links[0].href");
+  fail("both hero buttons to the same page", (d) => { d.hero.secondary.href = "/contact/"; }, "same page");
+  fail("two audience lanes with one icon", (d) => { d.audiences.items[1].id = "business"; }, "audiences");
+  fail("a repeated FAQ question", (d) => { d.faq.items.push({ ...d.faq.items[0] }); }, "faq.items");
+  fail("the CCTV band without access control", (d) => {
+    Object.assign(d.security, { kicker: "Security", title: "Cameras that record.", summary: "Training and installation for homes.", buttonLabel: "See more" });
+  }, "access control");
+
+  const allowed = clone();
+  allowed.hero.eyebrow = "Mokola, Ibadan";
+  allowed.hero.primary.href = "/contact/#form";
+  allowed.shop.offers[0].text = "Ages 8 to 16, 3 levels.";
+  if (checkHomeDocument(allowed, routes, tokens).length) {
+    problems.push(`an eyebrow, a slash-and-anchor link and plain numbers were refused: ${checkHomeDocument(allowed, routes, tokens)}`);
   }
-  check("checkHomeHero", problems);
+
+  const facts = Object.fromEntries(tokens.map((t) => [t, `<${t}>`]));
+  if (fillTokens("From {kitFrom}, {unknown}", facts) !== "From <kitFrom>, {unknown}") problems.push("fillTokens filled wrongly");
+  check("checkHomeDocument", problems);
 }
 
 if (failed.length === 0) {

@@ -42,7 +42,7 @@ final class AdminPanelTest extends TestCase
     public function test_every_section_renders_for_an_admin(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home-hero', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
+        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
             $this->get("/admin/{$path}")->assertOk();
         }
         foreach (ContentEntry::query()->get()->unique('collection') as $entry) {
@@ -104,7 +104,7 @@ final class AdminPanelTest extends TestCase
             'practices' => \App\Filament\Resources\Practices\Pages\EditPractice::class,
             'bootcamp-projects' => \App\Filament\Resources\BootcampProjects\Pages\EditBootcampProject::class,
             'security' => \App\Filament\Resources\Security\Pages\EditSecurity::class,
-            'home-hero' => \App\Filament\Resources\HomeHero\Pages\EditHomeHero::class,
+            'home' => \App\Filament\Resources\Home\Pages\EditHome::class,
         ];
         foreach ($pages as $collection => $page) {
             foreach (ContentEntry::query()->inCollection($collection)->get() as $entry) {
@@ -116,25 +116,37 @@ final class AdminPanelTest extends TestCase
     }
 
     /** Clearing the line above the home headline in the form stores no line, not an empty one. */
-    public function test_clearing_the_home_hero_eyebrow_in_the_form_removes_it(): void
+    public function test_clearing_the_home_eyebrow_in_the_form_removes_it(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $hero = ContentEntry::query()->inCollection('home-hero')->firstOrFail();
-        $page = \App\Filament\Resources\HomeHero\Pages\EditHomeHero::class;
+        $home = ContentEntry::query()->inCollection('home')->firstOrFail();
+        $page = \App\Filament\Resources\Home\Pages\EditHome::class;
 
-        Livewire::test($page, ['record' => $hero->getRouteKey()])
-            ->fillForm(['data.eyebrow' => 'Mokola, Ibadan'])
+        Livewire::test($page, ['record' => $home->getRouteKey()])
+            ->fillForm(['data.hero.eyebrow' => 'Mokola, Ibadan', 'data.faq.heading' => 'Things people ask'])
             ->call('save')
             ->assertHasNoFormErrors();
-        $this->assertSame('Mokola, Ibadan', $hero->fresh()->data['eyebrow']);
-        $this->assertSame('Mokola, Ibadan', $this->getJson('/api/v1/content/home-hero')->json('document.eyebrow'));
+        $this->assertSame('Mokola, Ibadan', $home->fresh()->data['hero']['eyebrow']);
+        $this->assertSame('Things people ask', $this->getJson('/api/v1/content/home')->json('document.faq.heading'));
 
-        Livewire::test($page, ['record' => $hero->getRouteKey()])
-            ->fillForm(['data.eyebrow' => '   '])
+        Livewire::test($page, ['record' => $home->getRouteKey()])
+            ->fillForm(['data.hero.eyebrow' => '   '])
             ->call('save')
             ->assertHasNoFormErrors();
-        $this->assertArrayNotHasKey('eyebrow', $hero->fresh()->data);
-        $this->getJson('/api/v1/content/home-hero')->assertJsonMissingPath('document.eyebrow');
+        $this->assertArrayNotHasKey('eyebrow', $home->fresh()->data['hero']);
+        $this->getJson('/api/v1/content/home')->assertJsonMissingPath('document.hero.eyebrow');
+    }
+
+    /** The form lists the tokens an editor may use, from the generated contract. */
+    public function test_the_home_form_shows_the_tokens(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $home = ContentEntry::query()->inCollection('home')->firstOrFail();
+
+        $this->get('/admin/content/home/'.$home->getRouteKey().'/edit')
+            ->assertOk()
+            ->assertSee('{kitFrom}', false)
+            ->assertSee('Who it is for');
     }
 
     public function test_a_refused_save_changes_nothing(): void

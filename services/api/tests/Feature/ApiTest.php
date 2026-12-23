@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\NewsletterSubscriber;
-use App\Models\SiteContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,15 +17,18 @@ final class ApiTest extends TestCase
             ->assertJson(['status' => 'ok', 'service' => 'okhub-api']);
     }
 
-    public function test_returns_home_content_and_impact_metrics(): void
+    /** The old hand-rolled /content/home and /impact endpoints are gone; home is a content document now. */
+    public function test_home_is_the_content_document_and_the_old_endpoints_are_gone(): void
     {
+        $this->artisan('okhub:content-import')->assertSuccessful();
+
         $this->getJson('/api/v1/content/home')
             ->assertOk()
-            ->assertJsonPath('proof.0.label', 'Learners trained');
-
-        $this->getJson('/api/v1/impact')
-            ->assertOk()
-            ->assertJsonCount(4, 'metrics');
+            ->assertJsonPath('collection', 'home')
+            ->assertJsonPath('kind', 'document')
+            ->assertJsonStructure(['document' => ['hero' => ['headline'], 'audiences', 'faq']]);
+        $this->getJson('/api/v1/impact')->assertNotFound();
+        $this->putJson('/api/v1/admin/content/home', ['payload' => []])->assertNotFound();
     }
 
     public function test_validates_and_stores_contact_submissions(): void
@@ -58,33 +60,5 @@ final class ApiTest extends TestCase
         $this->postJson('/api/v1/newsletter', $payload)->assertOk();
 
         $this->assertSame(1, NewsletterSubscriber::where('email', 'reader@example.com')->count());
-    }
-
-    public function test_published_site_content_is_served_and_admin_edits_are_protected(): void
-    {
-        SiteContent::query()->create([
-            'key' => 'home',
-            'payload' => ['headline' => 'Updated from the CMS'],
-            'published' => true,
-        ]);
-
-        $this->getJson('/api/v1/content/home')
-            ->assertOk()
-            ->assertJson(['headline' => 'Updated from the CMS']);
-
-        config(['services.content_admin_token' => 'test-secret-token']);
-
-        $this->putJson('/api/v1/admin/content/home', [
-            'payload' => ['headline' => 'Managed safely'],
-            'published' => true,
-        ])->assertUnauthorized();
-
-        $this->withToken('test-secret-token')
-            ->putJson('/api/v1/admin/content/home', [
-                'payload' => ['headline' => 'Managed safely'],
-                'published' => true,
-            ])
-            ->assertOk()
-            ->assertJsonPath('payload.headline', 'Managed safely');
     }
 }

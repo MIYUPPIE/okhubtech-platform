@@ -38,6 +38,8 @@ import process from "node:process";
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const STATIONS_FILE = "components/office3d/stations.ts";
 const HOME_FILE = "app/page.tsx";
+/** The page and the client component that renders its sections. */
+const HOME_SOURCES = [HOME_FILE, "components/home/HomePage.tsx"];
 
 /**
  * Rendered words the home page must carry with no JavaScript at all.
@@ -229,15 +231,22 @@ export function checkTargets(outDir, stations) {
  * symptom this catches.
  */
 export const UNSOURCED_COMPONENTS = ["DynamicProof", "ImpactSection"];
-/**
- * Also the admin's rules for the "home-hero" document: the content contract
- * (scripts/content/build-contract.mjs) copies this list to the PHP API.
- */
-export const FORBIDDEN = [
+/** Claims the rendered home page must never make. */
+const UNSOURCED_TEXT = [
   { re: /\b\d[\d,]*\+(?![\w])/, why: 'an "N+" figure' },
   { re: /learners trained|students trained|awards? won|\bawards\b|industry partners|jobs enabled|communities impacted/i, why: "an unsourced impact claim" },
 ];
-const UNSOURCED_TEXT = FORBIDDEN;
+
+/**
+ * The rules for the "home" document's copy, before tokens are filled. The
+ * content contract (scripts/content/build-contract.mjs) copies this list to
+ * the PHP API, so every admin save runs it too. On top of the page rules, a
+ * typed price is refused: prices come from {kitFrom} and {nfcFrom}.
+ */
+export const FORBIDDEN = [
+  ...UNSOURCED_TEXT,
+  { re: /(?:₦|\bN)\s?\d[\d,]*/, why: "a typed naira price (use {kitFrom} or {nfcFrom})" },
+];
 const SECURITY_ROUTE = "/services/cctv-surveillance/";
 const SECURITY_TRACKS = ["training", "purchase", "installation"];
 
@@ -269,7 +278,9 @@ export function checkConversion(html, homeSource) {
   // The <h1> must ship in the HTML, not arrive from an API after load:
   // crawlers index the first, and a swapped headline shifts the layout.
   if (/PHP_API_URL|fetch\(/.test(homeSource)) {
-    problems.push(problem(HOME_FILE, "fetches content at runtime; the home page copy must be static"));
+    problems.push(
+      problem(HOME_FILE, "fetches content directly; use getContent and useLiveContent, which check it against the contract and gates"),
+    );
   }
 
   // FAQ structured data must match questions the page actually shows.
@@ -289,30 +300,65 @@ export function checkConversion(html, homeSource) {
 }
 
 /** /studio is a real route as far as the sitemap and the route table know. */
+/** Every string in a value, with its path, e.g. ["faq.items[2].a", "..."]. */
+function strings(value, path = "") {
+  if (typeof value === "string") return [[path, value]];
+  if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}[${i}]`));
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k));
+  }
+  return [];
+}
+
+const pathOf = (href) => href.split("#")[0].replace(/(.)\/$/, "$1");
+
 /**
- * The "home-hero" document from the PHP API, before the build uses it: the
- * same claims rules as the rendered page, and both buttons must open a page
- * the site actually has.
- * @param {{ eyebrow?: string, headline: string, summary: string, primary: {label: string, href: string}, secondary: {label: string, href: string} }} hero
+ * The "home" document (lib/home.ts, or what the PHP API sends) before the
+ * build uses it.
+ * @param {import("../lib/home").HomeContent} doc
  * @param {Set<string>} routes known routes without a trailing slash, e.g. "/contact"
+ * @param {readonly string[]} tokens the names in HOME_TOKENS
  * @returns {string[]}
  */
-export function checkHomeHero(hero, routes) {
+export function checkHomeDocument(doc, routes, tokens) {
   const problems = [];
-  const fields = { eyebrow: hero.eyebrow, headline: hero.headline, summary: hero.summary, "primary.label": hero.primary?.label, "secondary.label": hero.secondary?.label };
-  for (const [field, value] of Object.entries(fields)) {
-    if (typeof value !== "string") continue;
+  const known = new Set(tokens);
+  for (const [path, value] of strings(doc)) {
     for (const { re, why } of FORBIDDEN) {
       const m = value.match(re);
-      if (m) problems.push(`${field}: ${why} ("${m[0]}")`);
+      if (m) problems.push(`${path}: ${why} ("${m[0]}")`);
+    }
+    for (const [, name] of value.matchAll(/\{([^{}]*)\}/g)) {
+      if (!known.has(name)) problems.push(`${path}: {${name}} is not a known value; use one of ${[...known].map((t) => `{${t}}`).join(", ")}`);
+    }
+    if (path.endsWith(".href") || path === "href") {
+      if (!routes.has(pathOf(value))) problems.push(`${path}: ${value} is not a page on the site`);
     }
   }
-  for (const key of ["primary", "secondary"]) {
-    const href = hero[key]?.href ?? "";
-    const path = href.split("#")[0].replace(/(.)\/$/, "$1");
-    if (!routes.has(path)) problems.push(`${key}.href: ${href} is not a page on the site`);
+
+  const dupes = (label, values) => {
+    const seen = new Set();
+    for (const v of values) {
+      if (seen.has(v)) problems.push(`${label}: "${v}" appears twice`);
+      seen.add(v);
+    }
+  };
+  const hero = doc.hero ?? {};
+  if (hero.primary?.href && pathOf(hero.primary.href) === pathOf(hero.secondary?.href ?? "")) {
+    problems.push("hero: both buttons open the same page");
   }
-  if (hero.primary?.href === hero.secondary?.href) problems.push("primary and secondary buttons go to the same page");
+  dupes("audiences", (doc.audiences?.items ?? []).map((a) => a.id));
+  for (const [i, a] of (doc.audiences?.items ?? []).entries()) dupes(`audiences.items[${i}].links`, a.links.map((l) => l.href));
+  dupes("shop.offers", (doc.shop?.offers ?? []).map((o) => o.href));
+  dupes("proof.items", (doc.proof?.items ?? []).map((p) => p.label));
+  dupes("practices.items", (doc.practices?.items ?? []).map((p) => p.href));
+  dupes("faq.items", (doc.faq?.items ?? []).map((f) => f.q));
+  dupes("cta.readFirst", (doc.cta?.readFirst ?? []).map((l) => l.href));
+
+  const band = doc.security ?? {};
+  if (!/access control/i.test([band.kicker, band.title, band.summary, band.buttonLabel].join(" "))) {
+    problems.push('security: the band must say "access control" (it is the service people search for)');
+  }
   return problems;
 }
 
@@ -334,7 +380,9 @@ export function findProblems(root, outDir) {
   if (home === null) {
     return [problem("/", `${join(outDir, "index.html")} does not exist; run next build first`)];
   }
-  const homeSource = readFileSync(join(root, HOME_FILE), "utf8");
+  const homeSource = HOME_SOURCES.filter((f) => existsSync(join(root, f)))
+    .map((f) => readFileSync(join(root, f), "utf8"))
+    .join("\n");
 
   return [
     ...checkHome(home, stations),

@@ -96,4 +96,17 @@ final class ContentRegistry
     {
         return $this->path.'/rules.json';
     }
+
+    /**
+     * The {token} names a document's copy may use (rules.json "tokens",
+     * generated from the site's lib/*.ts). Empty for collections without any.
+     *
+     * @return list<string>
+     */
+    public function tokens(string $name): array
+    {
+        $rules = json_decode((string) file_get_contents($this->rulesPath()), true, 512, JSON_THROW_ON_ERROR);
+
+        return array_values($rules['tokens'][$name] ?? []);
+    }
 }

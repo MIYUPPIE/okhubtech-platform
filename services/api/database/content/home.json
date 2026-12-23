@@ -1,0 +1,291 @@
+{
+  "seo": {
+    "title": "OKHub Technology: Tech Training, CCTV & Robotics in Ibadan",
+    "description": "Tech training, CCTV and access control installation, robotics kits, NFC cards and software from OKHub Technology, Mokola, Ibadan, Nigeria."
+  },
+  "hero": {
+    "headline": "We train people, secure sites and build the technology Nigeria runs on.",
+    "summary": "OKHub Technology installs CCTV and access control, trains technicians, students and teachers, sells tested robotics kits and smart NFC cards, and builds AI, data and web systems for businesses, schools and institutions.",
+    "primary": {
+      "label": "Get a quote",
+      "href": "/contact"
+    },
+    "secondary": {
+      "label": "Start training",
+      "href": "/bootcamp"
+    }
+  },
+  "audiences": {
+    "heading": "What brings you to OKHub?",
+    "items": [
+      {
+        "id": "business",
+        "kicker": "For businesses and estates",
+        "title": "Secure the site. Digitise the work.",
+        "pitch": "Cameras and door access installed and handed over, smart cards for your team, and software built around how you already work.",
+        "links": [
+          {
+            "label": "CCTV & access control",
+            "href": "/services/cctv-surveillance"
+          },
+          {
+            "label": "NFC business cards and tags",
+            "href": "/nfc"
+          },
+          {
+            "label": "Software products",
+            "href": "/products"
+          },
+          {
+            "label": "All services",
+            "href": "/services"
+          }
+        ],
+        "cta": {
+          "label": "Book a survey",
+          "href": "/services/cctv-surveillance#installation"
+        }
+      },
+      {
+        "id": "learners",
+        "kicker": "For learners",
+        "title": "Learn by building real things.",
+        "pitch": "Robotics, AI and security systems taught on working hardware, from first circuit to a finished project you can show.",
+        "links": [
+          {
+            "label": "4IR Bootcamp",
+            "href": "/bootcamp"
+          },
+          {
+            "label": "CCTV and access control courses",
+            "href": "/services/cctv-surveillance#training"
+          },
+          {
+            "label": "Kits to learn at home",
+            "href": "/kits"
+          },
+          {
+            "label": "The build log",
+            "href": "/studio"
+          }
+        ],
+        "cta": {
+          "label": "Join the bootcamp",
+          "href": "/bootcamp"
+        }
+      },
+      {
+        "id": "schools",
+        "kicker": "For schools",
+        "title": "A robotics and AI lab, run by your own teachers.",
+        "pitch": "Teacher training, a JSS1 to SS3 pathway and tested kits, with OKHub alongside your staff until they run it alone.",
+        "links": [
+          {
+            "label": "The schools programme",
+            "href": "/schools"
+          },
+          {
+            "label": "Lab packs",
+            "href": "/schools#lab-packs"
+          },
+          {
+            "label": "Kits catalogue",
+            "href": "/kits"
+          }
+        ],
+        "cta": {
+          "label": "Get a proposal",
+          "href": "/schools"
+        }
+      },
+      {
+        "id": "partners",
+        "kicker": "Partners, funders and talent",
+        "title": "Build with us.",
+        "pitch": "Sponsor a cohort, fund a lab, commission research, or bring a project we can build together.",
+        "links": [
+          {
+            "label": "About OKHub",
+            "href": "/about"
+          },
+          {
+            "label": "Research and prototypes",
+            "href": "/lab"
+          },
+          {
+            "label": "Portfolio",
+            "href": "/portfolio"
+          }
+        ],
+        "cta": {
+          "label": "Talk to us",
+          "href": "/contact"
+        }
+      }
+    ]
+  },
+  "security": {
+    "kicker": "CCTV & Access Control",
+    "title": "Cameras that record what matters. Doors that open for the right people.",
+    "summary": "Training, purchase and installation, for homes, estates, schools, offices, shops and warehouses. Every install is surveyed first and handed over with your staff trained.",
+    "buttonLabel": "See CCTV & access control",
+    "whatsappLabel": "Quote on WhatsApp",
+    "whatsappMessage": "Hello OKHub, I would like a quote for CCTV and access control."
+  },
+  "shop": {
+    "heading": "Order today",
+    "offers": [
+      {
+        "href": "/kits",
+        "kicker": "Robotics kits",
+        "price": "From {kitFrom}",
+        "text": "{kitCount} tested kits with a free tutorial. {kitSupport} Schools save up to {kitTopDiscount}.",
+        "cta": "Shop kits"
+      },
+      {
+        "href": "/nfc",
+        "kicker": "NFC cards and tags",
+        "price": "From {nfcFrom} each",
+        "text": "Tap-to-share business cards, key fobs, stickers and wristbands. Design yours and see the price as you go.",
+        "cta": "Design a card"
+      },
+      {
+        "href": "/services/cctv-surveillance#purchase",
+        "kicker": "Security equipment",
+        "price": "Quoted to your site",
+        "text": "Cameras, recorders, card and fingerprint readers, locks, and backup power, chosen to work together.",
+        "cta": "See equipment"
+      }
+    ],
+    "note": "Kit and card prices are the current catalogue prices; NFC volume pricing applies to larger orders."
+  },
+  "proof": {
+    "items": [
+      {
+        "count": "products",
+        "label": "Products you can use today",
+        "href": "/products"
+      },
+      {
+        "count": "portfolio",
+        "label": "Portfolio projects",
+        "href": "/portfolio"
+      },
+      {
+        "count": "kits",
+        "label": "Tested robotics kits",
+        "href": "/kits"
+      },
+      {
+        "count": "bootcamp",
+        "label": "Builds in the current bootcamp",
+        "href": "/bootcamp"
+      }
+    ]
+  },
+  "office": {
+    "title": "Walk around the office",
+    "intro": "Every station is a door into part of the business. Click one, or take the tour."
+  },
+  "practices": {
+    "heading": "Everything else we build",
+    "buttonLabel": "All services",
+    "items": [
+      {
+        "label": "AI & machine learning",
+        "href": "/services/ai-machine-learning"
+      },
+      {
+        "label": "Data analytics",
+        "href": "/services/data-analytics-science"
+      },
+      {
+        "label": "Web & app development",
+        "href": "/services/web-design-development"
+      },
+      {
+        "label": "Robotics & automation",
+        "href": "/services/robotics-automation"
+      },
+      {
+        "label": "Computer vision",
+        "href": "/services/ai-machine-learning#vision"
+      },
+      {
+        "label": "Drones",
+        "href": "/services/drone-technology"
+      },
+      {
+        "label": "Networking",
+        "href": "/services/networking"
+      },
+      {
+        "label": "Cybersecurity",
+        "href": "/services/cybersecurity"
+      },
+      {
+        "label": "Renewable energy",
+        "href": "/services/renewable-energy"
+      },
+      {
+        "label": "3D design & printing",
+        "href": "/services/3d-technologies"
+      },
+      {
+        "label": "Digital marketing",
+        "href": "/services/digital-marketing"
+      }
+    ]
+  },
+  "reels": {
+    "heading": "What came off the bench lately."
+  },
+  "faq": {
+    "heading": "Questions people ask us",
+    "items": [
+      {
+        "q": "Where is OKHub Technology?",
+        "a": "{location}. Call or WhatsApp {phone}, or email {email}."
+      },
+      {
+        "q": "Do you install CCTV and access control?",
+        "a": "Yes. We survey the site, supply the cameras, recorders, readers and locks, install them, and hand over with every camera view and door tested and your staff trained. Send us the site details for a quote."
+      },
+      {
+        "q": "Can I learn to install CCTV and access control?",
+        "a": "Yes. We run {courses}, taught on working equipment, at our Ibadan base or on your site."
+      },
+      {
+        "q": "What do students build in the 4IR Bootcamp?",
+        "a": "{bootcampBuilds}."
+      },
+      {
+        "q": "Do you deliver robotics kits outside Ibadan?",
+        "a": "Yes. {kitDelivery} {kitPayment}"
+      },
+      {
+        "q": "Do schools get a discount on kits?",
+        "a": "Yes: {kitDiscounts}, counted across the whole order. Schools can also take a full lab pack with teacher training."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Tell us what you need.",
+    "body": "A site to secure, a team to train, a school lab, or a system to build. One inbox, one number, and somebody who answers both.",
+    "readFirst": [
+      {
+        "label": "About OKHub",
+        "href": "/about"
+      },
+      {
+        "label": "the build log",
+        "href": "/studio"
+      },
+      {
+        "label": "the contact page",
+        "href": "/contact"
+      }
+    ],
+    "whatsappLabel": "WhatsApp us"
+  }
+}

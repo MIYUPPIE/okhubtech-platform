@@ -44,12 +44,18 @@ Three promises hold the design together:
 | practices | collection | no (each is a route) | /services/{ai,web,data,robotics} pages |
 | bootcamp-projects | collection | yes | /bootcamp, /studio, /schools |
 | security | document | n/a | /services/cctv-surveillance |
-| home-hero | document | n/a | the top of / (line above the headline, headline, summary, two buttons) |
+| home | document | n/a | the whole of /: hero, lanes, CCTV band, order cards, numbers, office, services, reels heading, FAQ, closing panel, search title |
 
-The home hero's line above the headline is optional: clear the field and
-the page shows no line. Its buttons must open a page the site has; the
-build refuses a hero that links elsewhere or carries a "500+" style figure,
-and keeps the last good copy.
+The home page never takes a typed price or count. Copy writes a token such
+as `From {kitFrom}` and the site fills it from the catalogue; the numbers
+band picks what to count. The tokens are listed under each box in the
+admin and come from `HOME_TOKENS` in `lib/home.ts` (generated into
+`rules.json`). An unknown token, a typed naira price, a "500+" style
+figure or a link to a page the site lacks is refused on save or at build,
+and the build keeps the last good copy. The line above the headline is
+optional: clear the field and the page shows none. The search title and
+description take effect on the next build; everything else also updates
+on the live page within a minute.
 
 Keys (slug or id) are locked after creation: URLs, photos and
 cross-references point at them.

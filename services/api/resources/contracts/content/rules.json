@@ -138,7 +138,7 @@
         "why": "a phone number (import it from lib/contact.ts)"
       }
     ],
-    "home-hero": [
+    "home": [
       {
         "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
         "flags": "",
@@ -148,7 +148,29 @@
         "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
         "flags": "i",
         "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "(?:₦|\\bN)\\s?\\d[\\d,]*",
+        "flags": "",
+        "why": "a typed naira price (use {kitFrom} or {nfcFrom})"
       }
+    ]
+  },
+  "tokens": {
+    "home": [
+      "kitFrom",
+      "kitCount",
+      "kitTopDiscount",
+      "kitDiscounts",
+      "kitSupport",
+      "kitDelivery",
+      "kitPayment",
+      "nfcFrom",
+      "courses",
+      "bootcampBuilds",
+      "location",
+      "phone",
+      "email"
     ]
   }
 }

@@ -65,12 +65,12 @@
       "gate": "security",
       "creatable": false
     },
-    "home-hero": {
+    "home": {
       "kind": "document",
-      "label": "Home page hero",
-      "type": "HomeHeroDocument",
+      "label": "Home page",
+      "type": "HomeDocument",
       "module": "lib/home.ts",
-      "export": "HERO",
+      "export": "HOME",
       "gate": "home",
       "creatable": false
     }

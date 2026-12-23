@@ -1,8 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\AdminContentController;
 use App\Http\Controllers\Api\ContactController;
-use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\Efc\AdminEditionController;
 use App\Http\Controllers\Api\Efc\AdminTeamController;
 use App\Http\Controllers\Api\Efc\BuildController;
@@ -12,7 +10,6 @@ use App\Http\Controllers\Api\Efc\PublicController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Middleware\EfcAuth;
-use App\Http\Middleware\EnsureContentAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -20,8 +17,6 @@ Route::prefix('v1')->group(function (): void {
         'status' => 'ok',
         'service' => 'okhub-api',
     ]));
-    Route::get('/content/home', [ContentController::class, 'home']);
-    Route::get('/impact', [ContentController::class, 'impact']);
 
     // Editable site content, managed in the admin panel at /admin.
     Route::middleware('throttle:240,1')->group(function (): void {
@@ -34,13 +29,6 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('throttle:10,1');
     Route::post('/newsletter', [NewsletterController::class, 'store'])
         ->middleware('throttle:5,1');
-
-    Route::middleware(EnsureContentAdmin::class)
-        ->prefix('admin/content')
-        ->group(function (): void {
-            Route::get('/{key}', [AdminContentController::class, 'show']);
-            Route::put('/{key}', [AdminContentController::class, 'update']);
-        });
 
     /*
     | Engineering Family Challenge. Design: docs/engineering-family-challenge.md

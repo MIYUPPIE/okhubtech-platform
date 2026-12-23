@@ -71,12 +71,13 @@ export async function gateProblems(name, data, root = ROOT, context = {}) {
       for (const slug of context.productSlugs ?? []) routes.add(`/products/${slug}`);
       return checkSecurity({ ...data, SERVICE_TITLE }, routes);
     }
-    case "home-hero": {
-      const { checkHomeHero } = await gate("verify-home.mjs");
+    case "home": {
+      const { checkHomeDocument } = await gate("verify-home.mjs");
       const { knownRoutes } = await gate("verify-lab.mjs");
+      const { HOME_TOKENS } = await import(pathToFileURL(join(root, "lib/home.ts")).href);
       const routes = knownRoutes(root);
       for (const slug of context.productSlugs ?? []) routes.add(`/products/${slug}`);
-      return checkHomeHero(data, routes);
+      return checkHomeDocument(data, routes, Object.keys(HOME_TOKENS));
     }
     default:
       return [];

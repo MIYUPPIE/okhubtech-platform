@@ -106,24 +106,41 @@ final class ContentRulesTest extends TestCase
         $this->assertRefused('practices', function (&$d) { $d['groups'][0]['work'][] = ['kind' => 'product', 'slug' => 'no-such-product']; }, 'does not exist');
     }
 
-    public function test_home_hero_refuses_unsourced_figures_and_bad_buttons(): void
+    public function test_home_page_refuses_unsourced_figures_typed_prices_and_unknown_tokens(): void
     {
-        $this->assertRefused('home-hero', function (&$d) { $d['summary'] .= ' 500+ learners so far.'; }, 'N+');
-        $this->assertRefused('home-hero', function (&$d) { $d['eyebrow'] = 'Awards won across Nigeria'; }, 'impact claim');
-        $this->assertRefused('home-hero', function (&$d) { $d['primary']['href'] = 'https://example.com'; }, 'primary');
-        $this->assertRefused('home-hero', function (&$d) { $d['secondary'] = $d['primary']; }, 'same page');
-        $this->assertRefused('home-hero', function (&$d) { $d['headline'] = 'Hi'; }, 'headline');
+        $this->assertRefused('home', function (&$d) { $d['hero']['summary'] .= ' 500+ learners so far.'; }, 'N+');
+        $this->assertRefused('home', function (&$d) { $d['faq']['items'][0]['a'] = 'We have won awards.'; }, 'impact claim');
+        $this->assertRefused('home', function (&$d) { $d['shop']['offers'][0]['price'] = 'From ₦38,000'; }, 'typed naira price');
+        $this->assertRefused('home', function (&$d) { $d['shop']['offers'][0]['price'] = 'From {kitPrice}'; }, '{kitPrice} is not a known value');
+        $this->assertRefused('home', function (&$d) { $d['hero']['primary']['href'] = 'https://example.com'; }, 'primary');
+        $this->assertRefused('home', function (&$d) { $d['hero']['secondary']['href'] = $d['hero']['primary']['href'].'/'; }, 'same page');
+        $this->assertRefused('home', function (&$d) { $d['hero']['headline'] = 'Hi'; }, 'headline');
     }
 
-    public function test_home_hero_eyebrow_is_optional_and_can_be_set(): void
+    public function test_home_page_keeps_its_structure(): void
     {
-        $hero = $this->entry('home-hero');
-        $this->assertArrayNotHasKey('eyebrow', $hero->data, 'the seed has no line above the headline');
+        $this->assertRefused('home', function (&$d) { $d['audiences']['items'][1]['id'] = 'business'; }, 'audiences');
+        $this->assertRefused('home', function (&$d) { $d['audiences']['items'][] = $d['audiences']['items'][0]; }, 'audiences');
+        $this->assertRefused('home', function (&$d) { $d['proof']['items'][0]['count'] = 'awards'; }, 'count');
+        $this->assertRefused('home', function (&$d) { $d['faq']['items'][] = $d['faq']['items'][0]; }, 'faq.items');
+        $this->assertRefused('home', function (&$d) {
+            $d['security'] = array_merge($d['security'], ['kicker' => 'Security', 'title' => 'Cameras that record.', 'summary' => 'Training and installation for homes.', 'buttonLabel' => 'See more']);
+        }, 'access control');
+        $this->assertRefused('home', function (&$d) { $d['seo']['description'] = str_repeat('Long description. ', 12); }, 'description');
+    }
 
-        $data = $hero->data;
-        $data['eyebrow'] = 'Mokola, Ibadan';
-        $this->content->save('home-hero', $data, $hero);
-        $this->assertSame('Mokola, Ibadan', $hero->fresh()->data['eyebrow']);
+    public function test_home_page_takes_known_tokens_and_an_optional_eyebrow(): void
+    {
+        $home = $this->entry('home');
+        $this->assertArrayNotHasKey('eyebrow', $home->data['hero'], 'the seed has no line above the headline');
+
+        $data = $home->data;
+        $data['hero']['eyebrow'] = 'Mokola, Ibadan';
+        $data['shop']['offers'][0]['price'] = 'Kits from {kitFrom}';
+        $data['faq']['items'][0]['a'] = 'Call {phone} or email {email}.';
+        $this->content->save('home', $data, $home);
+        $this->assertSame('Mokola, Ibadan', $home->fresh()->data['hero']['eyebrow']);
+        $this->assertSame('Kits from {kitFrom}', $home->fresh()->data['shop']['offers'][0]['price']);
     }
 
     public function test_security_page_refuses_prices_brands_and_warranties(): void

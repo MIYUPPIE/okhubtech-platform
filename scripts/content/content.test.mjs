@@ -98,24 +98,42 @@ test("a price on the CCTV page is refused", async () => {
   assert.deepEqual(refused, ["security"]);
 });
 
-test("an admin-edited home hero is used, and a bad one falls back to lib/", async () => {
-  const hero = seed("home-hero");
-  assert.ok(!("eyebrow" in hero), "the seed hero has no line above the headline");
+test("an admin-edited home page is used, and a bad one falls back to lib/", async () => {
+  const home = seed("home");
+  assert.ok(!("eyebrow" in home.hero), "the seed hero has no line above the headline");
 
-  const edited = { ...hero, eyebrow: "Mokola, Ibadan", headline: "We train people and secure sites across Nigeria." };
-  const ok = await sync({ api: "http://api.test", fetcher: stubApi({ "home-hero": edited }), ...quiet });
+  const edited = structuredClone(home);
+  edited.hero.eyebrow = "Mokola, Ibadan";
+  edited.faq.items[0].q = "Where can I find you?";
+  edited.shop.offers[0].price = "Kits from {kitFrom}";
+  const ok = await sync({ api: "http://api.test", fetcher: stubApi({ home: edited }), ...quiet });
   assert.deepEqual(ok.refused, []);
-  assert.deepEqual(ok.snapshot.collections["home-hero"].data, edited);
+  assert.deepEqual(ok.snapshot.collections.home.data, edited);
 
-  for (const [why, bad] of [
-    ["an N+ figure", { ...hero, summary: `${hero.summary} 500+ learners.` }],
-    ["a button to a page the site lacks", { ...hero, primary: { label: "Quote", href: "/quote" } }],
-    ["an external button", { ...hero, secondary: { label: "Shop", href: "https://example.com" } }],
-    ["an empty eyebrow", { ...hero, eyebrow: "" }],
+  const bad = (change) => {
+    const doc = structuredClone(home);
+    change(doc);
+    return doc;
+  };
+  for (const [why, doc] of [
+    ["an N+ figure", bad((d) => { d.hero.summary += " 500+ learners."; })],
+    ["a typed price", bad((d) => { d.shop.offers[0].price = "From \u20a638,000"; })],
+    ["an unknown token", bad((d) => { d.faq.items[0].a = "Call {mobile}."; })],
+    ["a link to a page the site lacks", bad((d) => { d.practices.items[0].href = "/services/quantum"; })],
+    ["an external button", bad((d) => { d.hero.secondary = { label: "Shop", href: "https://example.com" }; })],
+    ["an empty eyebrow", bad((d) => { d.hero.eyebrow = ""; })],
+    ["a fifth audience lane", bad((d) => { d.audiences.items.push({ ...d.audiences.items[0] }); })],
+    ["a proof count the site does not have", bad((d) => { d.proof.items[0].count = "awards"; })],
   ]) {
-    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ "home-hero": bad }), ...quiet });
-    assert.deepEqual(refused, ["home-hero"], why);
+    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ home: doc }), ...quiet });
+    assert.deepEqual(refused, ["home"], why);
   }
+});
+
+test("the API's token list matches the site's", async () => {
+  const rules = JSON.parse(readFileSync(join(ROOT, "services/api/resources/contracts/content/rules.json"), "utf8"));
+  const { HOME_TOKENS } = await import(join(ROOT, "lib/home.ts"));
+  assert.deepEqual(rules.tokens.home, Object.keys(HOME_TOKENS));
 });
 
 test("an empty or mislabelled payload is refused", () => {

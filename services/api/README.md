@@ -25,27 +25,19 @@ touch database/database.sqlite
 DB_CONNECTION=sqlite php artisan migrate
 ```
 
-Set `CORS_ALLOWED_ORIGINS` to the deployed Next.js origins, separated by commas. Set a long random `CONTENT_ADMIN_TOKEN` before enabling the content-management routes.
+Set `CORS_ALLOWED_ORIGINS` to the deployed Next.js origins, separated by commas.
 
-## Dynamic site content
+## Site content
 
-The public endpoints read published records from the `site_content` table and use built-in defaults until records are created:
-
-- `GET /api/v1/content/home` reads the `home` record.
-- `GET /api/v1/impact` reads the `impact` record.
-
-Manage records using `Authorization: Bearer $CONTENT_ADMIN_TOKEN`:
-
-- `GET /api/v1/admin/content/{key}`
-- `PUT /api/v1/admin/content/{key}` with `{"payload": {...}, "published": true}`
-
-Use stable keys such as `home` and `impact`. The API refuses all management requests if the configured token is missing or incorrect.
+Every editable page section, the home page included, is a content
+collection managed in the Filament admin at `/admin` and served by
+`GET /api/v1/content/{collection}`. See
+[docs/content-and-admin.md](docs/content-and-admin.md).
 
 ## API
 
 - `GET /api/v1/health`
-- `GET /api/v1/content/home`
-- `GET /api/v1/impact`
+- `GET /api/v1/content` and `GET /api/v1/content/{collection}`
 - `POST /api/v1/contact`
 - `POST /api/v1/newsletter`
 - `/api/v1/efc/*`: Engineering Family Challenge (below)

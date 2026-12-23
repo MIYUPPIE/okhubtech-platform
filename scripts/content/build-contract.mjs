@@ -45,7 +45,15 @@ const RULE_SOURCES = {
   lab: ["verify-lab.mjs", "FORBIDDEN"],
   security: ["verify-security.mjs", "FORBIDDEN"],
   kits: ["verify-kits.mjs", "BANNED"],
-  "home-hero": ["verify-home.mjs", "FORBIDDEN"],
+  home: ["verify-home.mjs", "FORBIDDEN"],
+};
+
+/**
+ * {token} names a document's copy may use, filled by the site from its data
+ * files. The API refuses any other name in braces.
+ */
+const TOKEN_SOURCES = {
+  home: ["lib/home.ts", "HOME_TOKENS"],
 };
 
 export function readRegistry(root = ROOT) {
@@ -78,7 +86,13 @@ export function buildSchemas(registry, root = ROOT) {
 
 /** Forbidden patterns per collection, copied from the gates that own them. */
 export async function buildRules(registry, root = ROOT) {
-  const rules = { version: registry.version, global: GLOBAL_RULES, collections: {} };
+  const rules = { version: registry.version, global: GLOBAL_RULES, collections: {}, tokens: {} };
+  for (const [name, [file, exportName]] of Object.entries(TOKEN_SOURCES)) {
+    if (!registry.collections[name]) continue;
+    const mod = await import(pathToFileURL(join(root, file)).href);
+    if (!mod[exportName]) throw new Error(`${file} no longer exports ${exportName}`);
+    rules.tokens[name] = Object.keys(mod[exportName]);
+  }
   for (const name of Object.keys(registry.collections)) {
     const source = RULE_SOURCES[name];
     if (!source) {

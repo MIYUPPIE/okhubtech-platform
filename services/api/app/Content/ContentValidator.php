@@ -107,26 +107,61 @@ final class ContentValidator
             'lab' => $this->labRules($data),
             'practices' => $this->practiceRules($data, $keysIn),
             'security' => $this->securityRules($data),
-            'home-hero' => $this->homeHeroRules($data),
+            'home' => $this->homeRules($data),
             'products' => $this->productRules($data),
             default => [],
         };
     }
 
     /**
-     * The site's verify-home gate also checks both buttons open a real page;
-     * that needs the site's route list, so it runs at build time.
+     * The home page document. Mirrors checkHomeDocument in the site's
+     * scripts/verify-home.mjs; whether each link opens a real page needs the
+     * site's route list, so the build checks that.
      *
      * @return list<string>
      */
-    private function homeHeroRules(array $hero): array
+    private function homeRules(array $doc): array
     {
-        $primary = rtrim(explode('#', $hero['primary']['href'])[0], '/');
-        $secondary = rtrim(explode('#', $hero['secondary']['href'])[0], '/');
+        $problems = [];
+        $path = static fn (string $href): string => rtrim(explode('#', $href)[0], '/') ?: '/';
 
-        return $primary === $secondary
-            ? ['secondary.href: both buttons open the same page']
-            : [];
+        if ($path($doc['hero']['primary']['href']) === $path($doc['hero']['secondary']['href'])) {
+            $problems[] = 'hero: both buttons open the same page';
+        }
+
+        $known = $this->rules()['tokens']['home'] ?? [];
+        foreach (self::strings($doc) as $text) {
+            preg_match_all('/\{([^{}]*)\}/', $text, $m);
+            foreach ($m[1] as $name) {
+                if (! in_array($name, $known, true)) {
+                    $problems[] = "{{$name}} is not a known value; use one of {".implode('}, {', $known).'}';
+                }
+            }
+        }
+
+        $dupes = static function (string $label, array $values) use (&$problems): void {
+            foreach (array_count_values(array_map('strval', $values)) as $value => $count) {
+                if ($count > 1) {
+                    $problems[] = "{$label}: \"{$value}\" appears twice";
+                }
+            }
+        };
+        $dupes('audiences', array_column($doc['audiences']['items'], 'id'));
+        foreach ($doc['audiences']['items'] as $i => $lane) {
+            $dupes("audiences.items[{$i}].links", array_column($lane['links'], 'href'));
+        }
+        $dupes('shop.offers', array_column($doc['shop']['offers'], 'href'));
+        $dupes('proof.items', array_column($doc['proof']['items'], 'label'));
+        $dupes('practices.items', array_column($doc['practices']['items'], 'href'));
+        $dupes('faq.items', array_column($doc['faq']['items'], 'q'));
+        $dupes('cta.readFirst', array_column($doc['cta']['readFirst'], 'href'));
+
+        $band = $doc['security'];
+        if (preg_match('/access control/i', implode(' ', [$band['kicker'], $band['title'], $band['summary'], $band['buttonLabel']])) !== 1) {
+            $problems[] = 'security: the band must say "access control"';
+        }
+
+        return array_values(array_unique($problems));
     }
 
     /** @return list<string> */
