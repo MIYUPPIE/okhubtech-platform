@@ -31,6 +31,9 @@ final class ContentApiTest extends TestCase
         $this->assertSame(1, ContentEntry::query()->inCollection('home')->count());
         $this->assertSame(1, ContentEntry::query()->inCollection('portfolio-page')->count());
         $this->assertSame(12, ContentEntry::query()->inCollection('portfolio')->count(), 'the twelve case studies');
+        $this->assertSame(count($this->seedOf('services')), ContentEntry::query()->inCollection('services')->count());
+        $this->assertSame(1, ContentEntry::query()->inCollection('pages')->count());
+        $this->assertSame(1, ContentEntry::query()->inCollection('site')->count());
 
         $before = ContentEntry::query()->sum('revision');
         $this->artisan('okhub:content-import')->assertSuccessful();
@@ -151,5 +154,27 @@ final class ContentApiTest extends TestCase
 
         $items = $this->getJson('/api/v1/content/kits')->json('items');
         $this->assertSame($kit->key, end($items)['slug']);
+    }
+
+    public function test_serves_the_service_pages_about_contact_and_contact_details(): void
+    {
+        $response = $this->getJson('/api/v1/content/services')->assertOk()->assertJsonPath('kind', 'collection');
+        $this->assertSame($this->seedOf('services'), $response->json('items'));
+        $this->assertSame(
+            ['3d-technologies', 'cybersecurity', 'digital-marketing', 'drone-technology', 'networking', 'renewable-energy'],
+            array_column($response->json('items'), 'slug'),
+        );
+
+        $this->getJson('/api/v1/content/pages')
+            ->assertOk()
+            ->assertJsonPath('kind', 'document')
+            ->assertJsonPath('document', $this->seedOf('pages'))
+            ->assertJsonPath('document.contact.cta.href', '{mailto}');
+
+        $this->getJson('/api/v1/content/site')
+            ->assertOk()
+            ->assertJsonPath('kind', 'document')
+            ->assertJsonPath('document', $this->seedOf('site'))
+            ->assertJsonPath('document.phoneE164', '+2349069958990');
     }
 }

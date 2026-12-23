@@ -42,7 +42,7 @@ final class AdminPanelTest extends TestCase
     public function test_every_section_renders_for_an_admin(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'content/portfolio', 'content/portfolio-page', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
+        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'content/portfolio', 'content/portfolio-page', 'content/services', 'content/pages', 'content/site', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
             $this->get("/admin/{$path}")->assertOk();
         }
         foreach (ContentEntry::query()->get()->unique('collection') as $entry) {
@@ -107,6 +107,9 @@ final class AdminPanelTest extends TestCase
             'home' => \App\Filament\Resources\Home\Pages\EditHome::class,
             'portfolio' => \App\Filament\Resources\Portfolio\Pages\EditPortfolio::class,
             'portfolio-page' => \App\Filament\Resources\PortfolioPage\Pages\EditPortfolioPage::class,
+            'services' => \App\Filament\Resources\ServicePages\Pages\EditServicePage::class,
+            'pages' => \App\Filament\Resources\CompanyPages\Pages\EditCompanyPages::class,
+            'site' => \App\Filament\Resources\SiteContact\Pages\EditSiteContact::class,
         ];
         foreach ($pages as $collection => $page) {
             foreach (ContentEntry::query()->inCollection($collection)->get() as $entry) {
@@ -268,5 +271,67 @@ final class AdminPanelTest extends TestCase
         }
 
         return $value;
+    }
+
+    /** Service pages, About and Contact, and contact details: an edit in the form reaches the API; optional parts clear cleanly. */
+    public function test_service_pages_about_contact_and_contact_details_save_from_the_form(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $networking = ContentEntry::query()->inCollection('services')->where('key', 'networking')->firstOrFail();
+        Livewire::test(\App\Filament\Resources\ServicePages\Pages\EditServicePage::class, ['record' => $networking->getRouteKey()])
+            ->fillForm(['data.tagline' => 'Networks that stay up.', 'data.intro' => 'Campus and data centre networks, designed and installed.'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $item = collect($this->getJson('/api/v1/content/services')->json('items'))->firstWhere('slug', 'networking');
+        $this->assertSame('Networks that stay up.', $item['tagline']);
+
+        Livewire::test(\App\Filament\Resources\ServicePages\Pages\EditServicePage::class, ['record' => $networking->getRouteKey()])
+            ->fillForm(['data.intro' => '  '])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertArrayNotHasKey('intro', $networking->fresh()->data, 'a cleared intro is removed, not stored empty');
+
+        $pages = ContentEntry::query()->inCollection('pages')->firstOrFail();
+        Livewire::test(\App\Filament\Resources\CompanyPages\Pages\EditCompanyPages::class, ['record' => $pages->getRouteKey()])
+            ->fillForm(['data.about.title' => 'We build for the problem in front of us.', 'data.contact.form.title' => 'Write to us.'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('We build for the problem in front of us.', $this->getJson('/api/v1/content/pages')->json('document.about.title'));
+        $this->assertSame('Write to us.', $this->getJson('/api/v1/content/pages')->json('document.contact.form.title'));
+
+        $site = ContentEntry::query()->inCollection('site')->firstOrFail();
+        Livewire::test(\App\Filament\Resources\SiteContact\Pages\EditSiteContact::class, ['record' => $site->getRouteKey()])
+            ->fillForm(['data.location' => 'Bodija, Ibadan, Oyo State, Nigeria'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('Bodija, Ibadan, Oyo State, Nigeria', $this->getJson('/api/v1/content/site')->json('document.location'));
+    }
+
+    /** The About and Contact form lists the tokens an editor may use, from the generated contract. */
+    public function test_the_pages_form_shows_the_tokens_and_service_pages_cannot_be_added(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $pages = ContentEntry::query()->inCollection('pages')->firstOrFail();
+
+        $this->get('/admin/content/pages/'.$pages->getRouteKey().'/edit')
+            ->assertOk()
+            ->assertSee('{productCount}', false)
+            ->assertSee('Contact: form and channels');
+        $this->get('/admin/content/services/create')->assertForbidden();
+        $this->get('/admin/content/site/create')->assertForbidden();
+    }
+
+    /** A wrong phone number is refused in the form and nothing is written. */
+    public function test_a_mismatched_phone_number_is_refused(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $site = ContentEntry::query()->inCollection('site')->firstOrFail();
+        $before = $site->data;
+
+        Livewire::test(\App\Filament\Resources\SiteContact\Pages\EditSiteContact::class, ['record' => $site->getRouteKey()])
+            ->fillForm(['data.phoneDisplay' => '+234 800 000 0000'])
+            ->call('save');
+        $this->assertSame($before, $site->fresh()->data);
     }
 }

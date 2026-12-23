@@ -14,6 +14,12 @@
 /** What every practice page (components/PracticePage.tsx) is made of. */
 const PRACTICE_SOURCES = ["lib/practices.ts", "components/PracticePage.tsx", "lib/products.ts"];
 
+/** What the six older service pages (components/services/LegacyServicePage.tsx) are made of. */
+const LEGACY_SERVICE_SOURCES = ["lib/service-pages.ts", "components/services/LegacyServicePage.tsx"];
+
+/** What /about and /contact are made of. */
+const COMPANY_SOURCES = ["lib/pages.ts", "components/company/CompanyPageView.tsx", "lib/contact.ts"];
+
 /** Data files that feed more than one page, keyed by the route they belong to. */
 const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "": ["app/page.tsx", "lib/home.ts", "lib/security.ts", "lib/kits.ts", "lib/nfc.ts", "lib/products.ts"],
@@ -29,6 +35,14 @@ const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "/services/web-design-development": PRACTICE_SOURCES,
   "/services/data-analytics-science": PRACTICE_SOURCES,
   "/services/robotics-automation": PRACTICE_SOURCES,
+  "/services/3d-technologies": LEGACY_SERVICE_SOURCES,
+  "/services/cybersecurity": LEGACY_SERVICE_SOURCES,
+  "/services/digital-marketing": LEGACY_SERVICE_SOURCES,
+  "/services/drone-technology": LEGACY_SERVICE_SOURCES,
+  "/services/networking": LEGACY_SERVICE_SOURCES,
+  "/services/renewable-energy": LEGACY_SERVICE_SOURCES,
+  "/about": COMPANY_SOURCES,
+  "/contact": COMPANY_SOURCES,
 };
 
 /** Top-level routes rendered by the shared app/[page]/page.tsx template. */

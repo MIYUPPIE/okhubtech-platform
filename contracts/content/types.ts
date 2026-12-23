@@ -9,13 +9,16 @@
  */
 
 import type { BootcampProject } from "../../lib/bootcamp";
+import type { SiteContact } from "../../lib/contact";
 import type { HomeContent } from "../../lib/home";
 import type { Kit } from "../../lib/kits";
 import type { LabItem } from "../../lib/lab";
 import type { PortfolioItem, PortfolioPageContent } from "../../lib/portfolio";
 import type { Practice } from "../../lib/practices";
+import type { CompanyPages } from "../../lib/pages";
 import type { Product } from "../../lib/products";
 import type { SecurityContent } from "../../lib/security";
+import type { ServicePage } from "../../lib/service-pages";
 
 export type ProductsItem = Product;
 export type KitsItem = Kit;
@@ -26,3 +29,6 @@ export type SecurityDocument = SecurityContent;
 export type HomeDocument = HomeContent;
 export type PortfolioEntry = PortfolioItem;
 export type PortfolioPageDocument = PortfolioPageContent;
+export type ServicePagesItem = ServicePage;
+export type CompanyPagesDocument = CompanyPages;
+export type SiteDocument = SiteContact;

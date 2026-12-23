@@ -15,13 +15,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
+import { CONTACT_DEFAULTS } from "@/lib/contact";
 import { HOME } from "@/lib/home";
 import { KITS } from "@/lib/kits";
 import { LAB } from "@/lib/lab";
 import { PORTFOLIO, PORTFOLIO_PAGE } from "@/lib/portfolio";
 import { PRACTICES } from "@/lib/practices";
+import { PAGES } from "@/lib/pages";
 import { PRODUCTS } from "@/lib/products";
 import { SECURITY_CONTENT } from "@/lib/security";
+import { SERVICE_PAGES } from "@/lib/service-pages";
 
 import type { ContentMap, ContentName, Loaded } from "./types";
 
@@ -37,6 +40,9 @@ export const LOCAL: ContentMap = {
   home: HOME,
   portfolio: PORTFOLIO,
   "portfolio-page": PORTFOLIO_PAGE,
+  services: SERVICE_PAGES,
+  pages: PAGES,
+  site: CONTACT_DEFAULTS,
 };
 
 type Snapshot = {

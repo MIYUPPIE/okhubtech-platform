@@ -15,4 +15,7 @@ export const validators = {
   home: generated.validate_home,
   portfolio: generated.validate_portfolio,
   "portfolio-page": generated.validate_portfolio_page,
+  services: generated.validate_services,
+  pages: generated.validate_pages,
+  site: generated.validate_site,
 };

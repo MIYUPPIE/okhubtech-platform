@@ -284,4 +284,75 @@ final class ContentRulesTest extends TestCase
         ]]]]);
         $this->assertSame([['kind' => 'product', 'slug' => 'oics']], $work['groups'][0]['work']);
     }
+
+    public function test_service_pages_refuse_unsourced_claims_typed_contacts_and_external_note_links(): void
+    {
+        $this->assertRefused('services', function (&$d) { $d['tagline'] = 'Trusted by 200+ clients.'; }, 'N+', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['offers'][] = 'Award-winning installs, 3 awards so far'; }, 'impact claim', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['offers'][0] = 'Call 08012345678 for a survey'; }, 'typed phone number', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['offers'][0] = 'Mail sales@example.com'; }, 'typed email address', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['notes'][1]['body'] = 'Read [our blog](https://example.com).'; }, 'must link to a page on this site', '3d-technologies');
+        $this->assertRefused('services', function (&$d) { $d['offers'][] = $d['offers'][0]; }, 'appears twice', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['icon'] = 'rocket'; }, 'icon', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['description'] = 'Too short.'; }, 'description', 'networking');
+        $this->assertRefused('services', function (&$d) { $d['tagline'] = "Networks \u{2014} reliable."; }, 'em dash', 'networking');
+    }
+
+    public function test_service_pages_take_inline_links_and_optional_parts(): void
+    {
+        $page = $this->entry('services', 'cybersecurity');
+        $data = $page->data;
+        $data['intro'] = 'Security reviews for platforms that cannot go down.';
+        $data['notes'] = [['title' => 'Get started', 'body' => 'Tell us about your platform: [contact us](/contact).']];
+        $this->content->save('services', $data, $page);
+        $this->assertSame('Tell us about your platform: [contact us](/contact).', $page->fresh()->data['notes'][0]['body']);
+    }
+
+    public function test_company_pages_refuse_typed_figures_contacts_unknown_tokens_and_bad_links(): void
+    {
+        $this->assertRefused('pages', function (&$d) { $d['about']['highlights'][0]['value'] = '500+'; }, 'N+');
+        $this->assertRefused('pages', function (&$d) { $d['about']['story']['body'] .= ' We have trained 1,000 learners trained.'; }, 'impact claim');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['highlights'][0]['value'] = '+2349069958990'; }, 'typed phone number');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['channels'][0]['detail'] = 'info@okhubtech.com'; }, 'typed email address');
+        $this->assertRefused('pages', function (&$d) { $d['about']['highlights'][0]['value'] = '{kitCount}'; }, '{kitCount} is not a known value');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['description'] = 'Write to us any time at {mailto} please.'; }, 'is a link');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['cta']['href'] = 'https://example.com'; }, 'href');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['cta']['href'] = '{email}'; }, 'href');
+        $this->assertRefused('pages', function (&$d) { $d['about']['secondaryCta']['href'] = $d['about']['cta']['href']; }, 'same link');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['channels'][] = $d['contact']['channels'][0]; }, 'contact.channels');
+        $this->assertRefused('pages', function (&$d) { $d['contact']['form']['options'][0]['value'] = 'SPAM'; }, 'value');
+        $this->assertRefused('pages', function (&$d) { $d['about']['seo']['description'] = 'Short.'; }, 'description');
+    }
+
+    public function test_company_pages_take_known_tokens_and_contact_links(): void
+    {
+        $pages = $this->entry('pages');
+        $data = $pages->data;
+        $data['about']['description'] = 'We have shipped {productCount} products across {sectors}. Write to {email}.';
+        $data['about']['secondaryCta'] = ['label' => 'WhatsApp us', 'href' => '{whatsapp}'];
+        $this->content->save('pages', $data, $pages);
+        $this->assertSame('{whatsapp}', $pages->fresh()->data['about']['secondaryCta']['href']);
+    }
+
+    public function test_contact_details_refuse_a_mismatched_or_retired_number_and_a_dead_domain(): void
+    {
+        $this->assertRefused('site', function (&$d) { $d['phoneDisplay'] = '+234 906 995 8991'; }, 'not the same number');
+        $this->assertRefused('site', function (&$d) { $d['phoneE164'] = '09069958990'; }, 'phoneE164');
+        $this->assertRefused('site', function (&$d) { $d['email'] = 'hello@okhub.tech'; }, 'okhub.tech');
+        $this->assertRefused('site', function (&$d) { $d['phoneE164'] = '+2348081130222'; $d['phoneDisplay'] = '+234 808 113 0222'; }, 'retired');
+        $this->assertRefused('site', function (&$d) { $d['facebook'] = 'https://www.facebook.com/'; }, 'facebook');
+        $this->assertRefused('site', function (&$d) { $d['bank']['accountNumber'] = '12345'; }, 'accountNumber');
+        $this->assertRefused('site', function (&$d) { $d['email'] = 'not an email'; }, 'email');
+    }
+
+    public function test_contact_details_can_change(): void
+    {
+        $site = $this->entry('site');
+        $data = $site->data;
+        $data['email'] = 'hello@okhubtech.com';
+        $data['phoneE164'] = '+2348000000001';
+        $data['phoneDisplay'] = '+234 800 000 0001';
+        $this->content->save('site', $data, $site);
+        $this->assertSame('+2348000000001', $site->fresh()->data['phoneE164']);
+    }
 }

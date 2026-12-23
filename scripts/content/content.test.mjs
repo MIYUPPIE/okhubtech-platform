@@ -203,3 +203,68 @@ test("an empty or mislabelled payload is refused", () => {
   assert.ok(readPayload("kits", "collection", { collection: "lab", version: "x", items: seed("kits") }).problems.length);
   assert.ok(readPayload("security", "document", { collection: "security", version: "x", document: null }).problems.length);
 });
+
+test("admin-edited service pages, About/Contact and contact details are used, and bad ones fall back to lib/", async () => {
+  const services = seed("services");
+  const pages = seed("pages");
+  const site = seed("site");
+
+  const editedServices = structuredClone(services);
+  editedServices.find((p) => p.slug === "networking").tagline = "Networks that stay up.";
+  const editedPages = structuredClone(pages);
+  editedPages.about.title = "We build for the problem in front of us.";
+  editedPages.contact.highlights[0].caption = "Call {phone} or message us on WhatsApp.";
+  const editedSite = { ...structuredClone(site), location: "Bodija, Ibadan, Oyo State, Nigeria" };
+  const ok = await sync({
+    api: "http://api.test",
+    fetcher: stubApi({ services: editedServices, pages: editedPages, site: editedSite }),
+    ...quiet,
+  });
+  assert.deepEqual(ok.refused, []);
+  assert.deepEqual(ok.snapshot.collections.services.data, editedServices);
+  assert.deepEqual(ok.snapshot.collections.pages.data, editedPages);
+  assert.deepEqual(ok.snapshot.collections.site.data, editedSite);
+
+  const bad = (data, change) => {
+    const copy = structuredClone(data);
+    change(copy);
+    return copy;
+  };
+  for (const [name, why, data] of [
+    ["services", "an N+ figure", bad(services, (d) => { d[0].tagline = "Trusted by 200+ clients."; })],
+    ["services", "a note linking a page the site lacks", bad(services, (d) => { d[0].notes[1].body = "See [our blog](/blog)."; })],
+    ["services", "a missing service page", services.slice(1)],
+    ["services", "a page with no route", bad(services, (d) => { d.push({ ...d[1], slug: "quantum" }); })],
+    ["pages", "a typed phone number", bad(pages, (d) => { d.contact.highlights[0].value = "+2349069958990"; })],
+    ["pages", "an unknown token", bad(pages, (d) => { d.about.highlights[0].value = "{kitCount}"; })],
+    ["pages", "a link to a page the site lacks", bad(pages, (d) => { d.contact.resources[0].href = "/careers"; })],
+    ["pages", "a missing file", bad(pages, (d) => { d.about.resources[0].href = "/media/docs/missing.pdf"; })],
+    ["pages", "a photo that is not on disk", bad(pages, (d) => { d.about.photo.src = "/media/none.webp"; })],
+    ["pages", "an impact claim", bad(pages, (d) => { d.about.story.body += " Our awards speak for us."; })],
+    ["site", "a display number that is not the dialled one", bad(site, (d) => { d.phoneDisplay = "+234 906 995 8991"; })],
+    ["site", "the dead okhub.tech domain", bad(site, (d) => { d.email = "hello@okhub.tech"; })],
+    ["site", "a malformed number", bad(site, (d) => { d.phoneE164 = "0906 995 8990"; })],
+  ]) {
+    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ [name]: data }), ...quiet });
+    assert.deepEqual(refused, [name], why);
+  }
+});
+
+test("the API's page token list matches the site's", async () => {
+  const rules = JSON.parse(readFileSync(join(ROOT, "services/api/resources/contracts/content/rules.json"), "utf8"));
+  const { PAGE_TOKENS } = await import(join(ROOT, "lib/pages.ts"));
+  assert.deepEqual(rules.tokens.pages, Object.keys(PAGE_TOKENS));
+});
+
+test("the build applies the admin's contact details only when the whole copy is there", async () => {
+  const { applySiteContact, CONTACT_DEFAULTS } = await import(join(ROOT, "lib/contact.ts"));
+  const site = seed("site");
+  assert.deepEqual(site, JSON.parse(JSON.stringify(CONTACT_DEFAULTS)), "the API seed is lib/contact.ts");
+  const edited = { ...site, email: "hello@okhubtech.com" };
+  assert.equal(applySiteContact(JSON.stringify(edited), CONTACT_DEFAULTS).email, "hello@okhubtech.com");
+  assert.equal(applySiteContact(undefined, CONTACT_DEFAULTS), CONTACT_DEFAULTS);
+  assert.equal(applySiteContact("", CONTACT_DEFAULTS), CONTACT_DEFAULTS);
+  assert.equal(applySiteContact("{not json", CONTACT_DEFAULTS), CONTACT_DEFAULTS);
+  assert.equal(applySiteContact(JSON.stringify({ ...site, phoneE164: "" }), CONTACT_DEFAULTS), CONTACT_DEFAULTS);
+  assert.equal(applySiteContact(JSON.stringify({ ...site, bank: {} }), CONTACT_DEFAULTS), CONTACT_DEFAULTS);
+});

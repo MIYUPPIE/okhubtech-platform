@@ -98,9 +98,20 @@ export function stripComments(src) {
 /** Pull the canonical values out of lib/contact.ts without executing TypeScript. */
 export function readSourceOfTruth(root) {
   const src = readFileSync(join(root, SOURCE_OF_TRUTH), "utf8");
+  // Either a literal export (export const EMAIL = "...") or, since the admin
+  // can edit them, a field of CONTACT_DEFAULTS (email: "...").
+  const FIELDS = {
+    EMAIL: "email",
+    FACEBOOK: "facebook",
+    INSTAGRAM: "instagram",
+    PHONE_E164: "phoneE164",
+    PHONE_DISPLAY: "phoneDisplay",
+    LOCATION: "location",
+    LOCATION_SHORT: "locationShort",
+  };
   const value = (name) => {
-    const m = src.match(new RegExp(`export const ${name} = "([^"]+)"`));
-    if (!m) throw new Error(`${SOURCE_OF_TRUTH} is missing "export const ${name}"`);
+    const m = src.match(new RegExp(`export const ${name} = "([^"]+)"`)) ?? src.match(new RegExp(`\\b${FIELDS[name]}: "([^"]+)"`));
+    if (!m) throw new Error(`${SOURCE_OF_TRUTH} is missing "export const ${name}" (or CONTACT_DEFAULTS.${FIELDS[name]})`);
     return m[1];
   };
   const bankField = (name) => {

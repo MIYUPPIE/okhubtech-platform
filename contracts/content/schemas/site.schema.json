@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SiteContact",
+  "definitions": {
+    "SiteContact": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "The only monitored inbox.",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$"
+        },
+        "phoneE164": {
+          "type": "string",
+          "description": "Dialable form, E.164, e.g. +2349069958990. Used for tel: and as the WhatsApp identity.",
+          "pattern": "^\\+[1-9]\\d{7,14}$"
+        },
+        "phoneDisplay": {
+          "type": "string",
+          "description": "The same number grouped for reading. Display only, never in a link.",
+          "pattern": "^\\+?[\\d ]{8,20}$"
+        },
+        "location": {
+          "type": "string",
+          "description": "Where OKHub operates from, in full.",
+          "minLength": 5
+        },
+        "locationShort": {
+          "type": "string",
+          "description": "Short form for tight spaces (footer, cards).",
+          "minLength": 2
+        },
+        "facebook": {
+          "type": "string",
+          "pattern": "^https://www\\.facebook\\.com/[A-Za-z0-9.]+$"
+        },
+        "instagram": {
+          "type": "string",
+          "pattern": "^https://www\\.instagram\\.com/[A-Za-z0-9._]+$"
+        },
+        "bank": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 2
+            },
+            "accountName": {
+              "type": "string",
+              "minLength": 2
+            },
+            "accountNumber": {
+              "type": "string",
+              "description": "NUBAN, ten digits.",
+              "pattern": "^\\d{10}$"
+            }
+          },
+          "required": [
+            "name",
+            "accountName",
+            "accountNumber"
+          ],
+          "additionalProperties": false,
+          "description": "Bank transfer details for course fees and invoices.\n\nPublic by design: an account name, bank and account number are what you hand out to *receive* money, not credentials. Nothing here authorises a debit. Keep the account name exact: payers match it before they send."
+        }
+      },
+      "required": [
+        "email",
+        "phoneE164",
+        "phoneDisplay",
+        "location",
+        "locationShort",
+        "facebook",
+        "instagram",
+        "bank"
+      ],
+      "additionalProperties": false,
+      "description": "The contact details as one document, \"site\", that the admin edits under Site content > Contact details. They change rarely and are read by client components, JSON-LD and the NFC order PDF alike, so they are applied at BUILD time, not refreshed in the browser:\n\n  scripts/content/sync-content.mjs checks the API's copy against the   contract and scripts/verify-pages.mjs (checkSiteContact) and writes what   passed to .content/snapshot.json; next.config.ts hands that to the build   as OKHUB_SITE_CONTACT; this file applies it. With no API, a refused copy   or no build at all (tests, tsc, Node gates) the defaults below are used.\n\nEither way this file stays the one place the code reads a contact detail from, and CONTACT_DEFAULTS stays the only place one is typed."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/site.schema.json",
+  "title": "Contact details"
+}

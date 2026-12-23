@@ -9,3 +9,6 @@ export declare const validate_security: Validator;
 export declare const validate_home: Validator;
 export declare const validate_portfolio: Validator;
 export declare const validate_portfolio_page: Validator;
+export declare const validate_services: Validator;
+export declare const validate_pages: Validator;
+export declare const validate_site: Validator;

@@ -1,35 +1,25 @@
 import type { Metadata } from "next";
-import { Network } from "lucide-react";
 
-import LegacyServicePage from "@/components/services/LegacyServicePage";
+import LegacyServiceLive from "@/components/services/LegacyServiceLive";
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { servicePageBySlug } from "@/lib/service-pages";
 
-const DESCRIPTION =
-  "Reliable connectivity: custom networks for campuses and data centres, and secure comms for mission-critical work.";
+// The admin's copy from the build snapshot when it has this page, else the
+// copy in lib/service-pages.ts. The page body refreshes it again after load.
+const services = getContent("services");
+const fallback = servicePageBySlug("networking");
+const service = services.data.find((s) => s.slug === fallback.slug) ?? fallback;
 
 export const metadata: Metadata = pageMetadata({
-  path: "/services/networking",
-  title: "Networking",
-  description: DESCRIPTION,
+  path: `/services/${service.slug}`,
+  title: service.title,
+  description: service.description,
   ogSlug: "services",
-  ogAlt: "Networking at OKHub",
+  ogAlt: `${service.title} at OKHub`,
 });
 
-/** Copy as the page has always carried it; layout in components/services/LegacyServicePage.tsx. */
+/** Copy in lib/service-pages.ts and the admin ("services"); layout in components/services/LegacyServicePage.tsx. */
 export default function NetworkingPage() {
-  return (
-    <LegacyServicePage
-      service={{
-        title: "Networking",
-        path: "/services/networking",
-        description: DESCRIPTION,
-        tagline: "Reliable connectivity.",
-        icon: Network,
-        offers: [
-          "Custom networks for campuses + data centers",
-          "Secure comms enabling mission-critical work",
-        ],
-      }}
-    />
-  );
+  return <LegacyServiceLive slug={service.slug} initial={services} fallback={service} />;
 }
