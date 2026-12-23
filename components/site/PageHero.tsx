@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * The top of every inner page, in the Industrial clarity direction: no box,
- * no glow. An eyebrow, one large h1 on a 12-column grid, an intro and the
+ * no glow. An optional eyebrow, one large h1 on a 12-column grid, an intro and the
  * page's calls to action, closed by a hairline rule. Pass `aside` for a
  * picture, video or panel on the right.
  */
@@ -14,7 +14,7 @@ export default function PageHero({
   aside,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   intro?: ReactNode;
   actions?: ReactNode;
@@ -25,8 +25,10 @@ export default function PageHero({
     <section className="container-default pt-14 sm:pt-20">
       <div className="grid gap-x-6 gap-y-12 border-b border-[#d6d6d1] pb-16 sm:pb-20 lg:grid-cols-12 dark:border-white/10">
         <div className={aside ? "lg:col-span-7" : "lg:col-span-10"}>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{eyebrow}</p>
-          <h1 className="mt-5 font-display text-[clamp(2.6rem,5.4vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#0e0e0e] dark:text-white">
+          {eyebrow !== undefined && (
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{eyebrow}</p>
+          )}
+          <h1 className="font-display text-[clamp(2.6rem,5.4vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#0e0e0e] dark:text-white">
             {title}
           </h1>
           {intro !== undefined && (

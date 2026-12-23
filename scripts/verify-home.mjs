@@ -232,6 +232,8 @@ export const UNSOURCED_COMPONENTS = ["DynamicProof", "ImpactSection"];
 const UNSOURCED_TEXT = [
   { re: /\b\d[\d,]*\+(?![\w])/, why: 'an "N+" figure' },
   { re: /learners trained|students trained|awards? won|\bawards\b|industry partners|jobs enabled|communities impacted/i, why: "an unsourced impact claim" },
+  // Removed from the hero at the owner's request on 2026-12-23.
+  { re: /kits delivered across nigeria/i, why: "the removed hero line" },
 ];
 const SECURITY_ROUTE = "/services/cctv-surveillance/";
 const SECURITY_TRACKS = ["training", "purchase", "installation"];

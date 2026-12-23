@@ -37,7 +37,6 @@ export const HOME_DESCRIPTION =
   "Tech training, CCTV and access control installation, robotics kits, NFC cards and software from OKHub Technology, Mokola, Ibadan, Nigeria.";
 
 export const HERO = {
-  eyebrow: "Based in Mokola, Ibadan. Kits delivered across Nigeria.",
   headline: "We train people, secure sites and build the technology Nigeria runs on.",
   summary:
     "OKHub Technology installs CCTV and access control, trains technicians, students and teachers, sells tested robotics kits and smart NFC cards, and builds AI, data and web systems for businesses, schools and institutions.",

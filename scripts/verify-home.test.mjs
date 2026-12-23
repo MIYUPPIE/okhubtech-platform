@@ -169,6 +169,7 @@ const goodHome = () => {
   fail("no phone link", sells.replace("tel:+2340000000000", "/contact/"));
   fail("an N+ figure", sells.replace("<p>29 products", "<p>500+ learners"));
   fail("an N+ figure with a comma", sells.replace("<p>29 products", "<p>5,200+ jobs"));
+  fail("the removed hero line", sells.replace("<p>29 products", "<p>Based in Mokola, Ibadan. Kits delivered across Nigeria.</p><p>29 products"));
   fail("an awards claim", sells.replace("<p>29 products", "<p>15 Awards"));
   fail("the impact strip re-imported", sells, `${source}\nimport DynamicProof from "@/components/DynamicProof";`);
   fail("the old impact section re-imported", sells, `${source}\nimport ImpactSection from "x";`);

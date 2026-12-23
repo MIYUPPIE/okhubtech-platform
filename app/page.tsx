@@ -150,7 +150,6 @@ export default function Home() {
 
       {/* ---------------------------------------------------------------- hero */}
       <PageHero
-        eyebrow={HERO.eyebrow}
         title={HERO.headline}
         intro={HERO.summary}
         actions={
