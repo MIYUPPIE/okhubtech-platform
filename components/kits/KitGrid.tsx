@@ -3,15 +3,12 @@
 import Image from "next/image";
 import { MessageCircle, Package } from "lucide-react";
 
+import LeadButton from "@/components/leads/LeadButton";
 import SpotlightCard from "@/components/site/SpotlightCard";
-import { whatsappLink } from "@/lib/contact";
 import { naira, type Kit } from "@/lib/kits";
 
 import { kitPhoto } from "./kit-photo";
 import { useKits } from "./LiveKits";
-
-const orderMessage = (kit: Kit) =>
-  `Hello OKHub, I would like to order the ${kit.name} kit (${naira(kit.price)}).`;
 
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55";
 
@@ -49,6 +46,7 @@ function KitPhoto({ kit, priority, sizes }: { kit: Kit; priority: boolean; sizes
 }
 
 function KitDetails({ kit }: { kit: Kit }) {
+  const kits = useKits();
   const saving = kit.listPrice - kit.price;
   return (
     <div className="flex flex-1 flex-col">
@@ -105,14 +103,10 @@ function KitDetails({ kit }: { kit: Kit }) {
           Schools: {kit.level}. Robotics for Everyone, chapter{kit.chapters.length > 1 ? "s" : ""}{" "}
           {kit.chapters.join(", ")}.
         </p>
-        <a
-          href={whatsappLink(orderMessage(kit))}
-          target="_blank"
-          rel="noreferrer"
-          className="btn-secondary mt-5 w-full justify-center"
-        >
+        {/* Records the order in the admin, then opens WhatsApp with the reference. */}
+        <LeadButton kind="kit_order" kits={kits} prefill={{ items: [{ slug: kit.slug, qty: 1 }] }} className="btn-secondary mt-5 w-full justify-center">
           <MessageCircle className="h-4 w-4" /> Order on WhatsApp
-        </a>
+        </LeadButton>
       </div>
     </div>
   );

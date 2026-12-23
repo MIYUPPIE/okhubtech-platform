@@ -19,6 +19,28 @@ return [
     'notify_email' => env('OKHUB_NOTIFY_EMAIL', 'info@okhubtech.com'),
 
     /*
+    | Where a new order or enquiry (a lead) is announced. Falls back to the
+    | contact address. Leave both empty to only store leads.
+    */
+    'leads_email' => env('OKHUB_LEADS_EMAIL', env('OKHUB_NOTIFY_EMAIL', 'info@okhubtech.com')),
+
+    /*
+    | The lead contract: fields and limits of POST /api/v1/leads. A copy of
+    | the site's contracts/leads/; scripts/verify-leads.mjs keeps them equal.
+    */
+    'leads_contract_path' => env('LEADS_CONTRACT_PATH', resource_path('contracts/leads/lead.schema.json')),
+
+    /*
+    | The school discount on kit orders, counted across the whole order,
+    | largest tier first. Mirrors DISCOUNT_TIERS in the site's lib/kits.ts;
+    | scripts/verify-leads.mjs fails the site build if they differ.
+    */
+    'kit_discount_tiers' => [
+        ['min_qty' => 10, 'rate' => 0.1],
+        ['min_qty' => 5, 'rate' => 0.05],
+    ],
+
+    /*
     | The public site, for links in emails and the admin.
     */
     'site_url' => rtrim((string) env('OKHUB_SITE_URL', 'https://okhubtech.com'), '/'),

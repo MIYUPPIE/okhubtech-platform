@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Content\ContentRegistry;
+use App\Leads\LeadContract;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
@@ -13,6 +14,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ContentRegistry::class, fn (): ContentRegistry => ContentRegistry::default());
+        $this->app->singleton(LeadContract::class, fn (): LeadContract => new LeadContract);
     }
 
     public function boot(): void

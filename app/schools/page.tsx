@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
+import LeadButton from "@/components/leads/LeadButton";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
@@ -13,7 +14,7 @@ import { PathwayTimeline, ToolStrip } from "@/components/schools/Pathway";
 import { MilestoneSteps, ProvidesColumns } from "@/components/schools/Roles";
 import { HandoverSteps, TrackGrid, TrainingOptions } from "@/components/schools/Training";
 import { body, rowNumber, rowTitle, subheading } from "@/components/schools/styles";
-import { EMAIL, whatsappLink } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { SECONDARY_CLIPS } from "@/lib/media";
 import { PARTS } from "@/lib/schools";
@@ -41,9 +42,6 @@ const kitNames = Object.fromEntries(kits.data.map((k) => [k.slug, k.name]));
 
 const PROPOSAL_SUBJECT = "Secondary school robotics partnership";
 const proposalMail = `mailto:${EMAIL}?subject=${encodeURIComponent(PROPOSAL_SUBJECT)}`;
-const proposalWhatsapp = whatsappLink(
-  "Hello OKHub, I would like a proposal for the secondary school robotics partnership.",
-);
 
 /** Each of the three parts and the section that covers it. */
 const PART_LINKS: Record<number, { href: string }> = {
@@ -78,11 +76,11 @@ export default function SchoolsPage() {
         }
         actions={
           <>
-            <a href={proposalMail} className="btn-primary">
-              <Mail className="h-4 w-4" /> Request a proposal
-            </a>
-            <a href={proposalWhatsapp} target="_blank" rel="noreferrer" className="btn-secondary">
-              <MessageCircle className="h-4 w-4" /> WhatsApp us
+            <LeadButton kind="school_proposal" className="btn-primary">
+              <MessageCircle className="h-4 w-4" /> Request a proposal
+            </LeadButton>
+            <a href={proposalMail} className="btn-secondary">
+              <Mail className="h-4 w-4" /> Email us
             </a>
           </>
         }
@@ -256,11 +254,11 @@ export default function SchoolsPage() {
         body="Tell us your class sizes, how many teachers you can release, and when you want to start. We will come back with a plan, a timetable and a quote."
         actions={
           <>
-            <a href={proposalMail} className="btn-primary">
+            <LeadButton kind="school_proposal" className="btn-primary">
+              <MessageCircle className="h-4 w-4" /> Request a proposal
+            </LeadButton>
+            <a href={proposalMail} className="btn-secondary">
               <Mail className="h-4 w-4" /> {EMAIL}
-            </a>
-            <a href={proposalWhatsapp} target="_blank" rel="noreferrer" className="btn-secondary">
-              <MessageCircle className="h-4 w-4" /> WhatsApp us
             </a>
             <Link href="/kits" className="btn-secondary">
               See the kits

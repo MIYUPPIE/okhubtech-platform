@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Efc\BuildController;
 use App\Http\Controllers\Api\Efc\JudgeController;
 use App\Http\Controllers\Api\Efc\ParticipantController;
 use App\Http\Controllers\Api\Efc\PublicController;
+use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\NfcOrderController;
 use App\Http\Controllers\Api\PublicContentController;
@@ -32,6 +33,9 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('throttle:5,1');
     // NFC card orders (multipart, PDF up to 8 MB). Contract: NfcOrderController.
     Route::post('/nfc-orders', [NfcOrderController::class, 'store'])
+        ->middleware('throttle:10,1');
+    // Orders and enquiries. Contract: contracts/leads/lead.schema.json.
+    Route::post('/leads', [LeadController::class, 'store'])
         ->middleware('throttle:10,1');
 
     /*

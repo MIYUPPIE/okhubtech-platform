@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://okhubtech.com/contracts/leads/lead.schema.json",
+  "title": "Lead",
+  "description": "An order or enquiry posted to POST /api/v1/leads. Hand-written source of truth: the Laravel rules are generated from it (App\\Leads\\LeadContract), lib/leads-contract.ts mirrors it and scripts/verify-leads.mjs fails on drift. services/api/resources/contracts/leads/ holds a byte-identical copy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "name", "phone", "source_page", "details"],
+  "properties": {
+    "kind": {
+      "title": "Kind",
+      "type": "string",
+      "enum": ["kit_order", "bootcamp_application", "school_proposal", "cctv_quote", "service_enquiry", "project_enquiry"],
+      "x-enumLabels": {
+        "kit_order": "Kit order",
+        "bootcamp_application": "Bootcamp application",
+        "school_proposal": "School proposal",
+        "cctv_quote": "CCTV quote",
+        "service_enquiry": "Service enquiry",
+        "project_enquiry": "Project enquiry"
+      }
+    },
+    "name": { "title": "Your name", "type": "string", "minLength": 2, "maxLength": 120 },
+    "phone": { "title": "Phone or WhatsApp number", "type": "string", "maxLength": 40, "pattern": "^\\+?[0-9][0-9 ()-]{6,30}$" },
+    "email": { "title": "Email", "type": "string", "format": "email", "maxLength": 180 },
+    "message": { "title": "Message", "type": "string", "minLength": 2, "maxLength": 5000 },
+    "source_page": { "title": "Page", "type": "string", "maxLength": 200, "pattern": "^/[A-Za-z0-9/_.#-]*$" },
+    "website": { "title": "Website", "description": "Honeypot. Hidden from people; a filled value is answered like a real lead but nothing is stored.", "type": "string", "maxLength": 200 },
+    "details": { "title": "Details", "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "kit_order" } } }, "then": { "properties": { "details": { "$ref": "#/definitions/kit_order" } } } },
+    { "if": { "properties": { "kind": { "const": "bootcamp_application" } } }, "then": { "properties": { "details": { "$ref": "#/definitions/bootcamp_application" } } } },
+    { "if": { "properties": { "kind": { "const": "school_proposal" } } }, "then": { "properties": { "details": { "$ref": "#/definitions/school_proposal" } } } },
+    { "if": { "properties": { "kind": { "const": "cctv_quote" } } }, "then": { "properties": { "details": { "$ref": "#/definitions/cctv_quote" } } } },
+    { "if": { "properties": { "kind": { "const": "service_enquiry" } } }, "then": { "required": ["message"], "properties": { "details": { "$ref": "#/definitions/service_enquiry" } } } },
+    { "if": { "properties": { "kind": { "const": "project_enquiry" } } }, "then": { "required": ["message"], "properties": { "details": { "$ref": "#/definitions/project_enquiry" } } } }
+  ],
+  "definitions": {
+    "kit_order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "title": "Kits",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slug", "qty"],
+            "properties": {
+              "slug": { "title": "Kit", "type": "string", "maxLength": 80, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+              "variant": { "title": "Option", "type": "string", "minLength": 1, "maxLength": 120 },
+              "qty": { "title": "Quantity", "type": "integer", "minimum": 1, "maximum": 500 }
+            }
+          }
+        },
+        "location": { "title": "Delivery town or city", "type": "string", "minLength": 2, "maxLength": 120 }
+      }
+    },
+    "bootcamp_application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cohort", "applicant", "age", "schedule", "has_laptop"],
+      "properties": {
+        "cohort": { "title": "Cohort", "type": "string", "minLength": 1, "maxLength": 60 },
+        "applicant": {
+          "title": "Who is applying",
+          "type": "string",
+          "enum": ["parent", "student"],
+          "x-enumLabels": { "parent": "A parent or guardian", "student": "The student" }
+        },
+        "student_name": { "title": "Student's name", "type": "string", "minLength": 2, "maxLength": 120 },
+        "age": { "title": "Student's age", "type": "integer", "minimum": 6, "maximum": 80 },
+        "schedule": {
+          "title": "When they can attend",
+          "type": "string",
+          "enum": ["saturdays", "holidays", "either"],
+          "x-enumLabels": { "saturdays": "Saturdays in term", "holidays": "Weekdays in the holidays", "either": "Either" }
+        },
+        "has_laptop": { "title": "Has their own laptop", "type": "boolean" }
+      }
+    },
+    "school_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["school_name", "role", "location", "student_count", "wants"],
+      "properties": {
+        "school_name": { "title": "School name", "type": "string", "minLength": 2, "maxLength": 160 },
+        "role": { "title": "Your role", "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "title": "Town or city", "type": "string", "minLength": 2, "maxLength": 120 },
+        "student_count": { "title": "Number of students", "type": "integer", "minimum": 1, "maximum": 20000 },
+        "wants": {
+          "title": "What you want",
+          "type": "string",
+          "enum": ["lab_pack", "training", "both"],
+          "x-enumLabels": { "lab_pack": "Lab packs (kits)", "training": "Staff training", "both": "Both" }
+        },
+        "teachers": { "title": "Teachers you can release", "type": "integer", "minimum": 0, "maximum": 500 },
+        "start": { "title": "When you want to start", "type": "string", "minLength": 2, "maxLength": 80 }
+      }
+    },
+    "cctv_quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["track", "location"],
+      "properties": {
+        "track": {
+          "title": "What you need",
+          "type": "string",
+          "enum": ["training", "purchase", "installation"],
+          "x-enumLabels": { "training": "Training", "purchase": "Equipment purchase", "installation": "Installation" }
+        },
+        "site_type": {
+          "title": "Kind of site",
+          "type": "string",
+          "enum": ["home", "estate", "school", "office", "shop", "warehouse", "other"],
+          "x-enumLabels": { "home": "Home", "estate": "Estate", "school": "School", "office": "Office", "shop": "Shop", "warehouse": "Warehouse", "other": "Other" }
+        },
+        "location": { "title": "Town or city", "type": "string", "minLength": 2, "maxLength": 120 },
+        "people": { "title": "People to train", "type": "integer", "minimum": 1, "maximum": 500 }
+      },
+      "if": { "properties": { "track": { "enum": ["purchase", "installation"] } } },
+      "then": { "required": ["site_type"] }
+    },
+    "service_enquiry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service"],
+      "properties": {
+        "service": {
+          "title": "Service",
+          "type": "string",
+          "enum": [
+            "general",
+            "3d-technologies",
+            "ai-machine-learning",
+            "cctv-surveillance",
+            "cybersecurity",
+            "data-analytics-science",
+            "digital-marketing",
+            "drone-technology",
+            "networking",
+            "renewable-energy",
+            "robotics-automation",
+            "web-design-development"
+          ]
+        }
+      }
+    },
+    "project_enquiry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project"],
+      "properties": {
+        "project": {
+          "title": "Project",
+          "type": "string",
+          "description": "A /portfolio project slug; the API accepts only projects published in the admin.",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

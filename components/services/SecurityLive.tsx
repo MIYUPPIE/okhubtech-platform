@@ -13,8 +13,9 @@ import {
   Package,
 } from "lucide-react";
 
+import LeadButton from "@/components/leads/LeadButton";
 import SectionHeader from "@/components/site/SectionHeader";
-import { EMAIL, whatsappLink } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import type { Loaded } from "@/lib/content/types";
 import { useLiveContent } from "@/lib/content/live";
 import type { SecurityContent, SecurityTrackId } from "@/lib/security";
@@ -55,7 +56,6 @@ const EQUIPMENT_ICONS: Record<string, typeof Camera> = {
 };
 
 const mail = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
-const quoteText = "Hello OKHub, I would like a quote for CCTV and access control.";
 
 const Tick = () => <Check className={`mt-1 ${icon}`} aria-hidden="true" />;
 
@@ -106,9 +106,9 @@ export function TrackIntro({ id }: { id: SecurityTrackId }) {
           ))}
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={whatsappLink(t.enquiry)} target="_blank" rel="noreferrer" className="btn-primary">
+          <LeadButton kind="cctv_quote" prefill={{ track: t.id }} opener={t.enquiry} className="btn-primary">
             <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
-          </a>
+          </LeadButton>
           <a href={mail(`CCTV and access control ${t.title.toLowerCase()}`)} className="btn-secondary">
             <Mail className="h-4 w-4" /> Email us
           </a>
@@ -208,9 +208,9 @@ export function QuotePanel() {
         </h2>
         <p className={`mt-4 text-lg ${body}`}>We will come back with a plan and a price.</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={whatsappLink(quoteText)} target="_blank" rel="noreferrer" className="btn-primary">
+          <LeadButton kind="cctv_quote" className="btn-primary">
             <MessageCircle className="h-4 w-4" /> WhatsApp us
-          </a>
+          </LeadButton>
           <a href={mail("CCTV and access control quote")} className="btn-secondary">
             <Mail className="h-4 w-4" /> {EMAIL}
           </a>

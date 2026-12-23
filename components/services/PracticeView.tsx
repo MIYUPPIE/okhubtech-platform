@@ -2,10 +2,11 @@
 
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 
+import LeadButton from "@/components/leads/LeadButton";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import { EMAIL, whatsappLink } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import type { Loaded } from "@/lib/content/types";
 import { useLiveContent } from "@/lib/content/live";
 import type { Practice, PracticeId } from "@/lib/practices";
@@ -42,7 +43,8 @@ export default function PracticeView({
   const practice = live.find((p) => p.id === id) ?? fallback;
   const bySlug = new Map(products.map((p) => [p.slug, p]));
 
-  const enquiry = whatsappLink(practice.enquiry);
+  // The /services/<slug> page this practice lives on, e.g. "ai-machine-learning".
+  const service = practice.path.split("/").filter(Boolean).pop() ?? "general";
   const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(`${practice.title} project`)}`;
   const shown = (g: Practice["groups"][number]) =>
     g.work.filter((w) => w.kind !== "product" || bySlug.has(w.slug));
@@ -55,9 +57,9 @@ export default function PracticeView({
         intro={practice.intro}
         actions={
           <>
-            <a href={enquiry} target="_blank" rel="noreferrer" className="btn-primary">
+            <LeadButton kind="service_enquiry" prefill={{ service }} titles={{ [service]: practice.title }} opener={practice.enquiry} className="btn-primary">
               <MessageCircle className="h-4 w-4" /> Talk about a project
-            </a>
+            </LeadButton>
             <a href={mail} className="btn-secondary">
               <Mail className="h-4 w-4" /> Email us
             </a>
@@ -158,9 +160,9 @@ export default function PracticeView({
         title="Tell us what you need."
         actions={
           <>
-            <a href={enquiry} target="_blank" rel="noreferrer" className="btn-primary">
+            <LeadButton kind="service_enquiry" prefill={{ service }} titles={{ [service]: practice.title }} opener={practice.enquiry} className="btn-primary">
               <MessageCircle className="h-4 w-4" /> Talk about a project
-            </a>
+            </LeadButton>
             <a href={mail} className="btn-secondary">
               <Mail className="h-4 w-4" /> Email us
             </a>

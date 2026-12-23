@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail, MessageCircle } from "lucide-react";
 
 import JsonLd from "@/components/JsonLd";
+import LeadButton from "@/components/leads/LeadButton";
 import GatePassFrame from "@/components/services/GatePassFrame";
 import {
   Courses,
@@ -14,7 +15,7 @@ import {
   TrackIntro,
 } from "@/components/services/SecurityLive";
 import PageHero from "@/components/site/PageHero";
-import { EMAIL, whatsappLink } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { SERVICE_TITLE } from "@/lib/security";
 import { breadcrumbJsonLd, courseJsonLd, pageMetadata, serviceJsonLd } from "@/lib/seo";
@@ -87,14 +88,9 @@ export default function CctvAccessControlPage() {
           intro="We train the people who install and run CCTV and access control, supply the equipment, and install complete systems. Take one, or all three."
           actions={
             <>
-              <a
-                href={whatsappLink("Hello OKHub, I would like a quote for CCTV and access control.")}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary"
-              >
+              <LeadButton kind="cctv_quote" className="btn-primary">
                 <MessageCircle className="h-4 w-4" /> WhatsApp us
-              </a>
+              </LeadButton>
               <a href={`mailto:${EMAIL}?subject=${encodeURIComponent("CCTV and access control quote")}`} className="btn-secondary">
                 <Mail className="h-4 w-4" /> Email us
               </a>

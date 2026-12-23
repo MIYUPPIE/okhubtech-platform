@@ -4,6 +4,7 @@ import { ArrowRight, MessageCircle } from "lucide-react";
 
 import DiscountBand from "@/components/kits/DiscountBand";
 import KitGrid from "@/components/kits/KitGrid";
+import LeadButton from "@/components/leads/LeadButton";
 import KitJumpList from "@/components/kits/KitJumpList";
 import KitMosaic from "@/components/kits/KitMosaic";
 import { KitsProvider, KitsSummary } from "@/components/kits/LiveKits";
@@ -11,7 +12,6 @@ import PromiseGrid from "@/components/kits/PromiseGrid";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import { whatsappLink } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { KIT_PROMISES, naira } from "@/lib/kits";
 import { pageMetadata } from "@/lib/seo";
@@ -34,7 +34,17 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const support = KIT_PROMISES.find((p) => p.title === "Support")?.detail;
-const askWhatsapp = whatsappLink("Hello OKHub, I would like to ask about your kits.");
+/**
+ * "Ask on WhatsApp" opens the kit order form with no kit chosen yet: a kit
+ * question is nearly always about which kit and how many, and the form
+ * records it in the admin before WhatsApp opens. The message box carries
+ * any other question.
+ */
+const askButton = (
+  <LeadButton kind="kit_order" kits={kits.data} className="btn-primary">
+    <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
+  </LeadButton>
+);
 
 export default function KitsPage() {
   return (
@@ -52,9 +62,7 @@ export default function KitsPage() {
           }
           actions={
             <>
-              <a href={askWhatsapp} target="_blank" rel="noreferrer" className="btn-primary">
-                <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
-              </a>
+              {askButton}
               <Link href="/schools#lab-packs" className="btn-secondary">
                 Lab packs for schools <ArrowRight className="h-4 w-4" />
               </Link>
@@ -90,9 +98,7 @@ export default function KitsPage() {
         body={support}
         actions={
           <>
-            <a href={askWhatsapp} target="_blank" rel="noreferrer" className="btn-primary">
-              <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
-            </a>
+            {askButton}
             <Link href="/schools" className="btn-secondary">
               The schools programme <ArrowRight className="h-4 w-4" />
             </Link>

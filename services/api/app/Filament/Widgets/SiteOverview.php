@@ -6,6 +6,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\ContactSubmission;
 use App\Models\ContentEntry;
+use App\Models\Lead;
 use App\Models\NewsletterSubscriber;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -19,12 +20,18 @@ final class SiteOverview extends StatsOverviewWidget
     {
         $new = ContactSubmission::query()->where('status', 'new')->count();
         $open = ContactSubmission::query()->where('status', 'open')->count();
+        $newLeads = Lead::query()->where('status', 'new')->count();
+        $weekLeads = Lead::query()->where('created_at', '>=', now()->subDays(7))->count();
         $subscribers = NewsletterSubscriber::query()->whereNull('unsubscribed_at')->count();
         $joined = NewsletterSubscriber::query()->whereNull('unsubscribed_at')->where('subscribed_at', '>=', now()->subDays(30))->count();
         $published = ContentEntry::query()->where('published', true)->count();
         $hidden = ContentEntry::query()->where('published', false)->count();
 
         return [
+            Stat::make('New orders and enquiries', (string) $newLeads)
+                ->description("{$weekLeads} in the last 7 days")
+                ->color($newLeads > 0 ? 'warning' : 'success')
+                ->url('/admin/leads'),
             Stat::make('New messages', (string) $new)
                 ->description($open > 0 ? "{$open} open, not yet handled" : 'Nothing waiting on anyone')
                 ->color($new > 0 ? 'warning' : 'success')
