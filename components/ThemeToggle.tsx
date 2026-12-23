@@ -13,7 +13,7 @@ export function ThemeToggle() {
     }, []);
 
     if (!mounted) {
-        return <div className="h-9 w-9" />;
+        return <div className="h-11 w-11" />;
     }
 
     const currentTheme = theme === "system" ? systemTheme : theme;
@@ -25,7 +25,8 @@ export function ThemeToggle() {
     return (
         <button
             onClick={toggleTheme}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)] text-black/80 transition-colors hover:bg-black/10 hover:text-black dark:border-white/10 dark:bg-white/5 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#d6d6d1] text-black/75 transition-colors hover:border-[#0e0e0e] hover:text-black dark:border-white/15 dark:text-white/75 dark:hover:border-white dark:hover:text-white"
+            type="button"
             aria-label="Toggle theme"
         >
             <Sun className="h-4 w-4 scale-100 transition-all dark:scale-0 dark:opacity-0" />

@@ -22,7 +22,7 @@ function lineLabel(line: PackLine, kitNames: KitNames): string {
 function PackTable({ lines, kitNames }: { lines: readonly PackLine[]; kitNames: KitNames }) {
   const t = packTotal(lines);
   return (
-    <dl className="mt-4 space-y-1.5 text-sm">
+    <dl className="mt-6 space-y-2 border-t border-[#d6d6d1] pt-5 text-base dark:border-white/10">
       {lines.map((l) => (
         <div key={`${l.kit}-${l.variant ?? ""}`} className="flex justify-between gap-4">
           <dt className={body}>
@@ -31,35 +31,35 @@ function PackTable({ lines, kitNames }: { lines: readonly PackLine[]; kitNames: 
               {lineLabel(l, kitNames)}
             </Link>
           </dt>
-          <dd className="shrink-0 text-black/70 dark:text-white/70">{naira(unitPrice(l) * l.qty)}</dd>
+          <dd className="shrink-0 tabular-nums text-black/70 dark:text-white/70">{naira(unitPrice(l) * l.qty)}</dd>
         </div>
       ))}
       {t.rate > 0 && (
         <div className="flex justify-between gap-4">
-          <dt className="text-gold-ink">School discount, {Math.round(t.rate * 100)}%</dt>
-          <dd className="shrink-0 text-gold-ink">-{naira(t.saving)}</dd>
+          <dt className="font-medium text-[#0e0e0e] dark:text-white">School discount, {Math.round(t.rate * 100)}%</dt>
+          <dd className="shrink-0 font-medium tabular-nums text-[#0e0e0e] dark:text-white">-{naira(t.saving)}</dd>
         </div>
       )}
-      <div className="flex items-baseline justify-between gap-4 border-t border-black/10 pt-3 dark:border-white/10">
-        <dt className="font-medium text-black dark:text-white">Total</dt>
-        <dd className="font-display text-2xl font-semibold tracking-[-0.02em] text-black dark:text-white">{naira(t.net)}</dd>
+      <div className="flex items-baseline justify-between gap-4 border-t border-[#d6d6d1] pt-4 dark:border-white/10">
+        <dt className="font-medium text-[#0e0e0e] dark:text-white">Total</dt>
+        <dd className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#0e0e0e] tabular-nums dark:text-white">{naira(t.net)}</dd>
       </div>
     </dl>
   );
 }
 
-/** The photo of a pack's first kit, on its white ground. */
+/** The photo of a pack's first kit, on its white ground, run to the card's edges. */
 function PackPhoto({ lines, kitNames }: { lines: readonly PackLine[]; kitNames: KitNames }) {
   const first = lines[0];
   if (first === undefined) return null;
   const photo = kitImage(first.kit);
   return (
-    <div className="relative -mx-6 -mt-6 mb-5 aspect-[16/9] border-b border-black/10 bg-white dark:border-white/10">
+    <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/9] overflow-hidden rounded-t-xl border-b border-[#d6d6d1] bg-white dark:border-white/10">
       <Image
         src={photo.thumb ?? photo.src}
         alt={`Contents of the ${kitNames[first.kit] ?? first.kit} kit laid out on white`}
         fill
-        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
+        sizes="(max-width: 768px) 100vw, 50vw"
         className="object-contain p-3"
       />
     </div>
@@ -68,15 +68,15 @@ function PackPhoto({ lines, kitNames }: { lines: readonly PackLine[]; kitNames: 
 
 export function LabPackGrid({ kitNames }: { kitNames: KitNames }) {
   return (
-    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid gap-6 md:grid-cols-2">
       {LAB_PACKS.map((p) => (
         <li key={p.key}>
           <SpotlightCard className="flex h-full flex-col">
             <PackPhoto lines={p.lines} kitNames={kitNames} />
             <span className={eyebrow}>{p.level}</span>
-            <h3 className={`mt-2 ${heading}`}>{p.title}</h3>
-            <p className={`mt-2 text-sm ${body}`}>{p.blurb}</p>
-            <p className="mt-2 text-xs text-black/50 dark:text-white/50">{p.chapters}</p>
+            <h3 className={`mt-3 ${heading}`}>{p.title}</h3>
+            <p className={`mt-3 text-base ${body}`}>{p.blurb}</p>
+            <p className="mt-3 text-sm text-black/55 dark:text-white/55">{p.chapters}</p>
             <div className="mt-auto">
               <PackTable lines={p.lines} kitNames={kitNames} />
             </div>
@@ -89,11 +89,11 @@ export function LabPackGrid({ kitNames }: { kitNames: KitNames }) {
 
 export function IntensiveKits({ kitNames }: { kitNames: KitNames }) {
   return (
-    <SpotlightCard className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
+    <SpotlightCard className="grid gap-x-10 gap-y-2 md:grid-cols-2 md:items-end">
       <div>
         <span className={eyebrow}>Teachers</span>
-        <h3 className={`mt-2 ${heading}`}>Kits for the 3-day intensive</h3>
-        <p className={`mt-2 text-sm ${body}`}>Six teachers, two to a kit set: a starter kit and a robot car per pair.</p>
+        <h3 className={`mt-3 ${heading}`}>Kits for the 3-day intensive</h3>
+        <p className={`mt-3 text-base ${body}`}>Six teachers, two to a kit set: a starter kit and a robot car per pair.</p>
       </div>
       <PackTable lines={THREE_DAY_KIT_LINES} kitNames={kitNames} />
     </SpotlightCard>

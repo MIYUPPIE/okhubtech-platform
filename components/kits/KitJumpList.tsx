@@ -14,10 +14,10 @@ export default function KitJumpList() {
           <li key={kit.slug}>
             <a
               href={`#${kit.slug}`}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-black/10 bg-white px-4 py-2 text-sm text-black transition hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:border-white/30"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#d6d6d1] px-4 py-2 text-sm text-[#0e0e0e] transition hover:border-[#0e0e0e] dark:border-white/10 dark:text-white dark:hover:border-white/50"
             >
               {kit.name}
-              <span className="text-xs font-semibold text-gold-ink">{naira(kit.price)}</span>
+              <span className="tabular-nums text-black/55 dark:text-white/55">{naira(kit.price)}</span>
             </a>
           </li>
         ))}

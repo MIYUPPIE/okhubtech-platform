@@ -1,20 +1,19 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import SpotlightCard from "@/components/site/SpotlightCard";
 import { EMAIL, whatsappLink } from "@/lib/contact";
 import type { Loaded } from "@/lib/content/types";
 import { useLiveContent } from "@/lib/content/live";
 import type { Practice, PracticeId } from "@/lib/practices";
 
+import LinkRows from "./LinkRows";
 import ProcessSteps from "./ProcessSteps";
 import WorkCard, { type ProductCardData } from "./WorkCard";
-import { bentoSpan, body, cardTitle, eyebrow } from "./ui";
+import { eyebrow, focusRing, rule, rowNo, stepNo } from "./ui";
 
 /**
  * The body of a practice page (AI, web, data, robotics).
@@ -23,8 +22,9 @@ import { bentoSpan, body, cardTitle, eyebrow } from "./ui";
  * published copy once `useLiveContent` has it. If the live collection lost
  * this practice, the built one stays on screen: a page never goes blank.
  *
- * Section order: hero with a jump index of the groups, one bento grid per
- * group of work, the process, the stack (data only), where next, and the
+ * Section order: hero with a plain "On this page" index of the groups; one
+ * section per group of work (heading in 4 columns, its work cards in 8); the
+ * process as numbered rows; the stack (data only); where next; and the
  * closing call to action.
  */
 export default function PracticeView({
@@ -64,56 +64,63 @@ export default function PracticeView({
           </>
         }
         aside={
-          <nav aria-label={`${practice.title}: on this page`} className="moving-border rounded-[1.6rem] p-[1.5px] shadow-xl">
-            <div className="rounded-[calc(1.6rem-1.5px)] bg-white/90 p-6 backdrop-blur dark:bg-[#0b0b0b]/90">
-              <p className={eyebrow}>On this page</p>
-              <ol className="mt-4 divide-y divide-black/10 dark:divide-white/10">
-                {practice.groups.map((g, i) => (
-                  <li key={g.slug}>
-                    <a
-                      href={`#${g.slug}`}
-                      className="group flex items-center gap-4 py-3 text-black transition hover:text-gold-ink dark:text-white dark:hover:text-gold-ink"
-                    >
-                      <span className="font-display text-sm text-gold-ink">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="flex-1 font-medium">{g.title}</span>
-                      <span className="text-xs text-black/50 dark:text-white/50">
-                        {shown(g).length}
-                        <span className="sr-only"> pieces of work</span>
-                      </span>
-                      <ArrowRight
-                        className="h-4 w-4 opacity-40 transition group-hover:translate-x-0.5 group-hover:opacity-100 motion-reduce:transition-none"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-              <a
-                href="#process"
-                className="mt-2 flex items-center justify-between border-t border-black/10 pt-4 text-sm text-black/70 hover:text-gold-ink dark:border-white/10 dark:text-white/70 dark:hover:text-gold-ink"
-              >
-                {practice.stepsTitle} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
+          <nav aria-label={`${practice.title}: on this page`}>
+            <p className={eyebrow}>On this page</p>
+            <ol className="mt-4">
+              {practice.groups.map((g, i) => (
+                <li key={g.slug} className={rule}>
+                  <a
+                    href={`#${g.slug}`}
+                    className={`group flex items-baseline gap-4 py-4 text-[#0e0e0e] dark:text-white ${focusRing}`}
+                  >
+                    <span className={rowNo}>{stepNo(i)}</span>
+                    <span className="flex-1 text-base font-medium underline-offset-4 group-hover:underline">{g.title}</span>
+                    <span className="text-sm text-black/55 dark:text-white/55">
+                      {shown(g).length}
+                      <span className="sr-only"> pieces of work</span>
+                    </span>
+                    <ArrowRight
+                      className="h-4 w-4 self-center text-black/40 transition group-hover:translate-x-0.5 group-hover:text-[#0e0e0e] motion-reduce:transition-none dark:text-white/40 dark:group-hover:text-white"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a
+              href="#process"
+              className={`group mt-5 flex items-center justify-between text-base font-medium text-[#0e0e0e] dark:text-white ${focusRing}`}
+            >
+              <span className="underline-offset-4 group-hover:underline">{practice.stepsTitle}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </nav>
         }
       />
 
       {practice.groups.map((g) => {
         const work = shown(g);
+        // Two columns of cards; an odd count lets the first card run full width.
+        const wideFirst = work.length % 2 === 1 && work.length > 1;
         return (
           <section key={g.slug} id={g.slug} className="container-default section-shell scroll-mt-24" aria-labelledby={`${g.slug}-title`}>
-            <SectionHeader id={`${g.slug}-title`} eyebrow={practice.title} title={g.title} intro={g.summary} />
-            <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {work.map((w, i) => {
-                const span = bentoSpan(i, work.length);
-                return (
-                  <li key={`${w.kind}-${w.slug}`} className={span}>
-                    <WorkCard work={w} products={bySlug} wide={span !== ""} />
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <div className="lg:sticky lg:top-28">
+                  <SectionHeader id={`${g.slug}-title`} eyebrow={practice.title} title={g.title} intro={g.summary} />
+                </div>
+              </div>
+              <ul className="grid gap-6 sm:grid-cols-2 lg:col-span-8">
+                {work.map((w, i) => {
+                  const wide = work.length === 1 || (wideFirst && i === 0);
+                  return (
+                    <li key={`${w.kind}-${w.slug}`} className={wide ? "sm:col-span-2" : ""}>
+                      <WorkCard work={w} products={bySlug} wide={wide} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </section>
         );
       })}
@@ -126,37 +133,25 @@ export default function PracticeView({
       {practice.stack !== undefined && practice.stack.length > 0 && (
         <section className="container-default section-shell" aria-labelledby="stack-title">
           <SectionHeader id="stack-title" eyebrow="Stack" title="What we work with" />
-          <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="mt-10">
             {practice.stack.map((item) => (
-              <SpotlightCard key={item.label}>
+              <div
+                key={item.label}
+                className={`grid gap-x-6 gap-y-2 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-baseline ${rule}`}
+              >
                 <dt className={eyebrow}>{item.label}</dt>
-                <dd className="mt-3 font-display text-lg font-semibold text-black dark:text-white">{item.value}</dd>
-              </SpotlightCard>
+                <dd className="font-display text-xl font-semibold tracking-[-0.01em] text-[#0e0e0e] sm:text-2xl dark:text-white">
+                  {item.value}
+                </dd>
+              </div>
             ))}
           </dl>
         </section>
       )}
 
-      <section className="container-default pb-4 pt-10" aria-labelledby="next-title">
+      <section className="container-default section-shell" aria-labelledby="next-title">
         <SectionHeader id="next-title" eyebrow="Keep going" title="Where next" />
-        <ul className={`mt-8 grid gap-4 md:grid-cols-2 ${practice.learn.length >= 3 ? "lg:grid-cols-3" : ""}`}>
-          {practice.learn.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className="group block h-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-primary">
-                <SpotlightCard className="flex h-full items-start justify-between gap-4">
-                  <span>
-                    <span className={`block ${cardTitle}`}>{l.label}</span>
-                    <span className={`mt-1 block text-sm ${body}`}>{l.detail}</span>
-                  </span>
-                  <ArrowUpRight
-                    className="h-5 w-5 shrink-0 text-black/30 transition group-hover:text-gold-ink motion-reduce:transition-none dark:text-white/30"
-                    aria-hidden="true"
-                  />
-                </SpotlightCard>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <LinkRows links={practice.learn} />
       </section>
 
       <CtaPanel

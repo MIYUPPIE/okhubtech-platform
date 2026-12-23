@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import SpotlightCard from "@/components/site/SpotlightCard";
 import { BOOTCAMP_ICONS } from "@/lib/bootcamp";
 import type { Loaded } from "@/lib/content/types";
 import { useLiveContent } from "@/lib/content/live";
@@ -17,31 +16,30 @@ export default function BootcampProjectLinks({ initial }: { initial: Loaded<"boo
   const projects = useLiveContent(initial);
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ol className="border-b border-[#d6d6d1] sm:grid sm:grid-cols-2 sm:gap-x-10 dark:border-white/10">
       {projects.map((project, index) => {
         const Icon = BOOTCAMP_ICONS[project.icon];
         return (
-          <li key={project.id}>
-            <Link href={`/bootcamp#${project.id}`} className="group block h-full rounded-3xl">
-              <SpotlightCard className="flex h-full items-center gap-4 p-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-black/10 text-gold-ink dark:border-white/10">
-                  {Icon !== undefined && <Icon className="h-5 w-5" aria-hidden />}
+          <li key={project.id} className="border-t border-[#d6d6d1] dark:border-white/10">
+            <Link
+              href={`/bootcamp#${project.id}`}
+              className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <span className="text-sm tabular-nums text-black/50 dark:text-white/50">{String(index + 1).padStart(2, "0")}</span>
+              <span className="flex min-w-0 items-center gap-3">
+                {Icon !== undefined && <Icon className="h-5 w-5 shrink-0 text-black/60 dark:text-white/60" aria-hidden />}
+                <span className="font-display text-xl font-semibold tracking-[-0.01em] text-[#0e0e0e] underline-offset-4 group-hover:underline dark:text-white">
+                  {project.title}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] tabular-nums text-black/40 dark:text-white/40">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="block text-sm font-medium text-black dark:text-white">{project.title}</span>
-                </span>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-black/30 transition group-hover:text-black dark:text-white/30 dark:group-hover:text-white"
-                  aria-hidden
-                />
-              </SpotlightCard>
+              </span>
+              <ArrowUpRight
+                className="h-5 w-5 shrink-0 text-black/40 transition group-hover:text-black motion-reduce:transition-none dark:text-white/40 dark:group-hover:text-white"
+                aria-hidden
+              />
             </Link>
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 }

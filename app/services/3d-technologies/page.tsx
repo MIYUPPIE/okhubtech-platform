@@ -46,7 +46,7 @@ export default function ThreeDTechnologiesPage() {
             body: (
               <>
                 Ready to innovate with 3D technologies?{" "}
-                <Link href="/contact" className="text-gold-ink underline underline-offset-4 hover:opacity-80">
+                <Link href="/contact" className="font-medium text-[#0e0e0e] underline underline-offset-4 hover:opacity-70 dark:text-white">
                   Contact our 3D team
                 </Link>{" "}
                 to discuss your project and discover tailored solutions.

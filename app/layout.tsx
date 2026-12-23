@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Sora } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
@@ -10,16 +10,22 @@ import { LOGO } from "@/lib/media";
 import { SITE_NAME, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Inter for reading, Inter Tight for headings: one family, so headings and
+// body share proportions; Tight's narrower spacing holds the large sizes.
+// Self-hosted from @fontsource-variable (OFL): the build makes no network
+// call for fonts, and next/font/google tripped a Turbopack resolver bug.
+const inter = localFont({
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-sans",
+  display: "swap",
 });
 
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const interTight = localFont({
+  src: "../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-display",
+  display: "swap",
 });
 
 const DEFAULT_TITLE =
@@ -71,7 +77,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${sora.variable} antialiased bg-white text-[#050505] dark:bg-black dark:text-white`}
+        className={`${inter.variable} ${interTight.variable} antialiased bg-[#f7f7f5] text-[#0e0e0e] dark:bg-[#0b0b0b] dark:text-[#ededea]`}
       >
         <JsonLd data={organizationJsonLd(SITE_URL)} />
         <JsonLd data={websiteJsonLd(SITE_URL)} />
@@ -81,7 +87,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="noise-bg relative min-h-screen overflow-clip bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-black dark:via-[#050505] dark:to-[#050505]">
+          <div className="relative min-h-screen overflow-clip">
             <div className="relative z-10 flex min-h-screen flex-col">
               <Header />
               <main className="flex-1">

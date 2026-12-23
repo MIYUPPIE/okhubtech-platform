@@ -7,8 +7,8 @@ import type { Product } from "@/lib/products";
 import { urlLabel } from "./links";
 
 /**
- * One product as a card that lights up under the pointer. `feature` is the
- * large bento tile: it adds the first summary paragraph. The public URL is
+ * One product as a plain white card with a hairline edge. `feature` is the
+ * wide tile at the head of a grid: it adds the first summary paragraph. The public URL is
  * shown as a label, not a link, because the whole card is already a link.
  */
 export default function ProductCard({
@@ -31,45 +31,45 @@ export default function ProductCard({
   return (
     <Link
       href={href}
-      className="group block h-full rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-primary"
+      className="group block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e0e0e] dark:focus-visible:outline-white"
     >
       <SpotlightCard className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{product.sector}</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{product.sector}</span>
           <ArrowUpRight
-            className="h-4 w-4 shrink-0 text-black/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold-ink motion-reduce:transition-none dark:text-white/30"
+            className="h-5 w-5 shrink-0 text-black/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0e0e0e] motion-reduce:transition-none dark:text-white/40 dark:group-hover:text-white"
             aria-hidden="true"
           />
         </div>
 
         <Heading
-          className={`mt-4 font-display font-semibold tracking-[-0.02em] text-black dark:text-white ${feature ? "text-3xl sm:text-4xl" : "text-2xl"}`}
+          className={`mt-5 font-display font-semibold tracking-[-0.02em] text-[#0e0e0e] dark:text-white ${feature ? "text-3xl sm:text-4xl" : "text-2xl"}`}
         >
           {product.name}
         </Heading>
-        <p className={`mt-2 text-black/70 dark:text-white/70 ${feature ? "text-lg" : ""}`}>{product.tagline}</p>
+        <p className={`mt-3 text-black/70 dark:text-white/70 ${feature ? "text-lg" : "text-base"}`}>{product.tagline}</p>
 
         {feature && product.summary[0] !== undefined && (
-          <p className="mt-4 text-sm leading-6 text-black/60 dark:text-white/60">{product.summary[0]}</p>
+          <p className="mt-4 max-w-2xl text-base text-black/65 dark:text-white/65">{product.summary[0]}</p>
         )}
 
-        <div className="mt-auto pt-6">
+        <div className="mt-auto pt-7">
           {product.url && (
-            <p className="mb-3 inline-flex items-center gap-1.5 text-xs text-gold-ink">
-              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+            <p className="mb-4 inline-flex items-center gap-2 text-sm text-black/65 dark:text-white/65">
+              <Globe className="h-4 w-4 text-black/50 dark:text-white/50" aria-hidden="true" />
               {urlLabel(product.url)}
             </p>
           )}
-          <ul className="flex flex-wrap gap-1.5" aria-label={`${product.name} is built with`}>
+          <ul className="flex flex-wrap gap-2" aria-label={`${product.name} is built with`}>
             {shown.map((tech) => (
               <li
                 key={tech}
-                className="rounded-full border border-black/10 bg-black/[0.02] px-2.5 py-0.5 text-xs text-black/60 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/60"
+                className="rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/65 dark:border-white/10 dark:text-white/65"
               >
                 {tech}
               </li>
             ))}
-            {more > 0 && <li className="px-1 py-0.5 text-xs text-black/45 dark:text-white/45">+{more}</li>}
+            {more > 0 && <li className="px-1 py-1 text-sm text-black/50 dark:text-white/50">+{more}</li>}
           </ul>
         </div>
       </SpotlightCard>

@@ -73,34 +73,38 @@ export default function ProductsIndex({
           </>
         }
         aside={
-          <div className="moving-border rounded-[1.6rem] p-[1.5px] shadow-xl">
-            <div className="rounded-[calc(1.6rem-1.5px)] bg-white/95 p-6 sm:p-7 dark:bg-[#0c0c0c]">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-black/10 bg-black/[0.02] p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <p className="font-display text-4xl font-semibold text-black dark:text-white">{products.length}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Products</p>
-                </div>
-                <div className="rounded-2xl border border-black/10 bg-black/[0.02] p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <p className="font-display text-4xl font-semibold text-black dark:text-white">{sectors.length}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Sectors</p>
-                </div>
+          <div>
+            <div className="grid grid-cols-2 gap-6 border-t border-[#d6d6d1] pt-6 dark:border-white/10">
+              <div>
+                <p className="font-display text-6xl font-semibold tracking-[-0.04em] text-[#0e0e0e] tabular-nums sm:text-7xl dark:text-white">
+                  {products.length}
+                </p>
+                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Products</p>
               </div>
-              <p className="mt-6 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Browse by sector</p>
-              <ul className="mt-3 flex flex-wrap gap-1.5">
-                {sectors.map(([name, count]) => (
-                  <li key={name}>
-                    <a
-                      href="#catalogue"
-                      onClick={() => pick(name)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-black/10 px-3 py-1 text-xs text-black/70 transition hover:border-black/30 hover:text-black dark:border-white/10 dark:text-white/70 dark:hover:border-white/30 dark:hover:text-white"
-                    >
-                      {name}
-                      <span className="tabular-nums text-black/40 dark:text-white/40">{count}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <p className="font-display text-6xl font-semibold tracking-[-0.04em] text-[#0e0e0e] tabular-nums sm:text-7xl dark:text-white">
+                  {sectors.length}
+                </p>
+                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Sectors</p>
+              </div>
             </div>
+            <p className="mt-10 text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">
+              Browse by sector
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {sectors.map(([name, count]) => (
+                <li key={name}>
+                  <a
+                    href="#catalogue"
+                    onClick={() => pick(name)}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/75 transition hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/10 dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
+                  >
+                    {name}
+                    <span className="tabular-nums text-black/45 dark:text-white/45">{count}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         }
       />
@@ -113,9 +117,9 @@ export default function ProductsIndex({
             title="Products with a public address."
             intro={`${withUrl.length} of the ${products.length} have a site you can open.`}
           />
-          <ul className="mt-8 grid auto-rows-fr grid-flow-dense gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {withUrl.map((product, i) => (
-              <li key={product.slug} className={i === 0 ? "md:col-span-2 lg:row-span-2" : ""}>
+              <li key={product.slug} className={i === 0 ? "md:col-span-2" : ""}>
                 <ProductCard product={product} href={productHref(product.slug, built)} feature={i === 0} />
               </li>
             ))}
@@ -131,7 +135,7 @@ export default function ProductsIndex({
           intro="Filter by sector, or open any product for how it is built."
         />
 
-        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter products by sector">
+        <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter products by sector">
           {[[ALL, products.length] as const, ...sectors].map(([name, count]) => {
             const on = active === name;
             return (
@@ -140,14 +144,14 @@ export default function ProductsIndex({
                 type="button"
                 aria-pressed={on}
                 onClick={() => pick(name)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-primary ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e0e0e] dark:focus-visible:outline-white ${
                   on
-                    ? "border-transparent bg-gold-primary font-semibold text-black"
-                    : "border-black/12 text-black/70 hover:border-black/35 hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white/40 dark:hover:text-white"
+                    ? "border-[#0e0e0e] bg-[#0e0e0e] font-semibold text-white dark:border-white dark:bg-white dark:text-[#0e0e0e]"
+                    : "border-[#d6d6d1] text-black/75 hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/10 dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
                 }`}
               >
                 {name}
-                <span className={`tabular-nums text-xs ${on ? "text-black/60" : "text-black/40 dark:text-white/40"}`}>{count}</span>
+                <span className={`tabular-nums ${on ? "text-white/65 dark:text-black/60" : "text-black/45 dark:text-white/45"}`}>{count}</span>
               </button>
             );
           })}
@@ -157,7 +161,7 @@ export default function ProductsIndex({
           {active === ALL ? `Showing all ${shown.length} products` : `Showing ${shown.length} ${active} products`}
         </p>
 
-        <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((product) => (
             <li key={product.slug}>
               <ProductCard product={product} href={productHref(product.slug, built)} headingLevel="h3" />

@@ -12,7 +12,7 @@ import SectionHeader from "@/components/site/SectionHeader";
 /**
  * /portfolio: every project page, as cards.
  *
- * Section order: hero (with a mosaic of four project pictures), the projects
+ * Section order: hero (with a plain grid of four project pictures), the projects
  * shown with their build files, the rest of the work, reels, call to action.
  *
  * Static markup. This page used to fetch /api/portfolio in a useEffect, so the
@@ -49,21 +49,16 @@ export default function PortfolioPage() {
           </>
         }
         aside={
-          <div className="moving-border rounded-[1.6rem] p-[1.5px] shadow-xl" aria-hidden="true">
-            <div className="grid grid-cols-2 gap-1.5 rounded-[calc(1.6rem-1.5px)] bg-white p-1.5 dark:bg-[#0b0b0b]">
-              {mosaic.map((p, i) => (
-                <div
-                  key={p.slug}
-                  className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-black/90"
-                >
-                  <Image src={p.image} alt="" fill sizes="(max-width: 1024px) 50vw, 22vw" className="object-cover" priority={i < 2} />
-                </div>
-              ))}
-            </div>
+          <div className="grid grid-cols-2 gap-3" aria-hidden="true">
+            {mosaic.map((p, i) => (
+              <div key={p.slug} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-black/90">
+                <Image src={p.image} alt="" fill sizes="(max-width: 1024px) 50vw, 20vw" className="object-cover" priority={i < 2} />
+              </div>
+            ))}
           </div>
         }
       >
-        <p className="mt-8 text-sm text-black/60 dark:text-white/60">
+        <p className="mt-8 text-base text-black/65 dark:text-white/65">
           {PORTFOLIO_PROJECTS.length} projects, {withFiles.length} with the schematics, flowcharts and CAD from the build.
         </p>
       </PageHero>
@@ -75,7 +70,7 @@ export default function PortfolioPage() {
           title="With the build files"
           intro="Schematics, flowcharts and CAD from the build, on each page."
         />
-        <ul className="mt-10 grid gap-5 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {withFiles.map((p) => (
             <li key={p.slug}>
               <ProjectCard project={p} large />
@@ -84,9 +79,9 @@ export default function PortfolioPage() {
         </ul>
       </section>
 
-      <section className="container-default pb-16" aria-labelledby="more-projects">
+      <section className="container-default pb-24" aria-labelledby="more-projects">
         <SectionHeader id="more-projects" eyebrow="Portfolio" title="More projects" />
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {rest.map((p) => (
             <li key={p.slug}>
               <ProjectCard project={p} />

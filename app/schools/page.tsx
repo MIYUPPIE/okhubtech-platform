@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Boxes, FlaskConical, GraduationCap, Mail, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
-import SpotlightCard from "@/components/site/SpotlightCard";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
@@ -13,7 +12,7 @@ import ModuleGrid from "@/components/schools/ModuleGrid";
 import { PathwayTimeline, ToolStrip } from "@/components/schools/Pathway";
 import { MilestoneSteps, ProvidesColumns } from "@/components/schools/Roles";
 import { HandoverSteps, TrackGrid, TrainingOptions } from "@/components/schools/Training";
-import { body, eyebrow, subheading } from "@/components/schools/styles";
+import { body, rowNumber, rowTitle, subheading } from "@/components/schools/styles";
 import { EMAIL, whatsappLink } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { SECONDARY_CLIPS } from "@/lib/media";
@@ -46,11 +45,11 @@ const proposalWhatsapp = whatsappLink(
   "Hello OKHub, I would like a proposal for the secondary school robotics partnership.",
 );
 
-/** Each of the three parts, its icon and the section that covers it. */
-const PART_LINKS: Record<number, { href: string; icon: typeof FlaskConical }> = {
-  1: { href: "#student-lab", icon: FlaskConical },
-  2: { href: "#staff-training", icon: GraduationCap },
-  3: { href: "#lab-packs", icon: Boxes },
+/** Each of the three parts and the section that covers it. */
+const PART_LINKS: Record<number, { href: string }> = {
+  1: { href: "#student-lab" },
+  2: { href: "#staff-training" },
+  3: { href: "#lab-packs" },
 };
 
 const ON_THIS_PAGE = [
@@ -89,13 +88,13 @@ export default function SchoolsPage() {
         }
         aside={heroClip !== undefined ? <HeroClip clip={heroClip} /> : undefined}
       >
-        <nav aria-label="On this page" className="mt-8">
+        <nav aria-label="On this page" className="mt-10">
           <ul className="flex flex-wrap gap-2">
             {ON_THIS_PAGE.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
-                  className="inline-flex rounded-full border border-black/10 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-black/70 transition hover:border-black/30 hover:text-black dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:border-white/30 dark:hover:text-white"
+                  className="inline-flex rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/75 transition hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/10 dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
                 >
                   {l.label}
                 </a>
@@ -106,33 +105,37 @@ export default function SchoolsPage() {
       </PageHero>
 
       {/* --------------------------------------------------------- three parts */}
-      <section className="container-default pb-6 pt-6" aria-labelledby="three-parts">
-        <SectionHeader id="three-parts" eyebrow="The partnership" title="One school, three parts." />
-        <ol className="mt-8 grid gap-5 md:grid-cols-3">
-          {PARTS.map((p) => {
-            const link = PART_LINKS[p.n];
-            const Icon = link?.icon ?? FlaskConical;
-            return (
-              <li key={p.n}>
-                <SpotlightCard className="flex h-full flex-col">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl border border-black/10 bg-[#f4f1e8] dark:border-white/10 dark:bg-white/5">
-                      <Icon className="h-5 w-5 text-gold-ink" aria-hidden="true" />
-                    </span>
-                    <span className={eyebrow}>Part {p.n}</span>
+      <section className="container-default pt-20 sm:pt-24" aria-labelledby="three-parts">
+        <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHeader id="three-parts" eyebrow="The partnership" title="One school, three parts." />
+          </div>
+          <ol className="lg:col-span-8">
+            {PARTS.map((p) => {
+              const link = PART_LINKS[p.n];
+              return (
+                <li
+                  key={p.n}
+                  className="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-6 gap-y-4 border-t border-[#d6d6d1] py-7 last:border-b sm:grid-cols-[5rem_1fr_auto] dark:border-white/10"
+                >
+                  <span className={rowNumber}>Part {p.n}</span>
+                  <div>
+                    <h3 className={rowTitle}>{p.title}</h3>
+                    <p className={`mt-3 text-base ${body}`}>{p.detail}</p>
                   </div>
-                  <h3 className="mt-5 font-display text-xl font-semibold text-black dark:text-white">{p.title}</h3>
-                  <p className={`mt-3 ${body}`}>{p.detail}</p>
                   {link !== undefined && (
-                    <a href={link.href} className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium text-gold-ink">
+                    <a
+                      href={link.href}
+                      className="col-start-2 inline-flex items-center gap-1 text-base font-medium text-[#0e0e0e] underline underline-offset-4 hover:opacity-70 sm:col-start-auto dark:text-white"
+                    >
                       Read more <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   )}
-                </SpotlightCard>
-              </li>
-            );
-          })}
-        </ol>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </section>
 
       {/* ---------------------------------------------------------- student lab */}
@@ -151,17 +154,17 @@ export default function SchoolsPage() {
             </>
           }
         />
-        <div className="mt-8">
+        <div className="mt-10">
           <ModuleGrid initial={projects} />
         </div>
 
-        <h3 className={`mt-16 ${subheading}`}>JSS1 to SS3, mapped to the book and to the kits</h3>
-        <div className="mt-6">
+        <h3 className={`mt-20 ${subheading}`}>JSS1 to SS3, mapped to the book and to the kits</h3>
+        <div className="mt-8">
           <PathwayTimeline kitNames={kitNames} />
         </div>
 
-        <h3 className={`mt-16 ${subheading}`}>Tools, by the stage students meet them</h3>
-        <div className="mt-6">
+        <h3 className={`mt-20 ${subheading}`}>Tools, by the stage students meet them</h3>
+        <div className="mt-8">
           <ToolStrip />
         </div>
       </section>
@@ -174,17 +177,17 @@ export default function SchoolsPage() {
           title="Train the teachers first. The programme outlives us."
           intro="A lab run by visiting instructors stops when they leave. Training puts the capability in your building: teachers who have built each project themselves, passed a safety gate, and led a class with support. ICT, Physics, Basic Technology and Maths teachers fit best. No electronics or programming background is needed."
         />
-        <div className="mt-8">
+        <div className="mt-10">
           <TrackGrid />
         </div>
 
-        <h3 className={`mt-16 ${subheading}`}>Teacher training: two ways in</h3>
-        <div className="mt-6">
+        <h3 className={`mt-20 ${subheading}`}>Teacher training: two ways in</h3>
+        <div className="mt-8">
           <TrainingOptions />
         </div>
 
-        <h3 className={`mt-16 ${subheading}`}>Observe, co-teach, lead</h3>
-        <div className="mt-6">
+        <h3 className={`mt-20 ${subheading}`}>Observe, co-teach, lead</h3>
+        <div className="mt-8">
           <HandoverSteps />
         </div>
       </section>
@@ -207,10 +210,10 @@ export default function SchoolsPage() {
             </Link>
           }
         />
-        <div className="mt-8">
+        <div className="mt-10">
           <LabPackGrid kitNames={kitNames} />
         </div>
-        <div className="mt-5">
+        <div className="mt-6">
           <IntensiveKits kitNames={kitNames} />
         </div>
       </section>
@@ -218,12 +221,12 @@ export default function SchoolsPage() {
       {/* -------------------------------------------------------- who does what */}
       <section id="who-does-what" className="container-default section-shell scroll-mt-28" aria-labelledby="who-does-what-title">
         <SectionHeader id="who-does-what-title" eyebrow="Who does what" title="What we bring, and what the school brings." />
-        <div className="mt-8">
+        <div className="mt-10">
           <ProvidesColumns />
         </div>
 
-        <h3 className={`mt-16 ${subheading}`}>What changes, and how you will see it</h3>
-        <div className="mt-6">
+        <h3 className={`mt-20 ${subheading}`}>What changes, and how you will see it</h3>
+        <div className="mt-8">
           <MilestoneSteps />
         </div>
       </section>
@@ -241,7 +244,7 @@ export default function SchoolsPage() {
               </Link>
             }
           />
-          <div className="mt-8">
+          <div className="mt-10">
             <FootageGrid clips={moreClips} />
           </div>
         </section>

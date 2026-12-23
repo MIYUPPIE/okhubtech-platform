@@ -6,8 +6,9 @@ import type { VideoAsset } from "@/lib/media.generated";
 /**
  * The right half of the /bootcamp hero: the cohort on film.
  *
- * The large frame is the ultrasonic door demo, a bootcamp build working; the
- * two small frames are the cardboard prototyping and the actuator class. All
+ * The wide clip is the ultrasonic door demo, a bootcamp build working; the
+ * two below it are the cardboard prototyping and the actuator class. Plain
+ * clips with their captions underneath: no frames, no overlays. All
  * three are muted loops that only play on screen and stay on their poster for
  * reduced motion. Captions come from lib/media.ts, never written here.
  *
@@ -23,13 +24,7 @@ const actuatorClip: Captioned<VideoAsset> =
 
 function Caption({ text }: { text: string | undefined }) {
   if (text === undefined) return null;
-  return (
-    <figcaption className="absolute inset-x-3 bottom-3 inline-flex">
-      <span className="rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur">
-        {text}
-      </span>
-    </figcaption>
-  );
+  return <figcaption className="mt-2 text-sm text-black/60 dark:text-white/60">{text}</figcaption>;
 }
 
 export default function BootcampHeroReel() {
@@ -39,29 +34,24 @@ export default function BootcampHeroReel() {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.3fr_1fr]">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-5">
       {main !== undefined && (
-        <div className="moving-border rounded-[1.6rem] p-[1.5px] shadow-xl sm:row-span-2">
-          <figure className="relative aspect-[4/5] overflow-hidden rounded-[calc(1.6rem-1.5px)] bg-black/90 sm:aspect-auto sm:h-full sm:min-h-[26rem]">
+        <figure className="col-span-2">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-black/90">
             <VideoLoop item={main} fill />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/55 to-transparent" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 to-transparent" aria-hidden="true" />
-            <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-black backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-primary" aria-hidden="true" />
-              {BOOTCAMP_NAME}
-            </span>
-            <Caption text={main.caption} />
-          </figure>
-        </div>
+          </div>
+          <figcaption className="mt-2 flex flex-wrap gap-x-3 text-sm text-black/60 dark:text-white/60">
+            <span className="font-semibold text-black/75 dark:text-white/75">{BOOTCAMP_NAME}</span>
+            {main.caption !== undefined && <span>{main.caption}</span>}
+          </figcaption>
+        </figure>
       )}
 
       {side.map((clip) => (
-        <figure
-          key={clip.asset.id}
-          className="relative hidden min-h-[12rem] overflow-hidden rounded-[1.25rem] border border-black/10 bg-black/90 shadow-lg sm:block dark:border-white/10"
-        >
-          <VideoLoop item={clip} fill />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 to-transparent" aria-hidden="true" />
+        <figure key={clip.asset.id} className="hidden sm:block">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black/90">
+            <VideoLoop item={clip} fill />
+          </div>
           <Caption text={clip.caption} />
         </figure>
       ))}

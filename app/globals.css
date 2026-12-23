@@ -3,10 +3,14 @@
 
 
 :root {
-  --gold-primary: #ffd700;
-  --gold-secondary: #f7b801;
-  --gold-deep: #cc9900;
-  --ink: #050505;
+  /* Industrial clarity: off-white and near-black grounds, gold kept for the
+     one action that matters on a screen. */
+  --gold-primary: #f2b705;
+  --gold-secondary: #e0a800;
+  --gold-deep: #b88a00;
+  --ink: #0e0e0e;
+  --paper: #f7f7f5;
+  --rule: #d6d6d1;
   --slate: #a3a3a3;
   --glass: rgba(255, 255, 255, 0.08);
 
@@ -17,7 +21,7 @@
    * (14.97:1). Use --gold-primary for fills, borders and glows; --gold-ink for
    * anything a reader has to actually read.
    */
-  --gold-ink: #8a6d00;
+  --gold-ink: #7a5f00;
 
   /*
    * The same problem one step up: .text-gradient paints the gold ramp *into*
@@ -38,6 +42,23 @@
  * and the portfolio index and had never once applied a colour.
  */
 @theme {
+  /* One step up from Tailwind's default scale: the site's eyebrows and card
+     text were 12-14px and hard to read. Every text-* utility inherits this. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.85rem;
+
+  /* Tighter corners: engineered, not bubbly. rounded-full stays for pills. */
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+
   --color-gold-primary: var(--gold-primary);
   --color-gold-secondary: var(--gold-secondary);
   --color-gold-deep: var(--gold-deep);
@@ -46,15 +67,15 @@
 
 body {
   margin: 0;
-  background-color: #fafafa;
-  color: #050505;
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans), "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.6;
 }
 
 .dark body {
-  background-color: #000000;
-  color: #e8e8e8;
+  background-color: #0b0b0b;
+  color: #ededea;
 }
 
 .dark {
@@ -65,8 +86,16 @@ body {
 }
 
 ::selection {
-  background: rgba(247, 184, 1, 0.3);
-  color: #050505;
+  background: rgba(242, 183, 5, 0.35);
+  color: #0e0e0e;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .dark ::selection {
@@ -74,28 +103,38 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-display), "Poppins", "Inter", sans-serif;
+  font-family: var(--font-display), "Inter", system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .container-default {
   width: 100%;
   margin: 0 auto;
-  max-width: 1200px;
-  padding: 0 1.5rem;
+  max-width: 1280px;
+  /* padding-inline, never the `padding` shorthand: this rule is unlayered
+     CSS, so it beats Tailwind's layered utilities, and the shorthand silently
+     zeroed every pt-* / pb-* written beside it (hero top space, the gap above
+     "More work" on case studies). */
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .container-default {
+    padding-inline: 2.5rem;
+  }
 }
 
 /* padding-block, not `padding: 5rem 0`: the shorthand zeroed the 1.5rem side
    gutter of .container-default on every element using both, so below 1200px
    wide those sections ran edge to edge. */
 .section-shell {
-  padding-block: 5rem;
+  padding-block: 6rem;
 }
 
+/* Was a gold gradient painted into headline text. The direction keeps
+   headlines in plain ink; the class stays so no markup has to change. */
 .text-gradient {
-  background-image: linear-gradient(120deg, var(--gold-ramp-start), var(--gold-ramp-mid), var(--gold-ramp-end));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .btn-primary {
@@ -103,18 +142,18 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.75rem;
+  padding: 0.85rem 1.6rem;
   border-radius: 999px;
   font-weight: 600;
-  background: linear-gradient(120deg, var(--gold-primary), var(--gold-secondary));
-  color: #050505;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  box-shadow: 0 10px 30px rgba(247, 184, 1, 0.35);
+  font-size: 1rem;
+  line-height: 1.25rem;
+  background: var(--gold-primary);
+  color: var(--ink);
+  transition: background-color 0.2s ease;
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 18px 40px rgba(247, 184, 1, 0.45);
+  background: var(--gold-secondary);
 }
 
 .btn-secondary {
@@ -122,47 +161,62 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.75rem;
+  padding: calc(0.85rem - 1px) 1.6rem;
   border-radius: 999px;
   font-weight: 600;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  font-size: 1rem;
+  line-height: 1.25rem;
+  border: 1px solid var(--ink);
   background: transparent;
-  color: #050505;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-secondary:hover {
-  border-color: rgba(0, 0, 0, 0.35);
-  background: rgba(0, 0, 0, 0.05);
-  transform: translateY(-2px);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .dark .btn-secondary {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: transparent;
-  color: #ffffff;
+  border-color: #ededea;
+  color: #ededea;
 }
 
 .dark .btn-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.08);
-  transform: translateY(-2px);
+  background: #ededea;
+  color: #0b0b0b;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.dark .btn-primary:focus-visible,
+.dark .btn-secondary:focus-visible {
+  outline-color: #ededea;
 }
 
 .glass-panel {
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 1.5rem;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--rule);
+  border-radius: 0.625rem;
+  background: #ffffff;
 }
 
 .dark .glass-panel {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(7, 7, 7, 0.82);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  border: 1px solid #262626;
+  background: #141414;
 }
 
-.hero-grid {
+/* The grid, noise and glow layers are off in this direction: they read as
+   decoration. The classes stay so markup that uses them still compiles. */
+.hero-grid,
+.spotlight-glow {
+  display: none;
+}
+
+.hero-grid-legacy {
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.055) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
@@ -170,13 +224,14 @@ body {
   mask-image: linear-gradient(to right, transparent 5%, black 70%, transparent 100%);
 }
 
-.dark .hero-grid {
+.dark .hero-grid-legacy {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
 }
 
 .grid-overlay::before {
+  display: none;
   content: "";
   position: absolute;
   inset: 0;
@@ -193,6 +248,7 @@ body {
 }
 
 .grid-overlay::after {
+  display: none;
   content: "";
   position: absolute;
   inset: 0;
@@ -205,11 +261,11 @@ body {
 }
 
 .section-heading {
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: #525252;
+  color: #5c5c57;
 }
 
 .dark .section-heading {
@@ -228,22 +284,20 @@ body {
 }
 
 .kpi-card {
-  padding: 1rem 1.25rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: rgba(255, 255, 255, 1);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
 }
 
 .dark .kpi-card {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(5, 5, 5, 0.9);
+  border-top-color: #2a2a2a;
 }
 
 .kpi-value {
-  font-size: 2rem;
+  font-family: var(--font-display), "Inter", sans-serif;
+  font-size: 2.5rem;
   font-weight: 600;
-  color: var(--gold-ink);
+  letter-spacing: -0.03em;
+  color: inherit;
 }
 
 .kpi-label {
@@ -272,6 +326,7 @@ body {
 }
 
 .noise-bg::before {
+  display: none;
   content: "";
   position: fixed;
   inset: 0;
@@ -329,12 +384,15 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--rule);
 }
 .dark .moving-border {
-  background: rgba(255, 255, 255, 0.12);
+  background: #2a2a2a;
 }
+/* Industrial clarity: no travelling light. The 1-1.5px padding the markup
+   gives these cards now shows as a plain hairline border. */
 .moving-border::before {
+  display: none;
   content: "";
   position: absolute;
   inset: -60%;
@@ -365,6 +423,7 @@ body {
   overflow: hidden;
 }
 .spotlight-card::after {
+  display: none;
   content: "";
   position: absolute;
   inset: 0;
@@ -402,5 +461,29 @@ body {
   }
   .spotlight-card::after {
     transition: none;
+  }
+}
+
+/* Buttons inside the always-dark closing panel (components/site/CtaPanel). */
+.cta-ink .btn-secondary {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.cta-ink .btn-secondary:hover {
+  background: #ffffff;
+  color: #0e0e0e;
+}
+
+/* The phone and tablet menu (components/Header.tsx) settles in from just
+   above. Applied with motion-safe:, so reduced-motion visitors get no motion. */
+@keyframes okhub-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

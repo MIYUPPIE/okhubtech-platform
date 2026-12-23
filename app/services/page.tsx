@@ -1,31 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ActivitySquare,
-  ArrowRight,
-  ArrowUpRight,
-  Bot,
-  Brain,
-  Globe,
-  Layers3,
-  LineChart,
-  Mail,
-  MessageCircle,
-  Network,
-  Plane,
-  ShieldCheck,
-  Video,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
 import ECommerceSection from "@/components/ECommerceSection";
 import JsonLd from "@/components/JsonLd";
 import FeaturedServiceTile from "@/components/services/FeaturedServiceTile";
-import { bentoSpan, body } from "@/components/services/ui";
+import { arrow, body, focusRing, rowNo, rowTitle, rule, stepNo } from "@/components/services/ui";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import SpotlightCard from "@/components/site/SpotlightCard";
 import { EMAIL, whatsappLink } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
@@ -43,12 +26,12 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * The services index, as a bento grid.
+ * The services index, as numbered rows (docs/design/industrial-clarity.md).
  *
- * CCTV and access control gets the large tile with the gate-pass film; the
- * four practices (whose work is on file in lib/practices.ts) get wide tiles
- * that list their groups of work; the remaining services share the last
- * rows. Every title, line and link below is the copy the index already had;
+ * CCTV and access control leads as a wide row with its tracks and the
+ * gate-pass film; the four practices (whose work is on file in
+ * lib/practices.ts) follow, each naming its groups of work; the remaining
+ * services close the list. Each row keeps its #slug anchor. Every title, line and link below is the copy the index already had;
  * the group names and track names are read from the build-time content.
  *
  * Keep each entry's `title`, `description` and `href` on consecutive lines:
@@ -59,67 +42,56 @@ const services = [
     title: "Web Design & Development",
     description: "Immersive, high-performance web ecosystems.",
     href: "/services/web-design-development",
-    icon: Globe,
   },
   {
     title: "Data Analytics & Science",
     description: "Make informed decisions from complex signals.",
     href: "/services/data-analytics-science",
-    icon: LineChart,
   },
   {
     title: "AI & Machine Learning",
     description: "Automation, prediction, and optimization.",
     href: "/services/ai-machine-learning",
-    icon: Brain,
   },
   {
     title: "3D Technologies",
     description: "Design, prototyping, and manufacturing.",
     href: "/services/3d-technologies",
-    icon: Layers3,
   },
   {
     title: "Robotics & Automation",
     description: "Intelligent machines for industry.",
     href: "/services/robotics-automation",
-    icon: Bot,
   },
   {
     title: "Drone Technology",
     description: "Aerial intelligence + training.",
     href: "/services/drone-technology",
-    icon: Plane,
   },
   {
     title: "CCTV & Access Control",
     description: "Training, purchase and installation.",
     href: "/services/cctv-surveillance",
-    icon: Video,
   },
   {
     title: "Renewable Energy",
     description: "Sustainable infrastructure.",
     href: "/services/renewable-energy",
-    icon: Zap,
   },
   {
     title: "Cybersecurity",
     description: "Secure-by-design posture.",
     href: "/services/cybersecurity",
-    icon: ShieldCheck,
   },
   {
     title: "Networking",
     description: "Reliable connectivity.",
     href: "/services/networking",
-    icon: Network,
   },
   {
     title: "Digital Marketing",
     description: "Data-backed storytelling.",
     href: "/services/digital-marketing",
-    icon: ActivitySquare,
   },
 ];
 
@@ -134,28 +106,28 @@ const featured = services.find((s) => s.href === CCTV_HREF);
 const practiceTiles = services.filter((s) => groupsOf(s.href).length > 0);
 const otherTiles = services.filter((s) => s.href !== CCTV_HREF && groupsOf(s.href).length === 0);
 
-/**
- * On wide screens the first two tiles sit beside the featured one (it spans
- * two columns and two rows); the rest get bento spans so no row ends short.
- */
-const BESIDE_FEATURED = featured === undefined ? 0 : 2;
-const tileCount = practiceTiles.length + otherTiles.length;
-const spanAt = (i: number) => (i < BESIDE_FEATURED ? "" : bentoSpan(i - BESIDE_FEATURED, tileCount - BESIDE_FEATURED));
+const ordered = [...(featured === undefined ? [] : [featured]), ...practiceTiles, ...otherTiles];
+const anchor = (href: string) => href.replace("/services/", "");
 
-const linkFrame = "group block h-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-primary";
-
-function TileHead({ service }: { service: Service }) {
-  const Icon = service.icon;
+function ServiceRow({ service, index }: { service: Service; index: number }) {
+  const groups = groupsOf(service.href);
   return (
-    <div className="flex items-start justify-between gap-4">
-      <span className="grid h-11 w-11 place-items-center rounded-2xl border border-black/10 bg-[#f4f1e8] dark:border-white/10 dark:bg-white/5">
-        <Icon className="h-5 w-5 text-gold-ink" aria-hidden="true" />
+    <Link
+      href={service.href}
+      className={`group grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-2 py-7 sm:grid-cols-[4rem_minmax(0,1fr)_auto] lg:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)_auto] ${focusRing}`}
+    >
+      <span className={rowNo} aria-hidden="true">
+        {stepNo(index)}
       </span>
-      <ArrowUpRight
-        className="h-5 w-5 text-black/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold-ink motion-reduce:transition-none dark:text-white/30"
-        aria-hidden="true"
-      />
-    </div>
+      <h3 className={`${rowTitle} underline-offset-[6px] group-hover:underline`}>{service.title}</h3>
+      <span className="col-start-2 row-start-2 lg:col-start-3 lg:row-start-1">
+        <span className={`block text-base leading-7 sm:text-lg ${body}`}>{service.description}</span>
+        {groups.length > 0 && (
+          <span className="mt-1 block text-sm leading-6 text-black/55 dark:text-white/55">{groups.map((g) => g.title).join(" · ")}</span>
+        )}
+      </span>
+      <ArrowUpRight className={`hidden self-center sm:col-start-3 sm:row-start-1 sm:block lg:col-start-4 ${arrow}`} aria-hidden="true" />
+    </Link>
   );
 }
 
@@ -185,70 +157,28 @@ export default function ServicesPage() {
             </a>
           </>
         }
-      >
-        <ul className="mt-8 flex flex-wrap gap-2">
-          {services.map((s) => (
-            <li key={s.href}>
-              <a
-                href={`#${s.href.replace("/services/", "")}`}
-                className="inline-flex rounded-full border border-black/12 bg-white/70 px-3.5 py-1.5 text-sm text-black transition hover:border-black/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-white/40"
-              >
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </PageHero>
+      />
 
-      <section className="container-default pb-20 pt-6" aria-labelledby="all-services">
+      <section className="container-default section-shell" aria-labelledby="all-services">
         <SectionHeader id="all-services" eyebrow={`${services.length} services`} title="Pick a service" />
 
-        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {featured !== undefined && (
-            <li id={featured.href.replace("/services/", "")} className="scroll-mt-24 md:col-span-2 lg:row-span-2">
-              <FeaturedServiceTile
-                title={featured.title}
-                description={featured.description}
-                href={featured.href}
-                tracks={tracks.map((t) => t.title)}
-              />
-            </li>
-          )}
-
-          {practiceTiles.map((s, i) => (
-            <li key={s.href} id={s.href.replace("/services/", "")} className={`scroll-mt-24 ${spanAt(i)}`}>
-              <Link href={s.href} className={linkFrame}>
-                <SpotlightCard className="flex h-full flex-col">
-                  <TileHead service={s} />
-                  <h2 className="mt-6 font-display text-xl font-semibold text-black dark:text-white">{s.title}</h2>
-                  <p className={`mt-1 text-sm ${body}`}>{s.description}</p>
-                  <ul className="mt-5 flex flex-wrap gap-1.5 border-t border-black/10 pt-4 dark:border-white/10">
-                    {groupsOf(s.href).map((g) => (
-                      <li
-                        key={g.slug}
-                        className="rounded-full border border-black/10 px-2.5 py-1 text-xs text-black/70 dark:border-white/10 dark:text-white/70"
-                      >
-                        {g.title}
-                      </li>
-                    ))}
-                  </ul>
-                </SpotlightCard>
-              </Link>
+        <ol className="mt-12">
+          {ordered.map((s, i) => (
+            <li key={s.href} id={anchor(s.href)} className={`scroll-mt-24 ${rule}`}>
+              {s === featured ? (
+                <FeaturedServiceTile
+                  number={stepNo(i)}
+                  title={s.title}
+                  description={s.description}
+                  href={s.href}
+                  tracks={tracks.map((t) => t.title)}
+                />
+              ) : (
+                <ServiceRow service={s} index={i} />
+              )}
             </li>
           ))}
-
-          {otherTiles.map((s, i) => (
-            <li key={s.href} id={s.href.replace("/services/", "")} className={`scroll-mt-24 ${spanAt(practiceTiles.length + i)}`}>
-              <Link href={s.href} className={linkFrame}>
-                <SpotlightCard className="flex h-full flex-col">
-                  <TileHead service={s} />
-                  <h2 className="mt-6 font-display text-xl font-semibold text-black dark:text-white">{s.title}</h2>
-                  <p className={`mt-1 text-sm ${body}`}>{s.description}</p>
-                </SpotlightCard>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        </ol>
       </section>
 
       <ECommerceSection />

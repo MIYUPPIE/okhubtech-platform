@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
 
 import AboutSection from "@/components/AboutSection";
 import ContactSection from "@/components/ContactSection";
@@ -11,7 +11,6 @@ import QuickContactPanel from "@/components/contact/QuickContactPanel";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import SpotlightCard from "@/components/site/SpotlightCard";
 import { pageMetadata } from "@/lib/seo";
 import { BANK, EMAIL, FACEBOOK, INSTAGRAM, LOCATION, LOCATION_SHORT, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
 import { PRODUCTS } from "@/lib/products";
@@ -284,8 +283,11 @@ const slugify = (text: string): string =>
  *  /contact: hero (the three main channels), what to send, the form, every
  *            direct channel, further reading.
  *
- * Theme-safe throughout: the hero and cards are light by day and near-black at
- * night, and the only dark ground is the scrim on the hero photo.
+ * Industrial clarity (docs/design/industrial-clarity.md): no boxes. Figures
+ * are large plain numbers on hairlines, the two sections sit side by side as
+ * hairline lists, and further reading is a list of rows. Theme-safe
+ * throughout: every surface is the paper ground, light by day and near-black
+ * at night.
  */
 const MarketingPage = async ({ params }: PageParams) => {
   const resolvedParams = await params;
@@ -337,52 +339,52 @@ const MarketingPage = async ({ params }: PageParams) => {
       />
 
       {!isContact && (
-        <section className="container-default pt-6" aria-label="At a glance">
-          <dl className="grid gap-4 md:grid-cols-3">
+        <section className="container-default pt-16" aria-label="At a glance">
+          <dl className="grid gap-x-6 md:grid-cols-3">
             {config.highlights.map((highlight) => (
-              <SpotlightCard key={highlight.label}>
-                <dt className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{highlight.label}</dt>
-                <dd className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-black dark:text-white">
+              <div key={highlight.label} className="border-t border-[#d6d6d1] py-8 dark:border-white/10">
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">
+                  {highlight.label}
+                </dt>
+                <dd className="mt-4 font-display text-[clamp(3rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.04em] text-[#0e0e0e] dark:text-white">
                   {highlight.value}
                 </dd>
-                <dd className="mt-2 text-sm text-black/65 dark:text-white/65">{highlight.caption}</dd>
-              </SpotlightCard>
+                <dd className="mt-4 max-w-sm text-base text-black/65 dark:text-white/65">{highlight.caption}</dd>
+              </div>
             ))}
           </dl>
         </section>
       )}
 
-      <section className={`container-default ${isContact ? "pb-4 pt-12" : "section-shell"}`}>
-        <div className="grid gap-5 lg:grid-cols-2">
+      <section className={`container-default ${isContact ? "pt-20" : "section-shell"}`}>
+        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
           {config.sections.map((section) => {
             const id = slugify(section.title);
             return (
-              <article
-                key={section.title}
-                aria-labelledby={id}
-                className="spotlight-card relative overflow-hidden rounded-3xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-white/5"
-              >
-                <div className="hero-grid absolute inset-0 opacity-30" aria-hidden="true" />
-                <div className="relative">
-                  <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{section.eyebrow}</p>
-                  <h2 id={id} className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-black sm:text-3xl dark:text-white">
-                    {section.title}
-                  </h2>
-                  <p className="mt-3 text-black/70 dark:text-white/70">{section.description}</p>
-                  <ul className="mt-6 space-y-3">
-                    {section.bullets.map((bullet) => (
-                      <li key={bullet} className="flex items-start gap-3 text-black/80 dark:text-white/80">
-                        <span
-                          className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-primary text-black"
-                          aria-hidden="true"
-                        >
-                          <Check className="h-3 w-3" strokeWidth={3} />
-                        </span>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <article key={section.title} aria-labelledby={id}>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">
+                  {section.eyebrow}
+                </p>
+                <h2
+                  id={id}
+                  className="mt-3 font-display text-[clamp(1.75rem,3vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
+                >
+                  {section.title}
+                </h2>
+                <p className="mt-4 text-lg text-black/70 dark:text-white/70">{section.description}</p>
+                <ul className="mt-8 border-b border-[#d6d6d1] dark:border-white/10">
+                  {section.bullets.map((bullet, i) => (
+                    <li
+                      key={bullet}
+                      className="grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 border-t border-[#d6d6d1] py-5 text-base text-[#0e0e0e] dark:border-white/10 dark:text-white"
+                    >
+                      <span className="text-sm text-black/50 dark:text-white/50" aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
               </article>
             );
           })}
@@ -400,21 +402,23 @@ const MarketingPage = async ({ params }: PageParams) => {
       {config.resources && (
         <section className="container-default pb-16" aria-labelledby="further">
           <SectionHeader id="further" eyebrow="Resources" title="Keep reading" />
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 border-b border-[#d6d6d1] dark:border-white/10">
             {config.resources.map((resource) => {
               const inner = (
-                <SpotlightCard className="flex h-full items-center justify-between gap-4 p-5">
-                  <span className="font-medium text-black dark:text-white">{resource.label}</span>
+                <>
+                  <span className="font-display text-xl font-semibold tracking-[-0.01em] text-[#0e0e0e] group-hover:underline group-hover:underline-offset-4 sm:text-2xl dark:text-white">
+                    {resource.label}
+                  </span>
                   <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-black/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-black motion-reduce:transition-none dark:text-white/40 dark:group-hover:text-white"
+                    className="h-5 w-5 shrink-0 text-black/50 transition-colors group-hover:text-[#0e0e0e] dark:text-white/50 dark:group-hover:text-white"
                     aria-hidden="true"
                   />
-                </SpotlightCard>
+                </>
               );
               const linkClass =
-                "group block h-full rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-primary)]";
+                "group flex items-center justify-between gap-6 rounded-lg py-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e0e0e] dark:focus-visible:outline-white";
               return (
-                <li key={resource.label}>
+                <li key={resource.label} className="border-t border-[#d6d6d1] dark:border-white/10">
                   {resource.external ? (
                     <a href={resource.href} target="_blank" rel="noreferrer" className={linkClass}>
                       {inner}

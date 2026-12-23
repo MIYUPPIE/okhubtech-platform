@@ -17,26 +17,21 @@ export default function ModuleGrid({ initial }: { initial: Loaded<"bootcamp-proj
   const projects = useLiveContent(initial);
 
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {projects.map((p, i) => {
         const Icon = BOOTCAMP_ICONS[p.icon] ?? Cpu;
         return (
           <li key={p.id}>
             <SpotlightCard className="h-full">
               <div className="flex items-center justify-between gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl border border-black/10 bg-[#f4f1e8] dark:border-white/10 dark:bg-white/5">
-                  <Icon className="h-5 w-5 text-gold-ink" aria-hidden="true" />
-                </span>
-                <span className="font-display text-3xl font-semibold tracking-[-0.04em] text-black/15 dark:text-white/15">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                <p className={eyebrow}>
+                  Module {String(i + 1).padStart(2, "0")}
+                  {p.board !== undefined && <> &middot; {p.board}</>}
+                </p>
+                <Icon className="h-5 w-5 shrink-0 text-black/60 dark:text-white/60" aria-hidden="true" />
               </div>
-              <p className={`mt-5 ${eyebrow}`}>
-                Module {String(i + 1).padStart(2, "0")}
-                {p.board !== undefined && <> &middot; {p.board}</>}
-              </p>
-              <h3 className={`mt-2 ${heading}`}>{p.title}</h3>
-              <p className={`mt-2 text-sm ${body}`}>{p.summary}</p>
+              <h3 className={`mt-6 ${heading}`}>{p.title}</h3>
+              <p className={`mt-3 text-base ${body}`}>{p.summary}</p>
             </SpotlightCard>
           </li>
         );

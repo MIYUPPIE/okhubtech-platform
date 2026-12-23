@@ -63,15 +63,13 @@ export default function LabView({ initial }: { initial: Loaded<"lab"> }) {
               eyebrow={`${String(gi + 1).padStart(2, "0")} / ${g.title}`}
               title={
                 <span className="inline-flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl border border-black/10 bg-white text-gold-ink shadow-sm dark:border-white/10 dark:bg-white/5">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
+                  <Icon className="h-6 w-6 text-black/60 dark:text-white/60" aria-hidden />
                   {g.title}
                 </span>
               }
               intro={g.intro}
             />
-            <ul className="mt-8 grid gap-6 md:grid-cols-2">
+            <ul className="mt-10 grid gap-6 md:grid-cols-2">
               {g.items.map((item, i) => (
                 <LabCard key={item.slug} item={item} wide={g.items.length % 2 === 1 && i === 0} />
               ))}
@@ -83,42 +81,36 @@ export default function LabView({ initial }: { initial: Loaded<"lab"> }) {
   );
 }
 
-/** The hero's right half: bench footage behind an index of the sections below. */
+/** The hero's right half: bench footage above a plain index of the sections below. */
 function LabIndex({ groups }: { groups: readonly { kind: LabKind; title: string; items: readonly LabItem[] }[] }) {
   return (
-    <div className="moving-border rounded-[1.6rem] p-[1.5px] shadow-xl">
-      <div className="relative min-h-[26rem] overflow-hidden rounded-[calc(1.6rem-1.5px)] bg-black/90">
-        <VideoLoop item={WORKBENCH_LOOP} fill />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" aria-hidden="true" />
+    <div>
+      <figure>
+        <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-black/90">
+          <VideoLoop item={WORKBENCH_LOOP} fill />
+        </div>
+        <figcaption className="mt-2 text-sm font-semibold text-black/75 dark:text-white/75">On the bench</figcaption>
+      </figure>
 
-        <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-black backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-gold-primary" aria-hidden="true" />
-          On the bench
-        </span>
-
-        <nav aria-label="Lab sections" className="absolute inset-x-3 bottom-3">
-          <ul className="grid gap-1.5">
-            {groups.map((g) => {
-              const Icon = KIND_ICONS[g.kind];
-              return (
-                <li key={g.kind}>
-                  <a
-                    href={`#${g.kind}`}
-                    className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-black/45 px-4 py-2.5 text-sm text-white/90 backdrop-blur transition hover:border-white/30 hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <Icon className="h-4 w-4 shrink-0 text-[#f7b801]" aria-hidden />
-                    <span className="flex-1 font-medium">{g.title}</span>
-                    <span className="grid h-6 min-w-6 place-items-center rounded-full bg-gold-primary px-1.5 text-[11px] font-bold tabular-nums text-black">
-                      {g.items.length}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-white/50 transition group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
+      <nav aria-label="Lab sections" className="mt-6">
+        <ul className="border-b border-[#d6d6d1] dark:border-white/10">
+          {groups.map((g, gi) => (
+            <li key={g.kind}>
+              <a
+                href={`#${g.kind}`}
+                className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 border-t border-[#d6d6d1] py-3.5 text-base text-[#0e0e0e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-white/10 dark:text-white"
+              >
+                <span className="text-sm tabular-nums text-black/50 dark:text-white/50">{String(gi + 1).padStart(2, "0")}</span>
+                <span className="font-medium underline-offset-4 group-hover:underline">{g.title}</span>
+                <span className="flex items-center gap-2 text-sm tabular-nums text-black/55 dark:text-white/55">
+                  {g.items.length}
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
@@ -127,52 +119,52 @@ function LabCard({ item, wide }: { item: LabItem; wide: boolean }) {
   return (
     <li id={item.slug} className={`scroll-mt-28 ${wide ? "md:col-span-2" : ""}`}>
       <SpotlightCard className="flex h-full flex-col">
-        <p className="inline-flex items-center gap-2 self-start rounded-full border border-black/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-ink dark:border-white/10">
-          <span className="h-1.5 w-1.5 rounded-full bg-gold-primary" aria-hidden />
-          {item.status}
-        </p>
-        <h3 className="mt-4 font-display text-2xl font-semibold leading-snug text-black dark:text-white">{item.title}</h3>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{item.status}</p>
+        <h3 className="mt-3 font-display text-2xl font-semibold leading-snug tracking-[-0.02em] text-[#0e0e0e] dark:text-white">
+          {item.title}
+        </h3>
         {item.authors !== undefined && (
           <p className="mt-1 text-sm text-black/55 dark:text-white/55">{item.authors.join(", ")}</p>
         )}
-        <p className="mt-2 font-medium text-black/80 dark:text-white/80">{item.tagline}</p>
+        <p className="mt-3 text-lg font-medium text-black/80 dark:text-white/80">{item.tagline}</p>
 
         <div className={`mt-4 ${wide ? "grid gap-6 md:grid-cols-[1.1fr_1fr] md:gap-10" : ""}`}>
-          <p className="text-sm leading-6 text-black/70 dark:text-white/70">{item.summary}</p>
+          <p className="text-base leading-7 text-black/70 dark:text-white/70">{item.summary}</p>
           <ul
-            className={`space-y-2 ${
-              wide ? "border-black/10 md:border-l md:pl-8 dark:border-white/10" : "mt-4"
+            className={`space-y-2.5 ${
+              wide ? "border-[#d6d6d1] md:border-l md:pl-8 dark:border-white/10" : "mt-5"
             }`}
           >
             {item.points.map((point) => (
-              <li key={point} className="flex gap-2.5 text-sm text-black/70 dark:text-white/70">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-primary" aria-hidden />
+              <li key={point} className="flex gap-3 text-base text-black/70 dark:text-white/70">
+                <span className="mt-[0.7em] h-px w-3 shrink-0 bg-black/40 dark:bg-white/40" aria-hidden />
                 {point}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="mt-auto pt-6">
-          <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
+        <div className="mt-auto pt-7">
+          <ul className="flex flex-wrap gap-2" aria-label="Built with">
             {item.stack.map((tech) => (
               <li
                 key={tech}
-                className="rounded-full border border-black/10 bg-black/[0.03] px-2.5 py-0.5 text-xs text-black/65 dark:border-white/10 dark:bg-white/5 dark:text-white/65"
+                className="rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/65 dark:border-white/10 dark:text-white/65"
               >
                 {tech}
               </li>
             ))}
           </ul>
           {item.links.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-black/10 pt-4 dark:border-white/10">
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#d6d6d1] pt-5 dark:border-white/10">
               {item.links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="group inline-flex items-center gap-1 text-sm font-medium text-black underline-offset-4 hover:underline dark:text-white"
+                  className="group inline-flex items-center gap-1.5 text-base font-medium text-[#0e0e0e] underline-offset-4 hover:underline dark:text-white"
                 >
-                  {link.label} <ArrowRight className="h-3.5 w-3.5 text-gold-ink transition group-hover:translate-x-0.5" aria-hidden />
+                  {link.label}{" "}
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
                 </Link>
               ))}
             </div>

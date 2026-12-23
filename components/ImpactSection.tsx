@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import SpotlightCard from "@/components/site/SpotlightCard";
-
 type ImpactMetric = {
   label: string;
   value: number;
@@ -21,8 +19,8 @@ const fallbackMetrics: ImpactMetric[] = [
  *
  * Values show once the strip is on screen (as before), and load from
  * /api/impact when that exists. No animation library: the reveal is a plain
- * IntersectionObserver, and the only motion is the cards' hover glow, which
- * stops for prefers-reduced-motion in app/globals.css.
+ * IntersectionObserver. No other motion: large plain numbers between
+ * hairlines.
  */
 const ImpactSection = () => {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -77,21 +75,26 @@ const ImpactSection = () => {
 
   return (
     <section className="container-default section-shell" id="impact" aria-labelledby="impact-title">
-      <p id="impact-title" className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
+      <p id="impact-title" className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">
         Impact Metrics
       </p>
-      <div ref={ref} className="mt-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {metrics.map((metric) => (
-            <SpotlightCard key={metric.label} className="text-center">
-              <p className="font-display text-4xl font-semibold tabular-nums text-gold-ink">
+      <div ref={ref} className="mt-6">
+        <dl className="grid grid-cols-2 border-y border-[#d6d6d1] lg:grid-cols-4 dark:border-white/10">
+          {metrics.map((metric, i) => (
+            <div
+              key={metric.label}
+              className={`flex flex-col-reverse py-8 pr-6 ${i % 2 === 1 ? "border-l border-[#d6d6d1] pl-6 dark:border-white/10" : ""} ${
+                i >= 2 ? "border-t border-[#d6d6d1] lg:border-t-0 dark:border-white/10" : ""
+              } ${i === 2 ? "lg:border-l lg:pl-6" : ""}`}
+            >
+              <dt className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{metric.label}</dt>
+              <dd className="font-display text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0e0e0e] dark:text-white">
                 {isInView ? metric.value.toLocaleString() : "--"}
-              </p>
-              <p className="mt-2 text-xs uppercase tracking-[0.18em] text-black/60 dark:text-white/60">{metric.label}</p>
-            </SpotlightCard>
+              </dd>
+            </div>
           ))}
-        </div>
-        <p className="mt-6 text-center text-sm text-black/65 dark:text-white/65">
+        </dl>
+        <p className="mt-6 max-w-2xl text-base text-black/65 dark:text-white/65">
           Admin teams update metrics directly from the dashboard, ensuring real-time storytelling across regions.
         </p>
       </div>

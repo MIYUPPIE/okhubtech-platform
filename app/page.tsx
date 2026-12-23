@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Building2,
-  Cctv,
   GraduationCap,
   Handshake,
   Mail,
@@ -12,11 +11,15 @@ import {
   School,
 } from "lucide-react";
 
-import HeroShowcase from "@/components/home/HeroShowcase";
+import HeroShowcase, { HeroSideClips } from "@/components/home/HeroShowcase";
 import JsonLd from "@/components/JsonLd";
 import OfficeStage from "@/components/office3d/OfficeStage";
 import ProjectCarousel from "@/components/ProjectCarousel";
 import ReelsSection from "@/components/ReelsSection";
+import CtaPanel from "@/components/site/CtaPanel";
+import PageHero from "@/components/site/PageHero";
+import SectionHeader from "@/components/site/SectionHeader";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
 import { EMAIL, LOCATION, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
 import { AUDIENCES, HERO, HOME_DESCRIPTION, HOME_TITLE, PRACTICES, SECURITY_BAND, type Audience } from "@/lib/home";
@@ -127,8 +130,17 @@ const AUDIENCE_ICONS: Record<Audience["id"], typeof Building2> = {
 };
 
 const quoteWhatsapp = whatsappLink("Hello OKHub, I would like a quote.");
-const card = "rounded-3xl border border-black/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5";
+
+// Industrial clarity (docs/design/industrial-clarity.md): hairline rules,
+// ink text, gold only on the primary button.
+const rule = "border-[#d6d6d1] dark:border-white/10";
+const ink = "text-[#0e0e0e] dark:text-white";
 const body = "text-black/70 dark:text-white/70";
+const muted = "text-black/50 dark:text-white/50";
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55";
+const rowTitle = `font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl ${ink}`;
+const textLink = `inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline ${ink}`;
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function Home() {
   return (
@@ -137,66 +149,60 @@ export default function Home() {
       <JsonLd data={faqJsonLd(FAQ)} />
 
       {/* ---------------------------------------------------------------- hero */}
-      <section className="container-default pb-10 pt-12 sm:pt-16">
-        <div className="relative overflow-hidden rounded-[2rem] border border-black/10 bg-[#f4f1e8] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 dark:border-white/10 dark:bg-[#090909]">
-          <div className="spotlight-glow" aria-hidden="true" />
-          <div className="hero-grid absolute inset-0 opacity-60" aria-hidden="true" />
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-                <span className="h-2 w-2 rounded-full bg-gold-primary" aria-hidden="true" />
-                {HERO.eyebrow}
-              </p>
-              <h1 className="mt-6 font-display text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-black dark:text-white">
-                {HERO.headline}
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-7 text-black/70 sm:text-lg dark:text-white/70">
-                {HERO.summary}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={HERO.primary.href} className="btn-primary">
-                  {HERO.primary.label} <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link href={HERO.secondary.href} className="btn-secondary">
-                  {HERO.secondary.label}
-                </Link>
-                <a href={quoteWhatsapp} target="_blank" rel="noreferrer" className="btn-secondary">
-                  <MessageCircle className="h-4 w-4" /> WhatsApp
-                </a>
-              </div>
-            </div>
-            <HeroShowcase />
-          </div>
+      <PageHero
+        eyebrow={HERO.eyebrow}
+        title={HERO.headline}
+        intro={HERO.summary}
+        actions={
+          <>
+            <Link href={HERO.primary.href} className="btn-primary">
+              {HERO.primary.label} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href={HERO.secondary.href} className="btn-secondary">
+              {HERO.secondary.label}
+            </Link>
+            <a href={quoteWhatsapp} target="_blank" rel="noreferrer" className="btn-secondary">
+              <MessageCircle className="h-4 w-4" /> WhatsApp
+            </a>
+          </>
+        }
+        aside={<HeroShowcase />}
+      >
+        <div className="mt-14">
+          <HeroSideClips />
         </div>
-      </section>
+      </PageHero>
 
       {/* ----------------------------------------------------------- audiences */}
-      <section className="container-default pb-6 pt-6" aria-labelledby="paths">
-        <h2 id="paths" className="font-display text-3xl font-semibold text-black dark:text-white">
-          What brings you to OKHub?
-        </h2>
-        <ul className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {AUDIENCES.map((a) => {
+      <section className="container-default section-shell" aria-labelledby="paths">
+        <SectionHeader id="paths" title="What brings you to OKHub?" />
+        <ul className={`mt-12 border-b ${rule}`}>
+          {AUDIENCES.map((a, i) => {
             const Icon = AUDIENCE_ICONS[a.id];
             return (
-              <li key={a.id} className={`${card} flex flex-col`}>
-                <p className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
-                  <Icon className="h-4 w-4 text-gold-ink" /> {a.kicker}
-                </p>
-                <h3 className="mt-3 font-display text-xl font-semibold text-black dark:text-white">{a.title}</h3>
-                <p className={`mt-2 text-sm ${body}`}>{a.pitch}</p>
-                <ul className="mb-6 mt-4 space-y-1.5">
-                  {a.links.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className="text-sm text-black underline-offset-4 hover:underline dark:text-white">
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link href={a.cta.href} className="btn-primary mt-auto self-start whitespace-nowrap">
-                  {a.cta.label} <ArrowRight className="h-4 w-4" />
-                </Link>
+              <li key={a.id} className={`grid gap-x-6 gap-y-6 border-t py-10 lg:grid-cols-12 ${rule}`}>
+                <span className={`text-sm tabular-nums lg:col-span-1 lg:pt-1 ${muted}`}>{num(i)}</span>
+                <div className="lg:col-span-6">
+                  <p className={`flex items-center gap-2 ${eyebrow}`}>
+                    <Icon className="h-5 w-5 text-black/60 dark:text-white/60" aria-hidden="true" /> {a.kicker}
+                  </p>
+                  <h3 className={`mt-3 ${rowTitle}`}>{a.title}</h3>
+                  <p className={`mt-3 max-w-xl text-lg ${body}`}>{a.pitch}</p>
+                </div>
+                <div className="flex flex-col items-start gap-6 lg:col-span-5">
+                  <ul className="space-y-2">
+                    {a.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className={`text-base underline-offset-4 hover:underline ${ink}`}>
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href={a.cta.href} className="btn-secondary whitespace-nowrap">
+                    {a.cta.label} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
               </li>
             );
           })}
@@ -205,18 +211,15 @@ export default function Home() {
 
       {/* ------------------------------------------------- CCTV & access control */}
       <section className="container-default section-shell" aria-labelledby="security">
-        <div className="overflow-hidden rounded-[2rem] border border-black/10 bg-gradient-to-br from-[#fff7d6] via-[#fbf8ee] to-white p-8 text-black sm:p-12 dark:border-white/10 dark:from-[#141414] dark:via-[#0b0b0b] dark:to-[#0b0b0b] dark:text-white">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
-            <div>
-              <p className="flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">
-                <Cctv className="h-4 w-4 text-gold-ink" /> {SECURITY_BAND.kicker}
-              </p>
-              <h2 id="security" className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl">
-                {SECURITY_BAND.title}
-              </h2>
-              <p className="mt-4 max-w-xl text-black/70 dark:text-white/70">{SECURITY_BAND.summary}</p>
-            </div>
-            <div className="flex flex-wrap gap-3 lg:justify-end">
+        <div className="grid gap-x-6 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <SectionHeader
+              id="security"
+              eyebrow={SECURITY_BAND.kicker}
+              title={SECURITY_BAND.title}
+              intro={SECURITY_BAND.summary}
+            />
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link href={SECURITY_BAND.href} className="btn-primary">
                 See CCTV & access control <ArrowRight className="h-4 w-4" />
               </Link>
@@ -230,76 +233,87 @@ export default function Home() {
               </a>
             </div>
           </div>
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
-            {SECURITY_TRACKS.map((t) => (
-              <li key={t.id}>
-                <Link
-                  href={`${SECURITY_BAND.href}#${t.id}`}
-                  className="flex h-full flex-col gap-2 rounded-2xl border border-black/10 bg-white p-6 transition hover:border-black/30 dark:border-white/12 dark:bg-white/[0.04] dark:hover:border-white/40"
-                >
-                  <span className="font-display text-lg font-semibold text-gold-ink">{t.title}</span>
-                  <span className="text-sm text-black/70 dark:text-white/75">{t.tagline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="lg:col-span-7 lg:pt-8">
+            <ul className={`border-b ${rule}`}>
+              {SECURITY_TRACKS.map((t, i) => (
+                <li key={t.id}>
+                  <Link
+                    href={`${SECURITY_BAND.href}#${t.id}`}
+                    className={`group grid grid-cols-[3.5rem_1fr] items-baseline gap-x-6 border-t py-7 sm:grid-cols-[4rem_1fr_auto] ${rule}`}
+                  >
+                    <span className={`text-sm tabular-nums ${muted}`}>{num(i)}</span>
+                    <span>
+                      <span className={`block ${rowTitle} group-hover:underline group-hover:underline-offset-4`}>{t.title}</span>
+                      <span className={`mt-2 block text-base ${body}`}>{t.tagline}</span>
+                    </span>
+                    <ArrowRight
+                      className="hidden h-5 w-5 text-black/60 transition-transform group-hover:translate-x-1 sm:block dark:text-white/60"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
       {/* --------------------------------------------------------------- shop */}
-      <section className="container-default pb-6" aria-labelledby="buy">
-        <h2 id="buy" className="font-display text-3xl font-semibold text-black dark:text-white">
-          Order today
-        </h2>
-        <div className="mt-6 grid gap-5 lg:grid-cols-3">
-          <Link href="/kits" className={`${card} transition hover:border-black/30 dark:hover:border-white/40`}>
-            <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Robotics kits</p>
-            <p className="mt-3 font-display text-3xl font-semibold text-black dark:text-white">From {naira(kitFrom)}</p>
-            <p className={`mt-2 text-sm ${body}`}>
-              {KITS.length} tested kits with a free tutorial. {support} Schools save up to{" "}
-              {Math.round((topTier?.rate ?? 0) * 100)}%.
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm text-gold-ink">
-              Shop kits <ArrowRight className="h-4 w-4" />
-            </span>
-          </Link>
-          <Link href="/nfc" className={`${card} transition hover:border-black/30 dark:hover:border-white/40`}>
-            <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">NFC cards and tags</p>
-            <p className="mt-3 font-display text-3xl font-semibold text-black dark:text-white">From {naira(nfcFrom)} each</p>
-            <p className={`mt-2 text-sm ${body}`}>
-              Tap-to-share business cards, key fobs, stickers and wristbands. Design yours and see the price as you go.
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm text-gold-ink">
-              Design a card <ArrowRight className="h-4 w-4" />
-            </span>
-          </Link>
-          <Link href="/services/cctv-surveillance#purchase" className={`${card} transition hover:border-black/30 dark:hover:border-white/40`}>
-            <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Security equipment</p>
-            <p className="mt-3 font-display text-3xl font-semibold text-black dark:text-white">Quoted to your site</p>
-            <p className={`mt-2 text-sm ${body}`}>
-              Cameras, recorders, card and fingerprint readers, locks, and backup power, chosen to work together.
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm text-gold-ink">
-              See equipment <ArrowRight className="h-4 w-4" />
-            </span>
-          </Link>
+      <section className="container-default section-shell" aria-labelledby="buy">
+        <SectionHeader id="buy" title="Order today" />
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+          {[
+            {
+              href: "/kits",
+              kicker: "Robotics kits",
+              price: `From ${naira(kitFrom)}`,
+              text: `${KITS.length} tested kits with a free tutorial. ${support} Schools save up to ${Math.round((topTier?.rate ?? 0) * 100)}%.`,
+              cta: "Shop kits",
+            },
+            {
+              href: "/nfc",
+              kicker: "NFC cards and tags",
+              price: `From ${naira(nfcFrom)} each`,
+              text: "Tap-to-share business cards, key fobs, stickers and wristbands. Design yours and see the price as you go.",
+              cta: "Design a card",
+            },
+            {
+              href: "/services/cctv-surveillance#purchase",
+              kicker: "Security equipment",
+              price: "Quoted to your site",
+              text: "Cameras, recorders, card and fingerprint readers, locks, and backup power, chosen to work together.",
+              cta: "See equipment",
+            },
+          ].map((o) => (
+            <Link key={o.href} href={o.href} className="group block h-full">
+              <SpotlightCard className="flex h-full flex-col">
+                <p className={eyebrow}>{o.kicker}</p>
+                <p className={`mt-4 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl ${ink}`}>{o.price}</p>
+                <p className={`mt-3 text-base ${body}`}>{o.text}</p>
+                <span className={`mt-auto pt-8 text-base ${textLink}`}>
+                  {o.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </SpotlightCard>
+            </Link>
+          ))}
         </div>
-        <p className="mt-3 text-xs text-black/50 dark:text-white/50">
+        <p className={`mt-5 text-sm ${muted}`}>
           Kit and card prices are the current catalogue prices; NFC volume pricing applies to larger orders.
         </p>
       </section>
 
       {/* -------------------------------------------------------------- proof */}
       <section className="container-default section-shell" aria-label="OKHub in numbers">
-        <ul className="grid grid-cols-2 overflow-hidden rounded-2xl border border-black/10 bg-white md:grid-cols-4 dark:border-white/10 dark:bg-[#090909]">
-          {PROOF.map((p, i) => (
-            <li
-              key={p.label}
-              className={`${i > 0 ? "border-l border-black/10 dark:border-white/10" : ""} ${i > 1 ? "border-t md:border-t-0" : ""}`}
-            >
-              <Link href={p.href} className="block px-6 py-6 hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
-                <span className="block font-display text-4xl font-semibold text-black dark:text-white">{p.value}</span>
-                <span className="mt-1 block text-xs font-medium uppercase tracking-[0.12em] text-black/55 dark:text-white/55">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+          {PROOF.map((p) => (
+            <li key={p.label} className={`border-t ${rule}`}>
+              <Link href={p.href} className="group block pt-6">
+                <span
+                  className={`block font-display text-[clamp(3rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums ${ink}`}
+                >
+                  {p.value}
+                </span>
+                <span className={`mt-4 block text-base group-hover:underline group-hover:underline-offset-4 ${body}`}>
                   {p.label}
                 </span>
               </Link>
@@ -309,13 +323,12 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------- the office */}
-      <section className="container-default pb-2" aria-labelledby="office">
-        <h2 id="office" className="font-display text-3xl font-semibold text-black dark:text-white">
-          Walk around the office
-        </h2>
-        <p className={`mt-2 max-w-2xl ${body}`}>
-          Every station is a door into part of the business. Click one, or take the tour.
-        </p>
+      <section className="container-default pb-10 pt-24" aria-labelledby="office">
+        <SectionHeader
+          id="office"
+          title="Walk around the office"
+          intro="Every station is a door into part of the business. Click one, or take the tour."
+        />
       </section>
       <OfficeStage />
 
@@ -323,54 +336,82 @@ export default function Home() {
 
       {/* ---------------------------------------------------------- practices */}
       <section className="container-default section-shell" aria-labelledby="practices">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="practices" className="font-display text-3xl font-semibold text-black dark:text-white">
-            Everything else we build
-          </h2>
-          <Link href="/services" className="btn-secondary">
-            All services <ArrowRight className="h-4 w-4" />
-          </Link>
+        <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-8 lg:col-span-4">
+            <SectionHeader id="practices" title="Everything else we build" />
+            <Link href="/services" className="btn-secondary">
+              All services <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <ul className="grid gap-x-8 md:grid-cols-2 lg:col-span-8">
+            {PRACTICES.map((p, i) => (
+              <li key={p.href}>
+                <Link
+                  href={p.href}
+                  className={`group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 border-t py-5 ${rule}`}
+                >
+                  <span className={`text-sm tabular-nums ${muted}`}>{num(i)}</span>
+                  <span
+                    className={`font-display text-xl font-semibold tracking-[-0.02em] group-hover:underline group-hover:underline-offset-4 ${ink}`}
+                  >
+                    {p.label}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 self-center text-black/50 transition-transform group-hover:translate-x-1 dark:text-white/50"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="mt-6 flex flex-wrap gap-3">
-          {PRACTICES.map((p) => (
-            <li key={p.href}>
-              <Link
-                href={p.href}
-                className="inline-flex rounded-full border border-black/12 px-4 py-2 text-sm text-black hover:border-black/40 dark:border-white/15 dark:text-white dark:hover:border-white/40"
-              >
-                {p.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <ReelsSection heading="What came off the bench lately." />
 
       {/* ---------------------------------------------------------------- FAQ */}
       <section className="container-default section-shell" aria-labelledby="faq">
-        <h2 id="faq" className="font-display text-3xl font-semibold text-black dark:text-white">
-          Questions people ask us
-        </h2>
-        <dl className="mt-6 grid gap-5 md:grid-cols-2">
-          {FAQ.map((f) => (
-            <div key={f.q} className={card}>
-              <dt className="font-display text-lg font-semibold text-black dark:text-white">{f.q}</dt>
-              <dd className={`mt-2 text-sm ${body}`}>{f.a}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHeader id="faq" title="Questions people ask us" />
+          </div>
+          <dl className={`border-b lg:col-span-8 ${rule}`}>
+            {FAQ.map((f) => (
+              <div key={f.q} className={`border-t py-7 ${rule}`}>
+                <dt className={`font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl ${ink}`}>{f.q}</dt>
+                <dd className={`mt-3 max-w-2xl text-base ${body}`}>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       {/* ---------------------------------------------------------------- CTA */}
-      <section className="container-default section-shell">
-        <div className="rounded-3xl border border-black/15 bg-gradient-to-br from-white via-gray-50 to-white p-10 text-center shadow-lg dark:border-white/10 dark:from-black dark:via-black dark:to-[#050505] dark:shadow-none">
-          <h2 className="font-display text-3xl font-semibold text-black dark:text-white">Tell us what you need.</h2>
-          <p className="mx-auto mt-3 max-w-lg text-black/65 dark:text-white/65">
+      <CtaPanel
+        title="Tell us what you need."
+        body={
+          <>
             A site to secure, a team to train, a school lab, or a system to build. One inbox, one number, and
             somebody who answers both.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <span className="mt-6 block text-base text-white/60">
+              Prefer to read first?{" "}
+              <Link href="/about" className="text-white underline underline-offset-4">
+                About OKHub
+              </Link>
+              ,{" "}
+              <Link href="/studio" className="text-white underline underline-offset-4">
+                the build log
+              </Link>{" "}
+              or{" "}
+              <Link href="/contact" className="text-white underline underline-offset-4">
+                the contact page
+              </Link>
+              .
+            </span>
+          </>
+        }
+        actions={
+          <>
             <a href={quoteWhatsapp} target="_blank" rel="noreferrer" className="btn-primary">
               <MessageCircle className="h-4 w-4" /> WhatsApp us
             </a>
@@ -380,14 +421,9 @@ export default function Home() {
             <a href={MAILTO} className="btn-secondary">
               <Mail className="h-4 w-4" /> {EMAIL}
             </a>
-          </div>
-          <p className="mt-6 text-sm text-black/55 dark:text-white/55">
-            Prefer to read first? <Link href="/about" className="underline underline-offset-4">About OKHub</Link>,{" "}
-            <Link href="/studio" className="underline underline-offset-4">the build log</Link> or{" "}
-            <Link href="/contact" className="underline underline-offset-4">the contact page</Link>.
-          </p>
-        </div>
-      </section>
+          </>
+        }
+      />
     </>
   );
 }

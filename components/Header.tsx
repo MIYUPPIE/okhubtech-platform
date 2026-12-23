@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, PhoneCall, X } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MessageCircle, PhoneCall } from "lucide-react";
+
+import { EMAIL, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
+
 import { LogoLink } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 
 const primaryNav = [
   { label: "About", href: "/about" },
@@ -17,7 +20,7 @@ const primaryNav = [
   { label: "Services", href: "/services" },
   { label: "Portfolio", href: "/portfolio" },
   // No "Contact" here: the "Talk to us" button beside the nav (and the mobile
-  // menu's Contact button) already go to /contact, and the room went to Kits
+  // menu's contact block) already go to /contact, and the room went to Kits
   // and Schools.
 ];
 
@@ -28,158 +31,295 @@ const serviceDropdown = [
   { label: "Robotics", href: "/services/robotics-automation" },
 ];
 
+/** True when `href` is the page being viewed or a section of it. */
+function isCurrent(pathname: string, href: string): boolean {
+  const path = pathname.replace(/\/$/, "") || "/";
+  return path === href || path.startsWith(`${href}/`);
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const Header = () => {
+  const pathname = usePathname() ?? "/";
   const [isScrolled, setIsScrolled] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const dropdownId = useId();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 30);
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const sharedNavClasses = "whitespace-nowrap text-sm font-medium tracking-wide text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white transition";
+  const closeMenu = useCallback((returnFocus: boolean) => {
+    setMenuOpen(false);
+    if (returnFocus) toggleRef.current?.focus();
+  }, []);
+
+  // A new page closes both menus. Adjusting state during render (not in an
+  // effect) is React's pattern for resetting state when a value changes.
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setMenuOpen(false);
+    setShowDropdown(false);
+  }
+
+  // While the menu is open: the page behind it does not scroll, focus starts
+  // on the first page link, and widening to desktop closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    firstLinkRef.current?.focus();
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onWiden = (event: MediaQueryListEvent) => event.matches && setMenuOpen(false);
+    desktop.addEventListener("change", onWiden);
+    return () => {
+      root.style.overflow = previous;
+      desktop.removeEventListener("change", onWiden);
+    };
+  }, [menuOpen]);
+
+  // Escape closes the mobile menu (returning focus to its button) and the
+  // desktop Expertise list. Tab stays inside the header while the menu is open.
+  const onHeaderKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") {
+      if (menuOpen) closeMenu(true);
+      if (showDropdown) setShowDropdown(false);
+      return;
+    }
+    if (event.key !== "Tab" || !menuOpen || headerRef.current === null) return;
+    const items = [...headerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (items.length === 0) return;
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const navLink = (href: string) =>
+    `whitespace-nowrap text-[0.9375rem] font-medium transition-colors ${
+      isCurrent(pathname, href)
+        ? "text-black underline decoration-1 underline-offset-[6px] dark:text-white"
+        : "text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white"
+    }`;
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-all ${isScrolled ? "bg-white shadow-md dark:bg-black/70 backdrop-blur-2xl border-b border-black/15 dark:border-white/5" : "bg-transparent"
-        }`}
+      ref={headerRef}
+      onKeyDown={onHeaderKeyDown}
+      // Solid ground, no backdrop-filter: a filter on the header would make it
+      // the containing block of the fixed menu panel below and clip it to 72px.
+      className={`sticky top-0 z-[60] w-full border-b bg-[#f7f7f5] transition-colors dark:bg-[#0b0b0b] ${
+        isScrolled || menuOpen ? "border-[#d6d6d1] dark:border-white/10" : "border-transparent"
+      }`}
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4">
-        <LogoLink height={40} priority />
+      <div className="mx-auto flex h-[4.5rem] w-full max-w-[1280px] items-center justify-between gap-4 px-6 lg:px-10">
+        <LogoLink height={38} priority />
 
-        <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
+        {/* Desktop: Expertise list opens on hover, click or Enter, and closes on Escape or focus leaving. */}
+        <nav aria-label="Main" className="hidden items-center gap-5 lg:flex xl:gap-7">
           <div
+            ref={dropdownRef}
             className="relative"
             onMouseEnter={() => setShowDropdown(true)}
             onMouseLeave={() => setShowDropdown(false)}
+            onBlur={(event) => {
+              if (!dropdownRef.current?.contains(event.relatedTarget as Node | null)) setShowDropdown(false);
+            }}
           >
             <button
-              className={`${sharedNavClasses} inline-flex items-center gap-1`}
-              aria-haspopup="true"
+              type="button"
+              className="inline-flex items-center gap-1 whitespace-nowrap text-[0.9375rem] font-medium text-black/70 transition-colors hover:text-black dark:text-white/70 dark:hover:text-white"
               aria-expanded={showDropdown}
+              aria-controls={dropdownId}
+              onClick={() => setShowDropdown((open) => !open)}
             >
               Expertise
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown className={`h-4 w-4 transition-transform motion-reduce:transition-none ${showDropdown ? "rotate-180" : ""}`} aria-hidden />
             </button>
-            <AnimatePresence>
-              {showDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 rounded-2xl border border-black/15 bg-white/95 dark:border-white/10 dark:bg-black/95 p-4 shadow-2xl backdrop-blur-xl"
-                >
-                  <div className="flex flex-col gap-2">
-                    {serviceDropdown.map((item) => (
+            {showDropdown && (
+              <div id={dropdownId} className="absolute left-1/2 top-full w-60 -translate-x-1/2 pt-3">
+                <ul className="rounded-lg border border-[#d6d6d1] bg-white p-2 shadow-lg dark:border-white/10 dark:bg-[#141414]">
+                  {serviceDropdown.map((item) => (
+                    <li key={item.href}>
                       <Link
-                        key={item.href}
                         href={item.href}
-                        className="rounded-xl px-3 py-2 text-sm text-black/80 transition hover:bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)] hover:text-black dark:text-white/80 dark:hover:bg-white/5 dark:hover:text-white"
+                        aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                        className="block rounded-md px-3 py-2.5 text-[0.9375rem] text-black/80 transition-colors hover:bg-[#f7f7f5] hover:text-black dark:text-white/80 dark:hover:bg-white/5 dark:hover:text-white"
                       >
                         {item.label}
                       </Link>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {primaryNav.map((item) => (
-            <Link key={item.href} href={item.href} className={sharedNavClasses}>
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+              className={navLink(item.href)}
+            >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <ThemeToggle />
-          {/* Icon-only below xl: at 1024px the label wrapped onto two lines. */}
-          <Link href="/contact" className="btn-primary whitespace-nowrap" aria-label="Talk to us">
-            <PhoneCall className="h-4 w-4" /> <span className="hidden xl:inline">Talk to us</span>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden lg:block">
+            <ThemeToggle />
+          </div>
+          {/* Tablet and up. Icon-only from 1024 to 1280px, where the label wrapped. */}
+          <Link
+            href="/contact"
+            aria-label="Talk to us"
+            className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#0e0e0e] px-5 text-sm font-semibold text-white transition-colors hover:bg-black/80 sm:inline-flex dark:bg-white dark:text-[#0e0e0e] dark:hover:bg-white/85"
+          >
+            <PhoneCall className="h-4 w-4" aria-hidden />
+            <span className="lg:hidden xl:inline">Talk to us</span>
           </Link>
-        </div>
 
-        <button
-          className="inline-flex items-center justify-center rounded-full border border-black/15 text-black dark:border-white/15 dark:text-white p-2 lg:hidden"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+          {/* Phone and tablet: a labelled button, not a bare icon. */}
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            onClick={() => (menuOpen ? closeMenu(false) : setMenuOpen(true))}
+            className="inline-flex h-11 items-center gap-2.5 rounded-full border border-[#0e0e0e] px-4 text-sm font-semibold text-[#0e0e0e] transition-colors hover:bg-[#0e0e0e] hover:text-white lg:hidden dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0e0e0e]"
+          >
+            <span>{menuOpen ? "Close" : "Menu"}</span>
+            <span className="relative block h-3 w-4" aria-hidden>
+              <span
+                className={`absolute left-0 block h-[1.5px] w-4 bg-current transition-transform motion-reduce:transition-none ${
+                  menuOpen ? "top-[5px] rotate-45" : "top-0.5"
+                }`}
+              />
+              <span
+                className={`absolute left-0 block h-[1.5px] w-4 bg-current transition-transform motion-reduce:transition-none ${
+                  menuOpen ? "top-[5px] -rotate-45" : "top-2"
+                }`}
+              />
+            </span>
+          </button>
+        </div>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-xl"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="absolute left-4 top-5">
-              <LogoLink height={34} />
-            </div>
-            <div className="absolute right-4 top-4">
-              <button
-                className="rounded-full border border-black/20 text-black dark:border-white/20 dark:text-white p-2"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <motion.div
-              className="absolute inset-x-4 top-20 rounded-3xl border border-black/15 bg-white/95 dark:border-white/10 dark:bg-black/95 p-6 backdrop-blur-xl shadow-2xl"
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-            >
-              <div className="space-y-4">
-                <div className="flex justify-between items-center mb-2">
-                  <p className="text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">Expertise</p>
-                  <ThemeToggle />
-                </div>
-                <div>
-                  <div className="mt-3 grid gap-2">
-                    {serviceDropdown.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="rounded-2xl border border-black/15 px-3 py-2 text-black dark:border-white/5 dark:text-white hover:bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:hover:bg-white/5"
-                        onClick={() => setMobileOpen(false)}
+      {/* Phone and tablet menu: drops under the bar, which stays in place. */}
+      <div
+        id={menuId}
+        hidden={!menuOpen}
+        className="fixed inset-x-0 bottom-0 top-[4.5rem] overflow-y-auto overscroll-contain border-t border-[#d6d6d1] bg-[#f7f7f5] motion-safe:animate-[okhub-menu-in_180ms_ease-out] lg:hidden dark:border-white/10 dark:bg-[#0b0b0b]"
+      >
+        <div className="mx-auto grid w-full max-w-[1280px] gap-x-10 gap-y-12 px-6 pb-16 pt-8 sm:px-10 md:grid-cols-12 md:pt-12">
+          <nav aria-label="Pages" className="md:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Pages</p>
+            <ol className="mt-4 border-t border-[#d6d6d1] dark:border-white/10">
+              {primaryNav.map((item, index) => {
+                const current = isCurrent(pathname, item.href);
+                return (
+                  <li key={item.href} className="border-b border-[#d6d6d1] dark:border-white/10">
+                    <Link
+                      ref={index === 0 ? firstLinkRef : undefined}
+                      href={item.href}
+                      aria-current={current ? "page" : undefined}
+                      onClick={() => closeMenu(false)}
+                      className="group flex min-h-16 items-center gap-5 py-3"
+                    >
+                      <span className="w-7 text-sm tabular-nums text-black/45 dark:text-white/45">{String(index + 1).padStart(2, "0")}</span>
+                      <span
+                        className={`flex-1 font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] sm:text-4xl ${
+                          current ? "text-black underline decoration-2 underline-offset-[7px] dark:text-white" : "text-black/85 dark:text-white/85"
+                        }`}
                       >
                         {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="h-px bg-black/10 dark:bg-white/10" />
-                {primaryNav.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="block rounded-2xl px-3 py-2 text-lg text-black dark:text-white hover:bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:hover:bg-white/5"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
+                      </span>
+                      {current ? (
+                        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">You are here</span>
+                      ) : (
+                        <ArrowRight
+                          className="h-5 w-5 text-black/40 transition-transform group-hover:translate-x-1 motion-reduce:transition-none dark:text-white/40"
+                          aria-hidden
+                        />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <div className="space-y-12 md:col-span-5">
+            <nav aria-label="Expertise">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Expertise</p>
+              <ul className="mt-4 grid grid-cols-2 border-t border-[#d6d6d1] md:grid-cols-1 dark:border-white/10">
+                {serviceDropdown.map((item) => (
+                  <li key={item.href} className="border-b border-[#d6d6d1] dark:border-white/10">
+                    <Link
+                      href={item.href}
+                      aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                      onClick={() => closeMenu(false)}
+                      className="flex min-h-12 items-center justify-between gap-2 py-3 pr-2 text-base font-medium text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white"
+                    >
+                      {item.label}
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-black/40 dark:text-white/40" aria-hidden />
+                    </Link>
+                  </li>
                 ))}
-                <div className="flex flex-col gap-3 pt-4">
-                  <Link href="/contact" className="btn-primary" onClick={() => setMobileOpen(false)}>
-                    <PhoneCall className="h-4 w-4" /> Talk to us
-                  </Link>
-                </div>
+              </ul>
+            </nav>
+
+            <section aria-label="Get in touch" className="space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Get in touch</p>
+              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1">
+                <Link href="/contact" onClick={() => closeMenu(false)} className="btn-primary w-full">
+                  Talk to us <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <a href={whatsappLink()} target="_blank" rel="noreferrer" className="btn-secondary w-full">
+                  <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+                </a>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <ul className="space-y-1 text-base">
+                <li>
+                  <a href={TEL} className="inline-flex min-h-11 items-center gap-3 text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white">
+                    <PhoneCall className="h-4 w-4 text-black/50 dark:text-white/50" aria-hidden />
+                    {PHONE_DISPLAY}
+                  </a>
+                </li>
+                <li>
+                  <a href={MAILTO} className="inline-flex min-h-11 items-center gap-3 text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white">
+                    <Mail className="h-4 w-4 text-black/50 dark:text-white/50" aria-hidden />
+                    {EMAIL}
+                  </a>
+                </li>
+              </ul>
+              <div className="flex items-center justify-between border-t border-[#d6d6d1] pt-5 dark:border-white/10">
+                <span className="text-sm text-black/65 dark:text-white/65">Light or dark</span>
+                <ThemeToggle />
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
     </header>
   );
 };

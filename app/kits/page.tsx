@@ -63,19 +63,19 @@ export default function KitsPage() {
           aside={<KitMosaic />}
         />
 
-        <section className="container-default pb-6 pt-6" aria-labelledby="every-kit">
+        <section className="container-default pt-20 sm:pt-24" aria-labelledby="every-kit">
           <SectionHeader id="every-kit" eyebrow="With every kit" title="Tested, documented, supported." />
-          <div className="mt-8">
+          <div className="mt-12">
             <PromiseGrid />
           </div>
         </section>
 
         <section className="container-default section-shell" aria-labelledby="catalogue">
           <SectionHeader id="catalogue" eyebrow="The catalogue" title="Pick a kit." />
-          <div className="mt-6">
+          <div className="mt-8">
             <KitJumpList />
           </div>
-          <div className="mt-8">
+          <div className="mt-10">
             <KitGrid />
           </div>
         </section>

@@ -66,7 +66,7 @@ const LEVELS: readonly Level[] = [
  *
  * Poster-first, like the rest of the showreel: nothing here autoplays. Every
  * clip of every level is in the HTML (scripts/verify-studio.mjs checks each
- * id), so the levels are anchored panels with a jump row, not tabs.
+ * id), so the levels are anchored numbered rows with a jump row, not tabs.
  */
 const TrainingLevelsSection = () => (
   <section className="container-default section-shell" aria-labelledby="levels">
@@ -81,46 +81,44 @@ const TrainingLevelsSection = () => (
             <a
               key={level.id}
               href={`#level-${level.id}`}
-              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-sm text-black/75 shadow-sm transition hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:border-white/30"
+              className="inline-flex items-center gap-2 rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/75 transition hover:border-[#0e0e0e] motion-reduce:transition-none dark:border-white/10 dark:text-white/75 dark:hover:border-white/50"
             >
               {level.heading}
-              <span className="text-black/40 dark:text-white/40">{level.clips.length}</span>
+              <span className="tabular-nums text-black/45 dark:text-white/45">{level.clips.length}</span>
             </a>
           ))}
         </nav>
       }
     />
 
-    <div className="mt-10 space-y-6">
+    <div className="mt-12 border-b border-[#d6d6d1] dark:border-white/10">
       {LEVELS.map((level, index) => (
         <article
           key={level.id}
           id={`level-${level.id}`}
-          className="scroll-mt-24 rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-white/5"
+          className="scroll-mt-24 border-t border-[#d6d6d1] py-10 dark:border-white/10"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold-primary font-display text-sm font-semibold tabular-nums text-black">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{level.heading}</p>
-                <h3 className="mt-1 font-display text-xl font-semibold text-black sm:text-2xl dark:text-white">
-                  {level.title}
-                </h3>
-              </div>
+          <div className="grid grid-cols-[3.5rem_1fr] items-baseline gap-x-6 gap-y-3 sm:grid-cols-[4rem_1fr_auto]">
+            <span className="text-sm tabular-nums text-black/50 dark:text-white/50">{String(index + 1).padStart(2, "0")}</span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{level.heading}</p>
+              <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] sm:text-3xl dark:text-white">
+                {level.title}
+              </h3>
             </div>
-            <p className="max-w-xs text-sm text-black/60 dark:text-white/60">{level.blurb}</p>
+            <p className="col-start-2 max-w-sm text-base text-black/65 sm:col-start-3 dark:text-white/65">{level.blurb}</p>
           </div>
 
-          <div className={`mt-6 grid gap-3 ${level.aspect === "4 / 3" ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"}`}>
+          <div
+            className={`mt-8 grid gap-4 sm:ml-[5.5rem] ${level.aspect === "4 / 3" ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"}`}
+          >
             {level.clips.map((item) => (
               <MediaFrame
                 key={item.asset.id}
                 item={item}
                 aspect={level.aspect}
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                className="rounded-2xl border border-black/10 bg-black/90 transition hover:border-black/30 dark:border-white/10 dark:hover:border-white/30"
+                className="rounded-xl bg-black/90"
               />
             ))}
           </div>

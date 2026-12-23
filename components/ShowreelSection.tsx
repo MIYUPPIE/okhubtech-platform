@@ -11,37 +11,34 @@ import { BRANDED_SHOWREEL, WORKBENCH_LOOP } from "@/lib/media";
  * together - see that component for why.
  *
  * The branded reel carries burned-in captions and a voice track, so it waits
- * for a click, inside a moving gold border. Only the workbench footage behind
- * the heading moves, and it stops when it scrolls out of view.
+ * for a click. The workbench footage beside the heading is a plain muted
+ * loop that stops when it scrolls out of view and stays on its poster for
+ * reduced motion.
  */
 const ShowreelSection = () => (
-  <section className="section-shell" aria-labelledby="showreel">
-    <div className="container-default">
-      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
-        <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] border border-black/10 bg-black/90 dark:border-white/10">
+  <section className="container-default section-shell" aria-labelledby="showreel">
+    <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+      <div className="flex flex-col lg:col-span-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">In the classroom</p>
+        <h2
+          id="showreel"
+          className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
+        >
+          Taught with hardware in hand.
+        </h2>
+        <p className="mt-4 text-lg text-black/65 dark:text-white/65">Sound on for the showreel.</p>
+        <div className="relative mt-8 aspect-[16/10] overflow-hidden rounded-xl bg-black/90 lg:mt-auto">
           <VideoLoop item={WORKBENCH_LOOP} fill />
-          <div className="absolute inset-0 bg-gradient-to-tr from-black/90 via-black/60 to-black/30" aria-hidden />
-          <div className="hero-grid absolute inset-0 opacity-30" aria-hidden />
-          <div className="relative flex h-full flex-col justify-end px-6 py-12 sm:px-10">
-            <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/60">
-              <span className="h-2 w-2 rounded-full bg-gold-primary" aria-hidden />
-              In the classroom
-            </p>
-            <h2 id="showreel" className="mt-4 max-w-md font-display text-3xl font-semibold tracking-[-0.02em] text-white sm:text-4xl">
-              Taught with hardware in hand.
-            </h2>
-            <p className="mt-4 max-w-sm text-white/70">Sound on for the showreel.</p>
-          </div>
         </div>
+      </div>
 
-        <div className="moving-border rounded-[2rem] p-[1.5px] shadow-xl">
-          <MediaFrame
-            item={BRANDED_SHOWREEL}
-            priority
-            sizes="(max-width: 1024px) 100vw, 40vw"
-            className="h-full rounded-[calc(2rem-1.5px)] bg-black/90"
-          />
-        </div>
+      <div className="lg:col-span-6">
+        <MediaFrame
+          item={BRANDED_SHOWREEL}
+          priority
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="rounded-xl bg-black/90"
+        />
       </div>
     </div>
   </section>

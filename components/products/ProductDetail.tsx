@@ -11,7 +11,7 @@ import type { Product } from "@/lib/products";
 import ProductCard from "./ProductCard";
 import { productHref, urlLabel } from "./links";
 
-const card = "rounded-3xl border border-black/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5";
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55";
 
 /**
  * Three other products to read next: the same sector first, then the rest in
@@ -68,92 +68,100 @@ export default function ProductDetail({
           </>
         }
         aside={
-          <div className="moving-border rounded-[1.6rem] p-[1.5px] shadow-xl">
-            <div className="rounded-[calc(1.6rem-1.5px)] bg-white/95 p-6 sm:p-7 dark:bg-[#0c0c0c]">
-              <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Built with</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {product.stack.map((tech) => (
-                  <li
-                    key={tech}
-                    className="rounded-full border border-black/10 bg-black/[0.02] px-3 py-1 text-sm text-black/75 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/75"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-              <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-black/10 pt-5 dark:border-white/10">
+          <div className="border-t border-[#d6d6d1] pt-6 dark:border-white/10">
+            <p className={eyebrow}>Built with</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {product.stack.map((tech) => (
+                <li
+                  key={tech}
+                  className="rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/75 dark:border-white/10 dark:text-white/75"
+                >
+                  {tech}
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-[#d6d6d1] pt-6 dark:border-white/10">
+              <div>
+                <dt className={eyebrow}>Sector</dt>
+                <dd className="mt-2 font-display text-xl font-semibold text-[#0e0e0e] dark:text-white">{product.sector}</dd>
+              </div>
+              {product.url && (
                 <div>
-                  <dt className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Sector</dt>
-                  <dd className="mt-1 font-display text-lg font-semibold text-black dark:text-white">{product.sector}</dd>
+                  <dt className={eyebrow}>Web</dt>
+                  <dd className="mt-2 break-all font-display text-xl font-semibold">
+                    <a
+                      href={product.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#0e0e0e] underline decoration-[#d6d6d1] underline-offset-4 hover:decoration-[#0e0e0e] dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
+                    >
+                      {urlLabel(product.url)}
+                    </a>
+                  </dd>
                 </div>
-                {product.url && (
-                  <div>
-                    <dt className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Web</dt>
-                    <dd className="mt-1 break-all font-display text-lg font-semibold">
-                      <a href={product.url} target="_blank" rel="noreferrer" className="text-gold-ink underline-offset-4 hover:underline">
-                        {urlLabel(product.url)}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </div>
+              )}
+            </dl>
           </div>
         }
       />
 
       <section className="container-default section-shell" aria-labelledby="overview">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="max-w-3xl">
-            <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Overview</p>
+        <div className="grid gap-x-6 gap-y-12 lg:grid-cols-12">
+          <div className="max-w-3xl lg:col-span-8">
+            <p className={eyebrow}>Overview</p>
             <h2 id="overview" className="sr-only">
               About {product.name}
             </h2>
             {lead !== undefined && (
-              <p className="mt-4 font-display text-2xl leading-snug tracking-[-0.01em] text-black sm:text-[1.7rem] dark:text-white">
+              <p className="mt-5 font-display text-2xl font-medium leading-snug tracking-[-0.015em] text-[#0e0e0e] sm:text-3xl dark:text-white">
                 {lead}
               </p>
             )}
-            <div className="mt-6 space-y-5 border-l-2 border-gold-primary/60 pl-6">
+            <div className="mt-8 space-y-5">
               {rest.map((paragraph) => (
-                <p key={paragraph.slice(0, 40)} className="text-lg leading-8 text-black/75 dark:text-white/75">
+                <p key={paragraph.slice(0, 40)} className="text-lg text-black/70 dark:text-white/70">
                   {paragraph}
                 </p>
               ))}
             </div>
           </div>
 
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-8 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
             {reel && (
               <div>
-                <p className="mb-3 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">See it working</p>
+                <p className={`mb-4 ${eyebrow}`}>See it working</p>
                 <ReelCard reel={reel} />
               </div>
             )}
-            <div className={card}>
-              <p className="font-display text-xl font-semibold text-black dark:text-white">Build something like this</p>
-              <Link href="/contact" className="btn-primary mt-5 w-full">
+            <SpotlightCard>
+              <p className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] dark:text-white">
+                Build something like this
+              </p>
+              <Link href="/contact" className="btn-primary mt-6 w-full">
                 Talk to us about a build <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            </div>
+            </SpotlightCard>
           </aside>
         </div>
       </section>
 
       <section className="container-default section-shell" aria-labelledby="how-built">
-        <SectionHeader id="how-built" eyebrow="Engineering" title="How it is built" />
-        <ol className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {product.highlights.map((highlight, i) => (
-            <li key={highlight} className={i === 0 ? "md:col-span-2" : ""}>
-              <SpotlightCard className="h-full">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-gold-primary font-display text-sm font-bold text-black">
-                  {i + 1}
-                </span>
-                <p className={`mt-4 text-black/80 dark:text-white/80 ${i === 0 ? "text-lg leading-8" : "leading-7"}`}>{highlight}</p>
-              </SpotlightCard>
-            </li>
-          ))}
-        </ol>
+        <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHeader id="how-built" eyebrow="Engineering" title="How it is built" />
+          </div>
+          <ol className="lg:col-span-8">
+            {product.highlights.map((highlight, i) => (
+              <li
+                key={highlight}
+                className="grid grid-cols-[3.5rem_1fr] items-baseline gap-x-6 border-t border-[#d6d6d1] py-7 last:border-b sm:grid-cols-[4rem_1fr] dark:border-white/10"
+              >
+                <span className="text-sm tabular-nums text-black/50 dark:text-white/50">{String(i + 1).padStart(2, "0")}</span>
+                <p className="text-lg text-black/80 dark:text-white/80">{highlight}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {others.length > 0 && (
@@ -168,7 +176,7 @@ export default function ProductDetail({
               </Link>
             }
           />
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {others.map((other) => (
               <li key={other.slug}>
                 <ProductCard product={other} href={productHref(other.slug, built)} stackLimit={3} />

@@ -1,11 +1,11 @@
-import { Globe, ShieldCheck, Sparkles, Users } from "lucide-react";
-
-import SpotlightCard from "@/components/site/SpotlightCard";
-
 /**
  * The story half of /about: what OKHub is for, and the four things that make
  * it different. The photo that used to open this section now sits in the
  * page hero (components/about/AboutPhoto.tsx).
+ *
+ * Industrial clarity layout (docs/design/industrial-clarity.md): the heading
+ * in 4 columns beside the story in 8, the mission statements as a plain
+ * definition list on hairlines, and the four differences as numbered rows.
  *
  * Static markup: no entrance animation, so nothing moves for a reader who has
  * asked for reduced motion, and nothing is hidden before hydration.
@@ -13,22 +13,18 @@ import SpotlightCard from "@/components/site/SpotlightCard";
 
 const signals = [
   {
-    icon: Globe,
     title: "Built in Nigeria",
     copy: "Every product in the catalogue solves a Nigerian problem, for Nigerian conditions.",
   },
   {
-    icon: ShieldCheck,
     title: "Built for local rules",
     copy: "Software and hardware built to the regulations that actually apply, not retrofitted to them.",
   },
   {
-    icon: Sparkles,
     title: "Teach it, build it, ship it",
     copy: "The same engineers who train a cohort ship the client work.",
   },
   {
-    icon: Users,
     title: "Community-first pedagogy",
     copy: "Students, schools and industry, in the same room.",
   },
@@ -43,55 +39,59 @@ const statements = [
   },
 ];
 
+const EYEBROW = "text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55";
+
 const AboutSection = () => (
-  <section className="container-default section-shell" id="about" aria-labelledby="about-story">
-    <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-      <div className="moving-border rounded-3xl p-[1.5px]">
-        <div className="relative h-full overflow-hidden rounded-[calc(1.5rem-1.5px)] bg-white p-8 sm:p-10 dark:bg-[#0b0b0b]">
-          <div className="hero-grid absolute inset-0 opacity-40" aria-hidden="true" />
-          <div className="relative">
-            <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">About OKHub</p>
-            <h2
-              id="about-story"
-              className="mt-2 font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-black sm:text-4xl dark:text-white"
-            >
-              We teach the skills, then build with them.
-            </h2>
-            <p className="mt-6 text-black/70 dark:text-white/70">
-              OKHub Technology trains people and builds systems, out of the same building in Ibadan. The work spans
-              commerce, health, agriculture, civic tech and more. Robotics is one part of it, not the whole of it.
-              Trainees work on real problems, not exercises invented for a classroom.
-            </p>
-            <dl className="mt-8 grid gap-3 sm:grid-cols-3">
-              {statements.map((statement) => (
-                <div
-                  key={statement.heading}
-                  className="rounded-2xl border border-black/10 bg-white/80 p-4 dark:border-white/10 dark:bg-white/5"
-                >
-                  <dt className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{statement.heading}</dt>
-                  <dd className="mt-2 text-sm text-black/80 dark:text-white/80">{statement.detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
+  <section className="container-default pb-24" id="about" aria-labelledby="about-story">
+    <div className="grid gap-x-6 gap-y-10 border-t border-[#d6d6d1] pt-16 lg:grid-cols-12 dark:border-white/10">
+      <div className="lg:col-span-4">
+        <p className={EYEBROW}>About OKHub</p>
+        <h2
+          id="about-story"
+          className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
+        >
+          We teach the skills, then build with them.
+        </h2>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        {signals.map((signal) => (
-          <li key={signal.title}>
-            <SpotlightCard className="flex h-full items-start gap-4 p-5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-black/10 bg-gold-primary/15 text-gold-ink dark:border-white/10">
-                <signal.icon className="h-5 w-5" aria-hidden="true" />
+      <div className="lg:col-span-8">
+        <p className="max-w-3xl text-lg text-black/70 dark:text-white/70">
+          OKHub Technology trains people and builds systems, out of the same building in Ibadan. The work spans
+          commerce, health, agriculture, civic tech and more. Robotics is one part of it, not the whole of it.
+          Trainees work on real problems, not exercises invented for a classroom.
+        </p>
+
+        <dl className="mt-10 border-b border-[#d6d6d1] dark:border-white/10">
+          {statements.map((statement) => (
+            <div
+              key={statement.heading}
+              className="grid gap-2 border-t border-[#d6d6d1] py-6 sm:grid-cols-[12rem_1fr] sm:gap-6 dark:border-white/10"
+            >
+              <dt className={EYEBROW}>{statement.heading}</dt>
+              <dd className="text-lg text-[#0e0e0e] dark:text-white">{statement.detail}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <ol className="mt-14 border-b border-[#d6d6d1] dark:border-white/10">
+          {signals.map((signal, i) => (
+            <li
+              key={signal.title}
+              className="grid grid-cols-[3.5rem_1fr] items-baseline gap-x-6 border-t border-[#d6d6d1] py-7 sm:grid-cols-[4rem_1fr] dark:border-white/10"
+            >
+              <span className="text-sm text-black/50 dark:text-white/50" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
               </span>
               <div>
-                <h3 className="font-display font-semibold text-black dark:text-white">{signal.title}</h3>
-                <p className="mt-1 text-sm text-black/65 dark:text-white/65">{signal.copy}</p>
+                <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] sm:text-3xl dark:text-white">
+                  {signal.title}
+                </h3>
+                <p className="mt-2 text-base text-black/65 dark:text-white/65">{signal.copy}</p>
               </div>
-            </SpotlightCard>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </section>
 );

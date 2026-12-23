@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
+import SectionHeader from "@/components/site/SectionHeader";
 import type { PortfolioSlug } from "@/lib/site";
 
 /**
@@ -185,18 +186,15 @@ const ProjectCarousel = () => {
 
   return (
     <section id="projects" className="container-default section-shell" aria-roledescription="carousel" aria-label="Delivered projects">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="section-heading">Project wall</p>
-          <h2 className="section-title mt-3">Twelve builds. Spin through them.</h2>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeader id="projects-title" eyebrow="Project wall" title="Twelve builds. Spin through them." />
         {mounted ? (
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => step(-1)}
               aria-label="Previous project"
-              className="grid h-10 w-10 place-items-center rounded-full border border-black/15 text-black/70 transition hover:border-black/35 hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white/40 dark:hover:text-white"
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#d6d6d1] text-black/70 transition hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/15 dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -205,7 +203,7 @@ const ProjectCarousel = () => {
               onClick={() => setUserPaused((p) => !p)}
               aria-pressed={userPaused}
               aria-label={userPaused ? "Resume autoplay" : "Pause autoplay"}
-              className="grid h-10 w-10 place-items-center rounded-full border border-black/15 text-black/70 transition hover:border-black/35 hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white/40 dark:hover:text-white"
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#d6d6d1] text-black/70 transition hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/15 dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
             >
               {userPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
             </button>
@@ -213,7 +211,7 @@ const ProjectCarousel = () => {
               type="button"
               onClick={() => step(1)}
               aria-label="Next project"
-              className="grid h-10 w-10 place-items-center rounded-full border border-black/15 text-black/70 transition hover:border-black/35 hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white/40 dark:hover:text-white"
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#d6d6d1] text-black/70 transition hover:border-[#0e0e0e] hover:text-[#0e0e0e] dark:border-white/15 dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -222,7 +220,7 @@ const ProjectCarousel = () => {
       </div>
 
       {mounted ? (
-        <p className="mt-2 text-sm text-black/50 dark:text-white/50">
+        <p className="mt-4 text-sm text-black/55 dark:text-white/55">
           Drag to spin, or use the arrows.
         </p>
       ) : null}
@@ -230,7 +228,7 @@ const ProjectCarousel = () => {
       <div
         className={
           mounted
-            ? "relative mt-10 h-[26rem] w-full select-none overflow-hidden [perspective:1400px] sm:h-[28rem]"
+            ? "relative mt-10 h-[34rem] w-full select-none overflow-hidden [perspective:1400px]"
             : "mt-10 w-full"
         }
         onPointerDown={mounted ? onPointerDown : undefined}
@@ -273,10 +271,10 @@ const ProjectCarousel = () => {
                   href={`/portfolio/${project.slug}/`}
                   aria-hidden={mounted && !isActive ? true : undefined}
                   tabIndex={mounted && !isActive ? -1 : undefined}
-                  className={`group block w-[220px] overflow-hidden rounded-2xl border bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] transition dark:bg-black/70 sm:w-[232px] ${
+                  className={`group block w-[220px] overflow-hidden rounded-xl border bg-white transition dark:bg-[#141414] sm:w-[232px] ${
                     mounted && isActive
-                      ? "scale-[1.05] border-[var(--gold-primary)] shadow-[0_18px_50px_rgba(247,184,1,0.25)]"
-                      : "border-black/10 dark:border-white/10"
+                      ? "scale-[1.04] border-[#0e0e0e] dark:border-white/60"
+                      : "border-[#d6d6d1] dark:border-white/10"
                   }`}
                 >
                   <div className="relative aspect-square w-full bg-black/5 dark:bg-white/5">
@@ -288,15 +286,15 @@ const ProjectCarousel = () => {
                       className="object-cover"
                     />
                   </div>
-                  <div className="p-4">
-                    <p className="font-display text-base font-semibold text-black dark:text-white">
+                  <div className="p-5">
+                    <p className="font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-[#0e0e0e] dark:text-white">
                       {project.title}
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-black/60 dark:text-white/60">
+                    <p className="mt-2 text-sm text-black/65 dark:text-white/65">
                       {project.blurb}
                     </p>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-gold-ink">
-                      See the build <ArrowUpRight className="h-3 w-3" />
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#0e0e0e] group-hover:underline group-hover:underline-offset-4 dark:text-white">
+                      See the build <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
                 </Link>
@@ -306,7 +304,7 @@ const ProjectCarousel = () => {
         </ul>
       </div>
 
-      <div className="mt-8 text-center">
+      <div className="mt-10 text-center">
         <Link href="/portfolio" className="btn-secondary">
           Browse the full portfolio
         </Link>

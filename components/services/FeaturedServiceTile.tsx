@@ -2,49 +2,55 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import GatePassFrame from "./GatePassFrame";
+import { body, focusRing, rowNo, stepNo } from "./ui";
 
 /**
- * The large CCTV and access control tile on the services index: the
- * gate-pass film with the service, its line and its tracks over a scrim.
- * White type is correct here in both themes because it always sits on the
- * video's dark scrim, which is why this lives in a component and not in the
- * page file the theme gate reads as a light-ground page.
+ * The lead row on the services index: CCTV and access control, wider than
+ * the rows below it, with its three tracks listed and the gate-pass film
+ * beside it. Plain: no moving border, no type over the video.
  */
 export default function FeaturedServiceTile({
+  number,
   title,
   description,
   href,
   tracks,
 }: {
+  number: string;
   title: string;
   description: string;
   href: string;
   tracks: readonly string[];
 }) {
   return (
-    <Link
-      href={href}
-      className="group block h-full rounded-[1.6rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-primary"
-    >
-      <GatePassFrame label="Access control, on site" aspect="aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[30rem]">
-        <span className="block font-display text-3xl font-semibold text-white sm:text-4xl">{title}</span>
-        <span className="mt-1 block text-white/80">{description}</span>
-        <span className="mt-4 flex flex-wrap gap-1.5">
+    <div className="grid gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:items-center">
+      <Link href={href} className={`group block lg:col-span-6 ${focusRing}`}>
+        <span className={rowNo} aria-hidden="true">
+          {number}
+        </span>
+        <h3 className="mt-4 font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#0e0e0e] underline-offset-[6px] group-hover:underline dark:text-white">
+          {title}
+        </h3>
+        <p className={`mt-4 text-lg ${body}`}>{description}</p>
+        <ol className="mt-8 border-b border-[#d6d6d1] dark:border-white/10">
           {tracks.map((t, i) => (
-            <span
+            <li
               key={t}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-xs text-white/90 backdrop-blur"
+              className="flex items-baseline gap-4 border-t border-[#d6d6d1] py-3.5 text-base text-[#0e0e0e] dark:border-white/10 dark:text-white"
             >
-              <span className="grid h-4 w-4 place-items-center rounded-full bg-gold-primary text-[10px] font-bold text-black">{i + 1}</span>
+              <span className={rowNo}>{stepNo(i)}</span>
               {t}
-            </span>
+            </li>
           ))}
-        </span>
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gold-primary px-3.5 py-2 text-xs font-semibold text-black transition group-hover:brightness-95">
+        </ol>
+        <span className="mt-8 inline-flex items-center gap-2 text-base font-medium text-[#0e0e0e] dark:text-white">
           See {title}
-          <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
         </span>
-      </GatePassFrame>
-    </Link>
+      </Link>
+      <div className="lg:col-span-6">
+        <GatePassFrame label="Access control, on site" aspect="aspect-[16/10]" />
+      </div>
+    </div>
   );
 }

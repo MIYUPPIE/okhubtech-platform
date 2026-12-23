@@ -71,11 +71,11 @@ export default function BootcampPage() {
           title="Six systems, start to finish."
           intro="Sensing, decisions and actuation: the same loop, six different problems."
           action={
-            <ol className="flex flex-wrap items-center gap-2" aria-label="The loop every build runs">
+            <ol className="flex flex-wrap items-center gap-x-3 gap-y-2" aria-label="The loop every build runs">
               {LOOP.map(({ icon: Icon, label }, i) => (
-                <li key={label} className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-sm text-black/75 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-white/75">
-                    <Icon className="h-4 w-4 text-gold-ink" aria-hidden />
+                <li key={label} className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/75 dark:border-white/10 dark:text-white/75">
+                    <Icon className="h-4 w-4 text-black/60 dark:text-white/60" aria-hidden />
                     {label}
                   </span>
                   {i < LOOP.length - 1 && <ArrowRight className="h-4 w-4 text-black/30 dark:text-white/30" aria-hidden />}
@@ -89,29 +89,29 @@ export default function BootcampPage() {
 
       {/* ------------------------------------------------- follow and compete */}
       <section className="container-default pb-4" aria-label="Follow the cohort">
-        <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid gap-6 lg:grid-cols-12">
           {FLYER !== undefined && (
-            <div className="moving-border rounded-[1.6rem] p-[1.5px] shadow-lg">
+            <div className="lg:col-span-5">
               <MediaFrame
                 item={FLYER}
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                className="h-full rounded-[calc(1.6rem-1.5px)] bg-black/90"
+                className="rounded-xl bg-black/90"
               />
             </div>
           )}
 
-          <div className="grid gap-5">
-            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="group block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-              <SpotlightCard className="flex h-full flex-col justify-between gap-6 p-8">
+          <div className="grid gap-6 lg:col-span-7">
+            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="group block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+              <SpotlightCard className="flex h-full flex-col justify-between gap-8 p-8">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Follow the builds</p>
-                  <p className="mt-3 font-display text-2xl font-semibold text-black dark:text-white">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Follow the builds</p>
+                  <p className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0e0e0e] dark:text-white">
                     Cohort work goes up on YouTube.
                   </p>
-                  <p className="mt-2 text-black/60 dark:text-white/60">{YOUTUBE_HANDLE}</p>
+                  <p className="mt-2 text-base text-black/65 dark:text-white/65">{YOUTUBE_HANDLE}</p>
                 </div>
-                <span className="inline-flex items-center gap-2 self-start rounded-full border border-black/15 px-5 py-2.5 text-sm text-black transition group-hover:border-black/40 dark:border-white/15 dark:text-white dark:group-hover:border-white/40">
-                  <Youtube className="h-4 w-4 text-gold-ink" aria-hidden />
+                <span className="inline-flex items-center gap-2 self-start text-base font-medium text-[#0e0e0e] underline-offset-4 group-hover:underline dark:text-white">
+                  <Youtube className="h-5 w-5 text-black/60 dark:text-white/60" aria-hidden />
                   Open the channel
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </span>

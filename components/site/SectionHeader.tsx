@@ -16,14 +16,17 @@ export default function SectionHeader({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-6">
-      <div className="max-w-2xl">
+      <div className="max-w-3xl">
         {eyebrow !== undefined && (
-          <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">{eyebrow}</p>
         )}
-        <h2 id={id} className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-black sm:text-4xl dark:text-white">
+        <h2
+          id={id}
+          className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
+        >
           {title}
         </h2>
-        {intro !== undefined && <p className="mt-3 text-black/65 dark:text-white/65">{intro}</p>}
+        {intro !== undefined && <p className="mt-4 text-lg text-black/65 dark:text-white/65">{intro}</p>}
       </div>
       {action}
     </div>

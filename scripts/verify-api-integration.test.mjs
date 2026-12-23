@@ -15,3 +15,10 @@ assert.match(contactSource, /postPhpApi/);
 assert.doesNotMatch(pageSource, /PHP_API_URL/);
 
 console.log("API integration gate passed");
+
+// The footer once shipped a newsletter <form action="#"> that sent nothing,
+// while this working form sat unused. The footer must render the real one.
+const footerSource = fs.readFileSync("components/Footer.tsx", "utf8");
+assert.match(footerSource, /<NewsletterForm\s*\/>/, "Footer must render <NewsletterForm />");
+assert.doesNotMatch(footerSource, /action="#"/, "Footer must not contain a form that posts nowhere");
+assert.doesNotMatch(newsletterSource, /className=\{`sr-only/, "the subscribe result must be visible, not screen-reader only");

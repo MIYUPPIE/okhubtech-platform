@@ -2,39 +2,32 @@ import Link from "next/link";
 
 import { PATHWAY, TOOLS } from "@/lib/schools";
 
-import { body, card, eyebrow, type KitNames } from "./styles";
+import { body, eyebrow, row, rowNumber, rowTitle, type KitNames } from "./styles";
 
 /**
- * JSS1 to SS3 as a vertical timeline: a gold rail on the left, one stage per
- * stop, each with its book chapters and the kits it uses.
+ * JSS1 to SS3 as numbered rows between hairlines: one stage per row, each
+ * with its book chapters and the kits it uses.
  */
 export function PathwayTimeline({ kitNames }: { kitNames: KitNames }) {
   return (
-    <ol className="relative space-y-5 pl-10 sm:pl-14">
-      <span
-        className="absolute bottom-6 left-[15px] top-6 w-px bg-gradient-to-b from-gold-primary via-black/15 to-transparent sm:left-[23px] dark:via-white/15"
-        aria-hidden="true"
-      />
+    <ol>
       {PATHWAY.map((s, i) => (
-        <li key={s.stage} className="relative">
-          <span
-            className="absolute -left-10 top-6 grid h-8 w-8 place-items-center rounded-full border border-black/10 bg-gold-primary font-display text-sm font-semibold text-black shadow-sm sm:-left-14 sm:h-12 sm:w-12 sm:text-base dark:border-white/10"
-            aria-hidden="true"
-          >
-            {i + 1}
+        <li key={s.stage} className={row}>
+          <span className={rowNumber} aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
           </span>
-          <div className={`${card} grid gap-4 md:grid-cols-[200px_1fr_220px] md:items-start`}>
+          <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,15rem)]">
             <div>
               <p className={eyebrow}>Stage {i + 1}</p>
-              <h4 className="mt-1 font-display text-lg font-semibold text-black dark:text-white">{s.stage}</h4>
-              <p className="text-sm text-black/55 dark:text-white/55">{s.level}</p>
+              <h4 className={`mt-2 ${rowTitle}`}>{s.stage}</h4>
+              <p className="mt-1 text-base text-black/55 dark:text-white/55">{s.level}</p>
             </div>
-            <p className={body}>{s.detail}</p>
-            <div className="space-y-2 text-sm">
-              <p className="inline-flex rounded-full border border-black/10 px-3 py-1 text-xs text-black/70 dark:border-white/15 dark:text-white/70">
+            <p className={`text-base ${body}`}>{s.detail}</p>
+            <div className="space-y-3 text-base">
+              <p className="inline-flex rounded-full border border-[#d6d6d1] px-3 py-1 text-sm text-black/70 dark:border-white/10 dark:text-white/70">
                 Book: {s.chapters}
               </p>
-              <p className="text-black/55 dark:text-white/55">
+              <p className="text-black/60 dark:text-white/60">
                 Kit:{" "}
                 {s.kits.length === 0
                   ? "any lab kit"
@@ -43,7 +36,7 @@ export function PathwayTimeline({ kitNames }: { kitNames: KitNames }) {
                         {j > 0 && ", "}
                         <Link
                           href={`/kits#${slug}`}
-                          className="text-black underline underline-offset-4 hover:opacity-70 dark:text-white"
+                          className="text-[#0e0e0e] underline underline-offset-4 hover:opacity-70 dark:text-white"
                         >
                           {kitNames[slug] ?? slug}
                         </Link>
@@ -58,23 +51,18 @@ export function PathwayTimeline({ kitNames }: { kitNames: KitNames }) {
   );
 }
 
-/** The tools students meet, in the order they meet them. */
+/** The tools students meet, in the order they meet them: three plain columns, each under a hairline. */
 export function ToolStrip() {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {TOOLS.map((t, i) => (
-        <li
-          key={t.tool}
-          className="rounded-2xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-white/5"
-        >
+        <li key={t.tool} className="border-t border-[#d6d6d1] pt-5 dark:border-white/10">
           <p className="flex items-baseline justify-between gap-3">
-            <span className="font-medium text-black dark:text-white">
-              <span className="mr-2 font-mono text-xs text-black/40 dark:text-white/40">{String(i + 1).padStart(2, "0")}</span>
-              {t.tool}
-            </span>
-            <span className="shrink-0 text-xs text-black/50 dark:text-white/50">{t.level}</span>
+            <span className={rowNumber}>{String(i + 1).padStart(2, "0")}</span>
+            <span className="text-sm text-black/55 dark:text-white/55">{t.level}</span>
           </p>
-          <p className={`mt-2 text-sm ${body}`}>{t.detail}</p>
+          <p className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-[#0e0e0e] dark:text-white">{t.tool}</p>
+          <p className={`mt-2 text-base ${body}`}>{t.detail}</p>
         </li>
       ))}
     </ol>

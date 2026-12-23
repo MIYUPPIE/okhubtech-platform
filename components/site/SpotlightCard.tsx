@@ -1,23 +1,15 @@
-"use client";
-
-import type { ComponentPropsWithoutRef, PointerEvent } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 
 /**
- * A card whose gold glow follows the pointer (the Aceternity card spotlight),
- * in CSS: this only moves two custom properties. Keyboard focus lights it
- * too. Renders a <div>; wrap it in a Link for a clickable card.
+ * The site's one card: white on the paper ground, a hairline border that
+ * darkens on hover or keyboard focus. No glow, no shadow. Renders a <div>;
+ * wrap it in a Link for a clickable card. (The name is kept from the earlier
+ * spotlight version so no page has to change its import.)
  */
 export default function SpotlightCard({ className = "", children, ...rest }: ComponentPropsWithoutRef<"div">) {
-  const track = (event: PointerEvent<HTMLDivElement>): void => {
-    const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--x", `${event.clientX - box.left}px`);
-    event.currentTarget.style.setProperty("--y", `${event.clientY - box.top}px`);
-  };
-
   return (
     <div
-      onPointerMove={track}
-      className={`spotlight-card rounded-3xl border border-black/10 bg-white p-6 shadow-sm transition hover:border-black/25 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/30 ${className}`}
+      className={`rounded-xl border border-[#d6d6d1] bg-white p-7 transition-colors group-hover:border-[#0e0e0e] group-focus-visible:border-[#0e0e0e] dark:border-white/10 dark:bg-[#141414] dark:group-hover:border-white/50 dark:group-focus-visible:border-white/50 ${className}`}
       {...rest}
     >
       {children}

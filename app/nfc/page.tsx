@@ -40,15 +40,15 @@ export default function NfcPage() {
           </a>
         }
       >
-        <ol className="mt-8 flex flex-wrap gap-2">
+        <ol className="mt-12 grid max-w-3xl border-t border-[#d6d6d1] sm:grid-cols-2 dark:border-white/10">
           {STEPS.map(({ icon: Icon, label }, i) => (
             <li
               key={label}
-              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-3 py-1.5 text-xs text-black/75 dark:border-white/10 dark:bg-white/5 dark:text-white/75"
+              className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 border-b border-[#d6d6d1] py-4 text-base text-[#0e0e0e] sm:odd:pr-6 sm:even:border-l sm:even:pl-6 dark:border-white/10 dark:text-white"
             >
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-gold-primary text-[10px] font-bold text-black">{i + 1}</span>
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {label}
+              <span className="text-sm tabular-nums text-black/50 dark:text-white/50">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-medium">{label}</span>
+              <Icon className="h-5 w-5 text-black/60 dark:text-white/60" aria-hidden="true" />
             </li>
           ))}
         </ol>

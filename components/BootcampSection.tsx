@@ -15,38 +15,28 @@ import type { Loaded } from "@/lib/content/types";
  */
 const BootcampSection = ({ initial }: { initial: Loaded<"bootcamp-projects"> }) => (
   <section className="container-default section-shell" aria-labelledby="bootcamp-teaser">
-    <div className="moving-border rounded-[2rem] p-[1.5px]">
-      <div className="relative overflow-hidden rounded-[calc(2rem-1.5px)] bg-[#f4f1e8] p-8 sm:p-10 dark:bg-[#090909]">
-        <div className="spotlight-glow" aria-hidden="true" />
-        <div className="hero-grid absolute inset-0 opacity-50" aria-hidden="true" />
-        <div className="relative">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
-                <span className="h-2 w-2 rounded-full bg-gold-primary" aria-hidden="true" />
-                Running now
-              </p>
-              <h2 id="bootcamp-teaser" className="mt-3 font-display text-3xl font-semibold tracking-[-0.02em] text-black sm:text-4xl dark:text-white">
-                {BOOTCAMP_NAME}
-              </h2>
-              <p className="mt-3 max-w-md text-black/70 dark:text-white/70">
-                Six builds this cohort. Each one works by the end.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/bootcamp" className="btn-primary">
-                See the builds <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
-                <Youtube className="h-4 w-4" /> YouTube
-              </a>
-            </div>
-          </div>
-
-          <div className="mt-10">
-            <BootcampProjectLinks initial={initial} />
-          </div>
+    <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12">
+      <div className="lg:col-span-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55">Running now</p>
+        <h2
+          id="bootcamp-teaser"
+          className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0e0e0e] dark:text-white"
+        >
+          {BOOTCAMP_NAME}
+        </h2>
+        <p className="mt-4 text-lg text-black/65 dark:text-white/65">Six builds this cohort. Each one works by the end.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/bootcamp" className="btn-primary">
+            See the builds <ArrowRight className="h-4 w-4" />
+          </Link>
+          <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
+            <Youtube className="h-4 w-4" /> YouTube
+          </a>
         </div>
+      </div>
+
+      <div className="lg:col-span-8">
+        <BootcampProjectLinks initial={initial} />
       </div>
     </div>
   </section>

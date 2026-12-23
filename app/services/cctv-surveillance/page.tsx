@@ -41,14 +41,15 @@ export const metadata: Metadata = pageMetadata({
  * SecurityLive, which swaps in the admin's latest published copy after load.
  * SERVICE_TITLE is not editable and stays in lib/security.ts.
  *
- * Section order: hero with the gate-pass film, the three tracks, #training,
- * #purchase, #installation (with the products that sit on the cameras), and
- * the quote panel.
+ * Section order: hero with the gate-pass film, the three tracks as numbered
+ * rows, #training, #purchase, #installation (with the products that sit on
+ * the cameras), and the quote panel. Each track section opens with its
+ * heading beside its points (components/services/SecurityLive.tsx).
  */
 const security = getContent("security");
 
 const sectionClass = "container-default section-shell scroll-mt-24";
-const footnote = "mt-4 text-xs text-black/50 dark:text-white/50";
+const footnote = "mt-10 text-sm text-black/55 dark:text-white/55";
 
 export default function CctvAccessControlPage() {
   return (
@@ -100,13 +101,13 @@ export default function CctvAccessControlPage() {
             </>
           }
           aside={
-            <div className="mx-auto w-full max-w-sm lg:max-w-none">
-              <GatePassFrame label="Access control, on site" aspect="aspect-[4/5] lg:aspect-[540/700]" />
+            <div className="mx-auto w-full max-w-md lg:max-w-none">
+              <GatePassFrame label="Access control, on site" aspect="aspect-[4/5] lg:aspect-[540/640]" />
             </div>
           }
         />
 
-        <section className="container-default pb-4 pt-4" aria-label={`${SERVICE_TITLE}: what we offer`}>
+        <section className="container-default pt-16" aria-label={`${SERVICE_TITLE}: what we offer`}>
           <TrackCards />
         </section>
 
@@ -130,7 +131,7 @@ export default function CctvAccessControlPage() {
           <Related />
         </section>
 
-        <section className="container-default" aria-labelledby="quote-title">
+        <section className="container-default section-shell" aria-labelledby="quote-title">
           <QuotePanel />
         </section>
       </SecurityLive>
