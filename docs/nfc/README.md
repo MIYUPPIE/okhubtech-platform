@@ -2,7 +2,8 @@
 
 **Outcome it moves:** a customer can specify, price and submit an NFC card order
 without a back-and-forth, and OKHub receives a print-ready PDF on WhatsApp.
-Measure it by orders received on WhatsApp carrying an `NFC-` reference.
+Measure it by rows in the admin's **NFC orders** list (one per `NFC-` reference,
+with its PDF and WhatsApp delivery status) against orders received on WhatsApp.
 
 ## Files
 
@@ -11,9 +12,9 @@ Measure it by orders received on WhatsApp carrying an `NFC-` reference.
 | `lib/nfc.ts` | Catalogue, **all prices** (`PRICING`), `quote()`, order reference, validation, WhatsApp caption |
 | `lib/nfc-design.ts` | Designer model and the canvas renderer (300 dpi), hit testing |
 | `lib/nfc-pdf.ts` | Builds the PDF: spec, price, payment, artwork preview, then 1:1 artwork with crop marks |
-| `lib/nfc-delivery.ts` | Sends the PDF to the Worker, or falls back to share sheet / wa.me |
+| `lib/nfc-delivery.ts` | Posts the PDF to the Laravel API (`POST /api/v1/nfc-orders`), or falls back to share sheet / wa.me |
 | `components/nfc/NfcOrderForm.tsx` | The 4-step page with the live price panel |
-| `services/nfc-orders/` | Cloudflare Worker that holds the WhatsApp token |
+| `services/api` (`NfcOrderController`, `app/Nfc/`, admin **NFC orders**) | Stores every order and its PDF, holds the WhatsApp token, sends the PDF to OKHub's WhatsApp. Setup: [services/api/docs/nfc-orders.md](../../services/api/docs/nfc-orders.md) |
 | `scripts/verify-nfc.mjs` (+ `.test.mjs`) | Gate: pricing, order, designer, wiring |
 
 ## Tap actions and chip memory

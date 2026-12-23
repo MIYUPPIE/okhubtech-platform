@@ -89,7 +89,17 @@ expect("promise missing on page", empty, /does not show DELIVERY_TIME/);
 expect("no page", empty, /page\.tsx is missing/);
 expect("not in sitemap", empty, /STANDALONE_PAGES/);
 expect("no footer link", empty, /footer/);
-expect("field mismatch", empty, /Worker does not read "pdf"/);
+expect("field mismatch", empty, /API \(NfcOrderController\) does not read "pdf"/);
+expect("no API route", empty, /no POST \/nfc-orders route/);
+expect("client posts elsewhere", empty, /does not post to \/api\/v1\/nfc-orders/);
+const renamed = checkWiring(tree({
+  "lib/nfc-delivery.ts": 'f.set("ref"); f.set("name"); f.set("phone"); f.set("caption"); f.set("website"); f.set("pdf"); "/api/v1/nfc-orders"',
+  "services/api/routes/api.php": "Route::post('/nfc-orders', [NfcOrderController::class, 'store'])",
+  "services/api/app/Http/Controllers/Api/NfcOrderController.php": "$request->input('ref'); $request->input('name'); $request->input('phone'); $request->input('caption'); $request->input('website'); $request->file('document');",
+}));
+expect("API renamed pdf", renamed, /does not read "pdf"/);
+if (renamed.some((m) => /does not read "(ref|name|phone|caption|website)"/.test(m) || /route|post to/.test(m))) problems.push(`only the renamed field should be flagged: ${JSON.stringify(renamed)}`);
+expect("worker came back", checkWiring(tree({ "services/nfc-orders/package.json": "{}" })), /services\/nfc-orders was retired/);
 expect("token leak", checkWiring(tree({ "lib/nfc.ts": "const WHATSAPP_TOKEN = 'EAAB123'" })), /exposes a WhatsApp token/);
 
 if (problems.length) {
