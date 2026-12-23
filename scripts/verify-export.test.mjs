@@ -93,6 +93,15 @@ test(
 );
 
 test(
+  "a portfolio project published from the admin but left out of the sitemap fails",
+  (root) => {
+    goodExport(root);
+    write(root, ".content/snapshot.json", JSON.stringify({ collections: { portfolio: { data: [{ slug: "admin-only" }] } } }));
+  },
+  { code: 1, contains: ["published portfolio project missing from sitemap", "/portfolio/admin-only/"] },
+);
+
+test(
   "the admin-only product viewer listed in the sitemap fails",
   (root) => {
     goodExport(root);

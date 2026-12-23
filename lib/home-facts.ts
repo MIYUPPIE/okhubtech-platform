@@ -14,7 +14,6 @@ import { DISCOUNT_TIERS, KIT_PROMISES, naira, type Kit } from "@/lib/kits";
 import { PRICING } from "@/lib/nfc";
 import type { Product } from "@/lib/products";
 import type { Course } from "@/lib/security";
-import { PORTFOLIO_SLUGS } from "@/lib/site";
 
 export type HomeFacts = Readonly<Record<HomeToken, string>>;
 export type HomeCounts = Readonly<Record<ProofItem["count"], number>>;
@@ -27,8 +26,10 @@ export function homeFacts(input: {
   products: readonly Product[];
   bootcamp: readonly BootcampProject[];
   courses: readonly Course[];
+  /** Portfolio projects, including any added in the admin. */
+  portfolio: readonly unknown[];
 }): { facts: HomeFacts; counts: HomeCounts } {
-  const { kits, products, bootcamp, courses } = input;
+  const { kits, products, bootcamp, courses, portfolio } = input;
   const nfcFrom = Math.min(...Object.values(PRICING.breaks).flatMap((b) => b.map((x) => x.unit)));
   const [topTier] = DISCOUNT_TIERS;
 
@@ -53,7 +54,7 @@ export function homeFacts(input: {
 
   const counts: HomeCounts = {
     products: products.length,
-    portfolio: PORTFOLIO_SLUGS.length,
+    portfolio: portfolio.length,
     kits: kits.length,
     bootcamp: bootcamp.length,
   };

@@ -36,6 +36,7 @@ const { facts, counts } = homeFacts({
   kits: getContent("kits").data,
   products: getContent("products").data,
   bootcamp: getContent("bootcamp-projects").data,
+  portfolio: getContent("portfolio").data,
   courses: security.COURSES,
 });
 

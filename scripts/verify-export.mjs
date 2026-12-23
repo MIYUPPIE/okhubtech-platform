@@ -226,15 +226,17 @@ if (!existsSync(sitemap)) {
   // from search even though the page exists.
   const snapshotPath = join(OUT, "..", ".content", "snapshot.json");
   if (existsSync(snapshotPath)) {
-    const products = JSON.parse(readFileSync(snapshotPath, "utf8")).collections?.products?.data ?? [];
-    for (const { slug } of products) {
-      if (!locs.some((l) => l.endsWith(`/products/${slug}/`))) {
-        fail("F: published product missing from sitemap", `/products/${slug}/ (from ${snapshotPath})`);
+    const collections = JSON.parse(readFileSync(snapshotPath, "utf8")).collections ?? {};
+    for (const [name, base] of [["products", "/products"], ["portfolio", "/portfolio"]]) {
+      for (const { slug } of collections[name]?.data ?? []) {
+        if (!locs.some((l) => l.endsWith(`${base}/${slug}/`))) {
+          fail(`F: published ${name === "products" ? "product" : "portfolio project"} missing from sitemap`, `${base}/${slug}/ (from ${snapshotPath})`);
+        }
       }
     }
   }
 
-  for (const gated of ["/products/view"]) {
+  for (const gated of ["/products/view", "/portfolio/view"]) {
     if (locs.some((l) => l.includes(gated))) {
       fail("F: gated route listed in sitemap", gated);
     }
