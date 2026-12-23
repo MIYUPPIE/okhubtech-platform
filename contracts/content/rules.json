@@ -165,6 +165,21 @@
         "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
         "flags": "i",
         "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "\\b(?:hundreds|thousands|millions|billions)\\b",
+        "flags": "i",
+        "why": "a scale claim with no source (say what the build does, not how many it reached)"
+      },
+      {
+        "pattern": "\\brevolutioni[sz]|\\bgame[- ]?chang|\\bworld[- ]class\\b|\\bindustry[- ]leading\\b|\\bnew standard\\b",
+        "flags": "i",
+        "why": "a superlative with no source"
+      },
+      {
+        "pattern": "\\d+(?:\\.\\d+)?\\s?% (?:accura|precis|recall|success|uptime)|\\b(?:high|99(?:\\.\\d+)?%)[- ]accura",
+        "flags": "i",
+        "why": "an accuracy or success figure with no published test"
       }
     ],
     "portfolio-page": [
@@ -177,6 +192,21 @@
         "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
         "flags": "i",
         "why": "an unsourced impact claim"
+      },
+      {
+        "pattern": "\\b(?:hundreds|thousands|millions|billions)\\b",
+        "flags": "i",
+        "why": "a scale claim with no source (say what the build does, not how many it reached)"
+      },
+      {
+        "pattern": "\\brevolutioni[sz]|\\bgame[- ]?chang|\\bworld[- ]class\\b|\\bindustry[- ]leading\\b|\\bnew standard\\b",
+        "flags": "i",
+        "why": "a superlative with no source"
+      },
+      {
+        "pattern": "\\d+(?:\\.\\d+)?\\s?% (?:accura|precis|recall|success|uptime)|\\b(?:high|99(?:\\.\\d+)?%)[- ]accura",
+        "flags": "i",
+        "why": "an accuracy or success figure with no published test"
       }
     ],
     "services": [

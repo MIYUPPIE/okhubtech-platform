@@ -10,7 +10,9 @@
  *  1. UNSOURCED FIGURES. No "500+" style figure and none of the impact
  *     claims the home page refuses (learners trained, awards, jobs enabled).
  *     The same list, imported from scripts/verify-home.mjs, so the two pages
- *     cannot drift apart. The content contract copies FORBIDDEN to the API.
+ *     cannot drift apart. Plus results nobody measured: "hundreds of
+ *     farmers", "protected millions", "99.8% accuracy", "revolutionized".
+ *     The content contract copies FORBIDDEN to the API.
  *  2. BROKEN PICTURES. Every card picture, page picture and build file is a
  *     file in public/; the share image is a file in public/media/og/.
  *  3. DEAD LINKS. Every href on the index opens a page the site has.
@@ -36,8 +38,19 @@ import { UNSOURCED_TEXT } from "./verify-home.mjs";
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Claims no portfolio text may make. Copied to the API by the content contract. */
-export const FORBIDDEN = [...UNSOURCED_TEXT];
+/**
+ * Claims no portfolio text may make. Copied to the API by the content
+ * contract, so an admin save refuses them too. On top of the home page's
+ * list: results nobody measured ("helped hundreds of farmers", "protected
+ * millions", "99.8% accuracy", "revolutionized"). A case study says what the
+ * build does; a result needs a source before it goes on the page.
+ */
+export const FORBIDDEN = [
+  ...UNSOURCED_TEXT,
+  { re: /\b(?:hundreds|thousands|millions|billions)\b/i, why: "a scale claim with no source (say what the build does, not how many it reached)" },
+  { re: /\brevolutioni[sz]|\bgame[- ]?chang|\bworld[- ]class\b|\bindustry[- ]leading\b|\bnew standard\b/i, why: "a superlative with no source" },
+  { re: /\d+(?:\.\d+)?\s?% (?:accura|precis|recall|success|uptime)|\b(?:high|99(?:\.\d+)?%)[- ]accura/i, why: "an accuracy or success figure with no published test" },
+];
 
 /** Every string in a value, with its path, e.g. ["features[2]", "..."]. */
 function strings(value, path = "") {

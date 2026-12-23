@@ -62,6 +62,13 @@ const cases = [
   ["N+ figure in an impact line", () => run(items("iot-home", { impact: "Installed in 500+ homes across the city." })), /"N\+" figure/],
   ["N+ figure in a spec", () => run(items("hydroponics", { specs: [{ label: "Sites", value: "40+ farms" }] })), /"N\+" figure/],
   ["impact claim", () => run(items("smart-campus", { intro: "A campus system that won awards for the team that built it in Ibadan." })), /unsourced impact claim/],
+  ["a scale claim nobody measured", () => run(items("ai-agriculture", { impact: "Helped hundreds of farmers raise their yields." })), /scale claim with no source/],
+  ["protected millions", () => run(items("credit-card-fraud", { impact: "Protected millions in digital assets." })), /scale claim with no source/],
+  ["an accuracy figure", () => run(items("credit-card-fraud", { summary: "Fraud detection with a 99.8% accuracy rate on live cards." })), /accuracy or success figure/],
+  ["high-accuracy", () => run(items("sign-language-educator", { features: ["High-accuracy CNN classification"] })), /accuracy or success figure/],
+  ["a superlative", () => run(items("speech-emotion", { impact: "Revolutionized customer service quality assurance." })), /superlative with no source/],
+  ["a new standard", () => run(items("smart-campus", { impact: "Setting a new standard for smart campuses." })), /superlative with no source/],
+  ["a laser power setting is not a claim", () => run(items("serving-robot", {})), 0],
   ["claim on the index", () => page((d) => ({ ...d, hero: { ...d.hero, intro: "Over 300 students trained by the people who built these." } })), /unsourced impact claim/],
 
   ["em dash", () => run(items("iot-home", { summary: "Smart home \u2014 lights, locks and climate on one hub." })), /em dash/],

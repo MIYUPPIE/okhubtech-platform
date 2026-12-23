@@ -220,8 +220,8 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
   {
     slug: "serving-robot",
     title: "Restaurant Serving Robot",
-    summary: "ROS-based autonomous navigation robot capable of complex indoor logistics and hospitality.",
-    tags: ["Robotics", "ROS", "Autonomy"],
+    summary: "Autonomous restaurant serving robot: an Arduino Mega drives the laser-cut chassis and an ESP32 serves the ordering page from its own wifi.",
+    tags: ["Robotics", "ESP32", "Autonomy"],
     eyebrow: "Robotics · Embedded",
     card: {
       src: "/media/portfolio/serving-robot.webp",
@@ -418,7 +418,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
   {
     slug: "ai-agriculture",
     title: "AI-Powered Agriculture Platform",
-    summary: "A scalable platform using AI and IoT to optimize crop yields for African farmers.",
+    summary: "AI and IoT platform that turns field sensor readings into crop management advice for farmers.",
     tags: ["AI", "IoT", "Agriculture"],
     card: {
       src: "/media/portfolio/agriculture.webp",
@@ -435,7 +435,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Mobile-friendly dashboards for farmers",
       "Integration with local supply chains",
     ],
-    impact: "The platform has helped hundreds of farmers increase yields and reduce resource waste, supporting food security and economic growth in rural communities.",
+    impact: "Puts soil and weather readings and a yield forecast on a phone-friendly dashboard, so watering and planting decisions rest on measurements rather than guesswork.",
     seo: {
       description: "An AI and IoT platform for African farmers: real-time soil and weather sensing, yield prediction and automated recommendations.",
       ogSlug: "portfolio",
@@ -462,7 +462,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Energy management and optimization",
       "Centralized dashboard for campus administrators",
     ],
-    impact: "The solution has reduced operational costs and improved safety, setting a new standard for smart campus management in Africa.",
+    impact: "Brings access control, energy use and security onto one dashboard, with a digital twin to try a change before it reaches the real campus.",
     seo: {
       description: "End-to-end automation and a digital twin for a university campus, covering security, energy and operations.",
       ogSlug: "portfolio",
@@ -489,7 +489,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Automated logistics and delivery tracking",
       "Analytics dashboard for business owners",
     ],
-    impact: "The platform has empowered small businesses to reach new customers and streamline operations, driving growth in the local digital economy.",
+    impact: "Gives each local vendor a storefront with online payment and delivery tracking, and shows owners what sells from one dashboard.",
     seo: {
       description: "A modern e-commerce platform for local businesses, with integrated payments and automated logistics tracking.",
       ogSlug: "portfolio",
@@ -499,7 +499,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
   {
     slug: "utme-career-advisor",
     title: "UTME Career Advisor",
-    summary: "Django + LLM-based academic guidance platform assisting students with robust career paths.",
+    summary: "Django and LLM guidance platform that matches UTME results to university courses and career paths.",
     tags: ["Education", "Django", "LLMs"],
     card: {
       src: "/media/portfolio/utme-career-advisor.webp",
@@ -514,9 +514,9 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Automated analysis of UTME scores and subject combinations",
       "LLM-generated personalized career roadmaps",
       "Interactive university requirement matching",
-      "Scalable Django backend handling thousands of concurrent users",
+      "Django backend serving the score analysis and the roadmaps",
     ],
-    impact: "Empowered thousands of secondary school graduates to make informed decisions about their university courses, greatly reducing admission errors and misalignment of skills.",
+    impact: "Turns a student's UTME score and subject combination into the courses they qualify for and a written career roadmap, before they apply.",
     seo: {
       description: "An academic guidance platform matching UTME scores and subject combinations to university course requirements and personalised career paths.",
       ogSlug: "portfolio",
@@ -539,11 +539,11 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
     },
     features: [
       "Real-time gesture tracking using YOLOv8",
-      "High-accuracy CNN classification for complex signs",
+      "CNN classification of each tracked sign",
       "Interactive learning modules with instant visual feedback",
       "Optimized inference allowing deployment on edge devices",
     ],
-    impact: "Created a bridge for communication by lowering the barrier to entry for learning sign language, making educational resources much more accessible to the general public.",
+    impact: "Lets a learner practise signs in front of a camera and get feedback on each one straight away, without a teacher in the room.",
     seo: {
       description: "A computer vision system using YOLO and CNNs to recognise and validate signed gestures in real time, for interactive learning.",
       ogSlug: "portfolio",
@@ -553,7 +553,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
   {
     slug: "credit-card-fraud",
     title: "Credit Card Fraud Detection",
-    summary: "ANN & LSTM-based platform providing real-time, high-accuracy financial fraud prevention.",
+    summary: "ANN and LSTM models that score each card transaction for fraud as it happens.",
     tags: ["Finance", "ANN", "LSTM"],
     card: {
       src: "/media/portfolio/credit-card-fraud.webp",
@@ -565,12 +565,12 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       alt: "Credit Card Fraud Detection",
     },
     features: [
-      "Millisecond latency transaction analysis pipeline",
+      "Scoring pipeline built to answer before a payment completes",
       "LSTM sequence modeling to understand user spending behaviors",
       "Adaptive ANN catching previously unseen fraud patterns",
       "Integration-ready REST APIs for banking systems",
     ],
-    impact: "Protected millions in digital assets by preventing unauthorized transactions with a 99.8% accuracy rate and incredibly low false-positive occurrences.",
+    impact: "Scores each transaction against the cardholder's spending history and holds the unusual ones for review before the payment goes through.",
     seo: {
       description: "A fraud-detection pipeline using ANN and LSTM sequence modelling to flag fraudulent card transactions from spending behaviour.",
       ogSlug: "portfolio",
@@ -597,7 +597,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Multilingual tone and sentiment detection capabilities",
       "Scalable architecture for processing bulk customer service calls",
     ],
-    impact: "Revolutionized customer service quality assurance by automatically flagging calls with high frustration or anger, allowing immediate intervention and de-escalation by human managers.",
+    impact: "Flags calls where the caller sounds frustrated or angry, so a manager can step in while the call is still live.",
     seo: {
       description: "A GRU-based audio model that extracts emotional signal from speech for behavioural analytics at scale.",
       ogSlug: "portfolio",
@@ -624,7 +624,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Machine learning predictive climate control",
       "Real-time security analytics and phone notifications",
     ],
-    impact: "Provided robust infrastructure for sustainable, energy-efficient living by drastically cutting down electricity waste and giving homeowners precise remote control over their environment.",
+    impact: "Lets a homeowner see and switch lights, sockets and climate from a phone, and sends an alert when a security sensor trips.",
     seo: {
       description: "A Python-driven smart home system centralising lighting, security and climate control over a local MQTT network.",
       ogSlug: "portfolio",
@@ -651,7 +651,7 @@ export const PORTFOLIO: readonly PortfolioItem[] = [
       "Targeted high-pressure water/foam deployment",
       "Real-time telemetry and video uplink for human operators",
     ],
-    impact: "Enhances the capabilities of first responders by taking on the most extreme hazards, ensuring that fires are suppressed efficiently without placing human life at critical risk.",
+    impact: "Goes in first, so an operator can aim water or foam from a safe distance using the robot's thermal tracking and video feed.",
     seo: {
       description: "A vision-based robotic safety system using thermal imaging and AI tracking to locate and suppress fires autonomously.",
       ogSlug: "portfolio",

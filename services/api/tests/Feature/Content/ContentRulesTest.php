@@ -310,6 +310,11 @@ final class ContentRulesTest extends TestCase
         $this->assertRefused('portfolio', function (&$d) { $d['impact'] = 'Now running in 500+ restaurants.'; }, 'N+', 'iot-home');
         $this->assertRefused('portfolio', function (&$d) { $d['intro'] .= ' Hundreds of students trained on it.'; }, 'impact claim', 'iot-home');
         $this->assertRefused('portfolio', function (&$d) { $d['features'][0] = 'Lights '."\u{2014}".' locks.'; }, 'em dash', 'iot-home');
+        // Results nobody measured: the claims the case studies used to make.
+        $this->assertRefused('portfolio', function (&$d) { $d['impact'] = 'Helped hundreds of farmers raise their yields.'; }, 'scale claim', 'ai-agriculture');
+        $this->assertRefused('portfolio', function (&$d) { $d['impact'] = 'Protected millions in digital assets.'; }, 'scale claim', 'credit-card-fraud');
+        $this->assertRefused('portfolio', function (&$d) { $d['summary'] = 'Fraud detection with a 99.8% accuracy rate on live card data.'; }, 'accuracy or success figure', 'credit-card-fraud');
+        $this->assertRefused('portfolio', function (&$d) { $d['impact'] = 'Revolutionized customer service quality assurance for call centres.'; }, 'superlative', 'speech-emotion');
     }
 
     public function test_portfolio_keeps_its_shape(): void

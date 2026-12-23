@@ -11,6 +11,7 @@ backed by one PHP service, the Laravel 12 + Filament API in
 | Site | repo root, built to `out/` | Static HTML on cPanel. No server code runs in it. |
 | API and admin | `services/api` | Content for every page, contact and newsletter, orders and enquiries (leads), NFC card orders, the Engineering Family Challenge. Admin at `{API}/admin`. |
 | Content contract | `contracts/content` | JSON Schemas and rules generated from the types in `lib/*.ts`; both sides enforce them. |
+| Video store | `services/video-store` | A separate product, deliberately outside the PHP backend: video sales with Paystack checkout, its own database, deployed as a Cloudflare Worker. The site only links to it. See its [README](services/video-store/README.md). |
 
 Every page reads its copy from the API at build time when it passes the
 site's gates (`scripts/verify-*.mjs`), falls back to `lib/*.ts` otherwise,
