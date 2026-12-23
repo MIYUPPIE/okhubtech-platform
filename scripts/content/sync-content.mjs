@@ -79,6 +79,18 @@ export async function gateProblems(name, data, root = ROOT, context = {}) {
       for (const slug of context.productSlugs ?? []) routes.add(`/products/${slug}`);
       return checkHomeDocument(data, routes, Object.keys(HOME_TOKENS));
     }
+    case "portfolio": {
+      const { checkPortfolio, repoEnv } = await gate("verify-portfolio.mjs");
+      return checkPortfolio(data, repoEnv(root));
+    }
+    case "portfolio-page": {
+      const { checkPortfolioPage } = await gate("verify-portfolio.mjs");
+      const { knownRoutes } = await gate("verify-lab.mjs");
+      const { PORTFOLIO_TOKENS } = await import(pathToFileURL(join(root, "lib/portfolio.ts")).href);
+      const routes = knownRoutes(root);
+      for (const slug of context.productSlugs ?? []) routes.add(`/products/${slug}`);
+      return checkPortfolioPage(data, routes, Object.keys(PORTFOLIO_TOKENS));
+    }
     default:
       return [];
   }

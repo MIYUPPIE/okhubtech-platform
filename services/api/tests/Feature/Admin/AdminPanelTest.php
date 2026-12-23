@@ -42,7 +42,7 @@ final class AdminPanelTest extends TestCase
     public function test_every_section_renders_for_an_admin(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
+        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home', 'content/portfolio', 'content/portfolio-page', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
             $this->get("/admin/{$path}")->assertOk();
         }
         foreach (ContentEntry::query()->get()->unique('collection') as $entry) {
@@ -105,6 +105,8 @@ final class AdminPanelTest extends TestCase
             'bootcamp-projects' => \App\Filament\Resources\BootcampProjects\Pages\EditBootcampProject::class,
             'security' => \App\Filament\Resources\Security\Pages\EditSecurity::class,
             'home' => \App\Filament\Resources\Home\Pages\EditHome::class,
+            'portfolio' => \App\Filament\Resources\Portfolio\Pages\EditPortfolio::class,
+            'portfolio-page' => \App\Filament\Resources\PortfolioPage\Pages\EditPortfolioPage::class,
         ];
         foreach ($pages as $collection => $page) {
             foreach (ContentEntry::query()->inCollection($collection)->get() as $entry) {
@@ -147,6 +149,34 @@ final class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('{kitFrom}', false)
             ->assertSee('Who it is for');
+    }
+
+    /** Clearing a project's optional result in the form stores no result, not an empty one. */
+    public function test_clearing_a_portfolio_result_in_the_form_removes_it(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $entry = ContentEntry::query()->inCollection('portfolio')->where('key', 'iot-home')->firstOrFail();
+        $this->assertArrayHasKey('impact', $entry->data);
+
+        Livewire::test(\App\Filament\Resources\Portfolio\Pages\EditPortfolio::class, ['record' => $entry->getRouteKey()])
+            ->fillForm(['data.impact' => ''])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertArrayNotHasKey('impact', $entry->fresh()->data);
+        $served = collect($this->getJson('/api/v1/content/portfolio')->json('items'))->firstWhere('slug', 'iot-home');
+        $this->assertArrayNotHasKey('impact', $served);
+    }
+
+    /** The portfolio index form lists its count tokens, from the generated contract. */
+    public function test_the_portfolio_page_form_shows_the_tokens(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $page = ContentEntry::query()->inCollection('portfolio-page')->firstOrFail();
+
+        $this->get('/admin/content/portfolio-page/'.$page->getRouteKey().'/edit')
+            ->assertOk()
+            ->assertSee('{projects}', false)
+            ->assertSee('{withFiles}', false);
     }
 
     public function test_a_refused_save_changes_nothing(): void

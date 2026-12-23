@@ -54,6 +54,13 @@ check(
     ? []
     : [`got ${JSON.stringify(sourcesFor("/products/oics"))}`],
 );
+check(
+  "case studies share the portfolio template and data",
+  JSON.stringify(sourcesFor("/portfolio/hydroponics")) ===
+    JSON.stringify(["app/portfolio/[slug]/page.tsx", "lib/portfolio.ts", "components/portfolio/CaseStudy.tsx"])
+    ? []
+    : [`got ${JSON.stringify(sourcesFor("/portfolio/hydroponics"))}`],
+);
 check("template pages use the template", sourcesFor("/about")[0] === "app/[page]/page.tsx" ? [] : ["about not on template"]);
 check("CCTV page dated by its data", sourcesFor("/services/cctv-surveillance").includes("lib/security.ts") ? [] : ["missing"]);
 check("no duplicates", routes.every((r) => new Set(sourcesFor(r)).size === sourcesFor(r).length) ? [] : ["duplicate source"]);

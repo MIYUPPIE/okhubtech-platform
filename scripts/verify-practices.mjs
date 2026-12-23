@@ -46,11 +46,15 @@ export function productSlugs(root) {
   return new Set([...readFileSync(join(root, "lib/products.ts"), "utf8").matchAll(/\n    slug: "([^"]+)"/g)].map((m) => m[1]));
 }
 
-/** The <title> short form a portfolio page sets for itself, or null. */
+/**
+ * The title a portfolio project has in lib/portfolio.ts (its card, page
+ * heading and <title>), or null when there is no such project.
+ */
 export function portfolioTitle(root, slug) {
-  const p = join(root, "app/portfolio", slug, "page.tsx");
+  const p = join(root, "lib/portfolio.ts");
   if (!existsSync(p)) return null;
-  return readFileSync(p, "utf8").match(/^\s*title: "([^"]+)"/m)?.[1] ?? null;
+  const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return readFileSync(p, "utf8").match(new RegExp(`\\n    slug: "${escaped}",\\n    title: "([^"]+)"`))?.[1] ?? null;
 }
 
 /**

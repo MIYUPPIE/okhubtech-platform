@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/PortfolioItem",
+  "definitions": {
+    "PortfolioItem": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "The page's address, /portfolio/<slug>. Locked after creation.",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Card heading, page heading and browser tab title.",
+          "minLength": 3,
+          "maxLength": 60
+        },
+        "summary": {
+          "type": "string",
+          "description": "The line on the card.",
+          "minLength": 20,
+          "maxLength": 200
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Short labels on the card and under the page heading.",
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "eyebrow": {
+          "type": "string",
+          "description": "Small line above the page heading. Leave it out to show the tags.",
+          "minLength": 2
+        },
+        "card": {
+          "$ref": "#/definitions/PortfolioImage",
+          "description": "The card picture."
+        },
+        "intro": {
+          "type": "string",
+          "description": "The page's opening paragraph.",
+          "minLength": 40
+        },
+        "image": {
+          "$ref": "#/definitions/PortfolioImage",
+          "description": "The picture beside the opening paragraph."
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PortfolioSpec"
+          },
+          "description": "Hard facts about the build: controller, sensors, languages. Leave empty for none.",
+          "minItems": 1
+        },
+        "featuresTitle": {
+          "type": "string",
+          "description": "Heading above the numbered lines. Leave it out for the shared one.",
+          "minLength": 3
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the system does or how it was built, one line each.",
+          "minItems": 2
+        },
+        "impact": {
+          "type": "string",
+          "description": "The result paragraph. Leave it out unless the result can be backed up.",
+          "minLength": 20
+        },
+        "artifactsHeading": {
+          "type": "string",
+          "description": "Heading of the build files section. Required when there are build files.",
+          "minLength": 3
+        },
+        "artifactsNote": {
+          "type": "string",
+          "description": "Hint beside that heading, e.g. \"Click to enlarge\".",
+          "minLength": 3
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PortfolioArtifact"
+          },
+          "description": "Schematics, flowcharts and CAD from the build. A project with any is listed under \"With the build files\" on the index.",
+          "minItems": 1
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "description": "Search result snippet.",
+              "minLength": 50,
+              "maxLength": 160
+            },
+            "ogSlug": {
+              "type": "string",
+              "description": "Share image: the name of a file in public/media/og/, without \".png\".",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "ogAlt": {
+              "type": "string",
+              "minLength": 5
+            }
+          },
+          "required": [
+            "description",
+            "ogSlug",
+            "ogAlt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "summary",
+        "tags",
+        "card",
+        "intro",
+        "image",
+        "features",
+        "seo"
+      ],
+      "additionalProperties": false
+    },
+    "PortfolioImage": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Path under public/, e.g. /media/portfolio/hydroponics.webp.",
+          "pattern": "^/media/[a-z0-9/_.-]+\\.(webp|png|jpg|jpeg)$"
+        },
+        "alt": {
+          "type": "string",
+          "description": "What the picture shows, for screen readers.",
+          "minLength": 3
+        },
+        "fit": {
+          "type": "string",
+          "const": "contain",
+          "description": "\"contain\" for a line drawing on white: it is shown whole, never cropped. Leave it out for a photo."
+        }
+      },
+      "required": [
+        "src",
+        "alt"
+      ],
+      "additionalProperties": false,
+      "description": "A picture in public/."
+    },
+    "PortfolioSpec": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "value": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "PortfolioArtifact": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "pattern": "^/media/[a-z0-9/_.-]+\\.(webp|png|jpg|jpeg)$"
+        },
+        "alt": {
+          "type": "string",
+          "description": "What the drawing shows, in full.",
+          "minLength": 10
+        },
+        "caption": {
+          "type": "string",
+          "description": "Short line under the tile.",
+          "minLength": 3
+        }
+      },
+      "required": [
+        "src",
+        "alt",
+        "caption"
+      ],
+      "additionalProperties": false,
+      "description": "A schematic, flowchart or CAD drawing from the build files."
+    }
+  },
+  "$id": "https://okhubtech.com/contracts/content/portfolio.schema.json",
+  "title": "Portfolio projects"
+}

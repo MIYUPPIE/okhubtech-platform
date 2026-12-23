@@ -232,7 +232,7 @@ export function checkTargets(outDir, stations) {
  */
 export const UNSOURCED_COMPONENTS = ["DynamicProof", "ImpactSection"];
 /** Claims the rendered home page must never make. */
-const UNSOURCED_TEXT = [
+export const UNSOURCED_TEXT = [
   { re: /\b\d[\d,]*\+(?![\w])/, why: 'an "N+" figure' },
   { re: /learners trained|students trained|awards? won|\bawards\b|industry partners|jobs enabled|communities impacted/i, why: "an unsourced impact claim" },
 ];

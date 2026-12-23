@@ -24,11 +24,13 @@ final class ContentApiTest extends TestCase
 
     public function test_import_loads_every_seed_item_and_is_idempotent(): void
     {
-        foreach (['products', 'kits', 'lab', 'practices', 'bootcamp-projects'] as $collection) {
+        foreach (['products', 'kits', 'lab', 'practices', 'bootcamp-projects', 'portfolio'] as $collection) {
             $this->assertSame(count($this->seedOf($collection)), ContentEntry::query()->inCollection($collection)->count(), $collection);
         }
         $this->assertSame(1, ContentEntry::query()->inCollection('security')->count());
         $this->assertSame(1, ContentEntry::query()->inCollection('home')->count());
+        $this->assertSame(1, ContentEntry::query()->inCollection('portfolio-page')->count());
+        $this->assertSame(12, ContentEntry::query()->inCollection('portfolio')->count(), 'the twelve case studies');
 
         $before = ContentEntry::query()->sum('revision');
         $this->artisan('okhub:content-import')->assertSuccessful();
@@ -74,6 +76,19 @@ final class ContentApiTest extends TestCase
             ->assertJsonPath('kind', 'document')
             ->assertJsonPath('document', $this->seedOf('home'))
             ->assertJsonMissingPath('document.hero.eyebrow');
+    }
+
+    public function test_serves_the_portfolio_and_its_index_page(): void
+    {
+        $this->getJson('/api/v1/content/portfolio')
+            ->assertOk()
+            ->assertJsonPath('kind', 'collection')
+            ->assertJsonPath('items', $this->seedOf('portfolio'))
+            ->assertJsonPath('items.0.slug', 'serving-robot');
+        $this->getJson('/api/v1/content/portfolio-page')
+            ->assertOk()
+            ->assertJsonPath('kind', 'document')
+            ->assertJsonPath('document', $this->seedOf('portfolio-page'));
     }
 
     public function test_unknown_collection_is_404_json(): void

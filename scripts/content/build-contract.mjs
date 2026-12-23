@@ -46,6 +46,8 @@ const RULE_SOURCES = {
   security: ["verify-security.mjs", "FORBIDDEN"],
   kits: ["verify-kits.mjs", "BANNED"],
   home: ["verify-home.mjs", "FORBIDDEN"],
+  portfolio: ["verify-portfolio.mjs", "FORBIDDEN"],
+  "portfolio-page": ["verify-portfolio.mjs", "FORBIDDEN"],
 };
 
 /**
@@ -54,6 +56,7 @@ const RULE_SOURCES = {
  */
 const TOKEN_SOURCES = {
   home: ["lib/home.ts", "HOME_TOKENS"],
+  "portfolio-page": ["lib/portfolio.ts", "PORTFOLIO_TOKENS"],
 };
 
 export function readRegistry(root = ROOT) {

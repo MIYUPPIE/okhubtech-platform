@@ -154,6 +154,30 @@
         "flags": "",
         "why": "a typed naira price (use {kitFrom} or {nfcFrom})"
       }
+    ],
+    "portfolio": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      }
+    ],
+    "portfolio-page": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      }
     ]
   },
   "tokens": {
@@ -171,6 +195,10 @@
       "location",
       "phone",
       "email"
+    ],
+    "portfolio-page": [
+      "projects",
+      "withFiles"
     ]
   }
 }

@@ -45,6 +45,8 @@ Three promises hold the design together:
 | bootcamp-projects | collection | yes | /bootcamp, /studio, /schools |
 | security | document | n/a | /services/cctv-surveillance |
 | home | document | n/a | the whole of /: hero, lanes, CCTV band, order cards, numbers, office, services, reels heading, FAQ, closing panel, search title |
+| portfolio | collection | yes | /portfolio cards and each /portfolio/{slug} case study: summary, tags, pictures, opening paragraph, at-a-glance facts, how it works, result, build files, search snippet |
+| portfolio-page | document | n/a | /portfolio around the cards (hero, count line, section headings, closing panel, search title) and the labels every case study shares |
 
 The home page never takes a typed price or count. Copy writes a token such
 as `From {kitFrom}` and the site fills it from the catalogue; the numbers
@@ -63,6 +65,14 @@ cross-references point at them.
 A new product added in the admin appears on /products straight away and
 opens at `/products/view#{slug}` until the next site build gives it its own
 static page.
+
+A new portfolio project works the same way: it shows on /portfolio
+straight away and opens at `/portfolio/view#{slug}` until the next build.
+Its pictures and build files are paths of files already in the site's
+`public/` folder (the build refuses a path that is not there, and the share
+image must be one of `public/media/og/*.png`). Copy never types a figure
+nothing backs: no "500+" and no "students trained" style claims, on save
+and at build. The index count line writes `{projects}` and `{withFiles}`.
 
 Kit prices edited in the admin override the printed catalogue on the live
 site. The site's catalogue gate keeps checking `lib/kits.ts` against the

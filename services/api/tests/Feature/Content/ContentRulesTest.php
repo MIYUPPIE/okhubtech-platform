@@ -171,6 +171,55 @@ final class ContentRulesTest extends TestCase
         $this->assertRefused('lab', function (&$d) { $d['summary'] = 'Runs on 10.0.0.12'; }, 'server address');
     }
 
+    public function test_portfolio_refuses_unsourced_figures_and_claims(): void
+    {
+        $this->assertRefused('portfolio', function (&$d) { $d['impact'] = 'Now running in 500+ restaurants.'; }, 'N+', 'iot-home');
+        $this->assertRefused('portfolio', function (&$d) { $d['intro'] .= ' Hundreds of students trained on it.'; }, 'impact claim', 'iot-home');
+        $this->assertRefused('portfolio', function (&$d) { $d['features'][0] = 'Lights '."\u{2014}".' locks.'; }, 'em dash', 'iot-home');
+    }
+
+    public function test_portfolio_keeps_its_shape(): void
+    {
+        $this->assertRefused('portfolio', function (&$d) { $d['card']['src'] = 'https://example.com/photo.webp'; }, 'card', 'iot-home');
+        $this->assertRefused('portfolio', function (&$d) { $d['features'] = ['Only one line here']; }, 'features', 'iot-home');
+        $this->assertRefused('portfolio', function (&$d) { $d['tags'] = ['IoT', 'iot']; }, 'tag is listed twice', 'iot-home');
+        $this->assertRefused('portfolio', function (&$d) { $d['seo']['description'] = 'Too short.'; }, 'description', 'iot-home');
+        $this->assertRefused('portfolio', function (&$d) { unset($d['artifactsHeading']); }, 'need a heading', 'hydroponics');
+        $this->assertRefused('portfolio', function (&$d) { $d['artifacts'][] = $d['artifacts'][0]; }, 'listed twice', 'hydroponics');
+        $this->assertRefused('portfolio', function (&$d) { $d['artifactsNote'] = 'Click to enlarge'; }, 'no build files', 'iot-home');
+    }
+
+    public function test_portfolio_projects_can_be_created_but_not_with_a_taken_slug(): void
+    {
+        $data = $this->entry('portfolio', 'iot-home')->data;
+        try {
+            $this->content->save('portfolio', $data);
+            $this->fail('duplicate slug was accepted');
+        } catch (InvalidContent $e) {
+            $this->assertStringContainsString('already used', implode(' ', $e->problems));
+        }
+
+        $data['slug'] = 'water-meter';
+        $data['title'] = 'Prepaid Water Meter';
+        $created = $this->content->save('portfolio', $data);
+        $this->assertSame('water-meter', $created->key);
+    }
+
+    public function test_portfolio_page_refuses_typed_counts_unknown_tokens_and_twin_buttons(): void
+    {
+        $this->assertRefused('portfolio-page', function (&$d) { $d['hero']['counts'] = '40+ projects shipped.'; }, 'N+');
+        $this->assertRefused('portfolio-page', function (&$d) { $d['hero']['counts'] = '{clients} clients so far.'; }, '{clients} is not a known value');
+        $this->assertRefused('portfolio-page', function (&$d) { $d['cta']['secondary']['href'] = $d['cta']['primary']['href'].'/'; }, 'same page');
+        $this->assertRefused('portfolio-page', function (&$d) { $d['hero']['primary']['href'] = 'https://example.com'; }, 'primary');
+        $this->assertRefused('portfolio-page', function (&$d) { $d['caseStudy']['cardCta'] = ''; }, 'cardCta');
+
+        $entry = $this->entry('portfolio-page');
+        $data = $entry->data;
+        $data['hero']['counts'] = '{projects} builds, {withFiles} with the drawings.';
+        $this->content->save('portfolio-page', $data, $entry);
+        $this->assertSame('{projects} builds, {withFiles} with the drawings.', $entry->fresh()->data['hero']['counts']);
+    }
+
     public function test_practices_and_kits_cannot_be_created_from_the_admin(): void
     {
         $data = $this->entry('kits')->data;

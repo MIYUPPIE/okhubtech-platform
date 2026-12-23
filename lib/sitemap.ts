@@ -24,6 +24,7 @@ const EXTRA_SOURCES: Readonly<Record<string, readonly string[]>> = {
   "/lab": ["lib/lab.ts"],
   "/bootcamp": ["lib/bootcamp.ts"],
   "/products": ["lib/products.ts"],
+  "/portfolio": ["lib/portfolio.ts", "components/portfolio/PortfolioIndex.tsx"],
   "/services/ai-machine-learning": PRACTICE_SOURCES,
   "/services/web-design-development": PRACTICE_SOURCES,
   "/services/data-analytics-science": PRACTICE_SOURCES,
@@ -39,6 +40,7 @@ const TEMPLATE_PAGES = new Set(["/about", "/contact"]);
  */
 export function sourcesFor(route: string): string[] {
   const own = route === "" ? [] : route.startsWith("/products/") ? ["app/products/[slug]/page.tsx", "lib/products.ts"]
+    : route.startsWith("/portfolio/") ? ["app/portfolio/[slug]/page.tsx", "lib/portfolio.ts", "components/portfolio/CaseStudy.tsx"]
     : TEMPLATE_PAGES.has(route) ? ["app/[page]/page.tsx"]
     : [`app${route}/page.tsx`];
   return [...new Set([...own, ...(EXTRA_SOURCES[route] ?? [])])];
