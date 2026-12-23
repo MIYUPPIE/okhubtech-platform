@@ -106,6 +106,26 @@ final class ContentRulesTest extends TestCase
         $this->assertRefused('practices', function (&$d) { $d['groups'][0]['work'][] = ['kind' => 'product', 'slug' => 'no-such-product']; }, 'does not exist');
     }
 
+    public function test_home_hero_refuses_unsourced_figures_and_bad_buttons(): void
+    {
+        $this->assertRefused('home-hero', function (&$d) { $d['summary'] .= ' 500+ learners so far.'; }, 'N+');
+        $this->assertRefused('home-hero', function (&$d) { $d['eyebrow'] = 'Awards won across Nigeria'; }, 'impact claim');
+        $this->assertRefused('home-hero', function (&$d) { $d['primary']['href'] = 'https://example.com'; }, 'primary');
+        $this->assertRefused('home-hero', function (&$d) { $d['secondary'] = $d['primary']; }, 'same page');
+        $this->assertRefused('home-hero', function (&$d) { $d['headline'] = 'Hi'; }, 'headline');
+    }
+
+    public function test_home_hero_eyebrow_is_optional_and_can_be_set(): void
+    {
+        $hero = $this->entry('home-hero');
+        $this->assertArrayNotHasKey('eyebrow', $hero->data, 'the seed has no line above the headline');
+
+        $data = $hero->data;
+        $data['eyebrow'] = 'Mokola, Ibadan';
+        $this->content->save('home-hero', $data, $hero);
+        $this->assertSame('Mokola, Ibadan', $hero->fresh()->data['eyebrow']);
+    }
+
     public function test_security_page_refuses_prices_brands_and_warranties(): void
     {
         $this->assertRefused('security', function (&$d) { $d['QUOTE_CHECKLIST'][] = 'Cameras from ₦45,000'; }, 'price');

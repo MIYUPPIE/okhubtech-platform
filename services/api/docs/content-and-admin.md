@@ -44,6 +44,12 @@ Three promises hold the design together:
 | practices | collection | no (each is a route) | /services/{ai,web,data,robotics} pages |
 | bootcamp-projects | collection | yes | /bootcamp, /studio, /schools |
 | security | document | n/a | /services/cctv-surveillance |
+| home-hero | document | n/a | the top of / (line above the headline, headline, summary, two buttons) |
+
+The home hero's line above the headline is optional: clear the field and
+the page shows no line. Its buttons must open a page the site has; the
+build refuses a hero that links elsewhere or carries a "500+" style figure,
+and keeps the last good copy.
 
 Keys (slug or id) are locked after creation: URLs, photos and
 cross-references point at them.

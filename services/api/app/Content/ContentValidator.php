@@ -107,9 +107,26 @@ final class ContentValidator
             'lab' => $this->labRules($data),
             'practices' => $this->practiceRules($data, $keysIn),
             'security' => $this->securityRules($data),
+            'home-hero' => $this->homeHeroRules($data),
             'products' => $this->productRules($data),
             default => [],
         };
+    }
+
+    /**
+     * The site's verify-home gate also checks both buttons open a real page;
+     * that needs the site's route list, so it runs at build time.
+     *
+     * @return list<string>
+     */
+    private function homeHeroRules(array $hero): array
+    {
+        $primary = rtrim(explode('#', $hero['primary']['href'])[0], '/');
+        $secondary = rtrim(explode('#', $hero['secondary']['href'])[0], '/');
+
+        return $primary === $secondary
+            ? ['secondary.href: both buttons open the same page']
+            : [];
     }
 
     /** @return list<string> */

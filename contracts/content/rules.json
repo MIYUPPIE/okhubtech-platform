@@ -137,6 +137,18 @@
         "flags": "",
         "why": "a phone number (import it from lib/contact.ts)"
       }
+    ],
+    "home-hero": [
+      {
+        "pattern": "\\b\\d[\\d,]*\\+(?![\\w])",
+        "flags": "",
+        "why": "an \"N+\" figure"
+      },
+      {
+        "pattern": "learners trained|students trained|awards? won|\\bawards\\b|industry partners|jobs enabled|communities impacted",
+        "flags": "i",
+        "why": "an unsourced impact claim"
+      }
     ]
   }
 }

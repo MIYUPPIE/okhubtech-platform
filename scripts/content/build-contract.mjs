@@ -45,6 +45,7 @@ const RULE_SOURCES = {
   lab: ["verify-lab.mjs", "FORBIDDEN"],
   security: ["verify-security.mjs", "FORBIDDEN"],
   kits: ["verify-kits.mjs", "BANNED"],
+  "home-hero": ["verify-home.mjs", "FORBIDDEN"],
 };
 
 export function readRegistry(root = ROOT) {

@@ -4,6 +4,7 @@
  */
 
 import type { BootcampProject } from "@/lib/bootcamp";
+import type { HomeHero } from "@/lib/home";
 import type { Kit } from "@/lib/kits";
 import type { LabItem } from "@/lib/lab";
 import type { Practice } from "@/lib/practices";
@@ -17,6 +18,7 @@ export type ContentMap = {
   practices: readonly Practice[];
   "bootcamp-projects": readonly BootcampProject[];
   security: SecurityContent;
+  "home-hero": HomeHero;
 };
 
 export type ContentName = keyof ContentMap;
@@ -30,4 +32,4 @@ export type Loaded<K extends ContentName> = {
   readonly source: "api" | "local";
 };
 
-export const DOCUMENTS: ReadonlySet<ContentName> = new Set<ContentName>(["security"]);
+export const DOCUMENTS: ReadonlySet<ContentName> = new Set<ContentName>(["security", "home-hero"]);

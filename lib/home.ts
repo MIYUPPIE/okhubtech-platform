@@ -36,13 +36,40 @@ export const HOME_TITLE = "OKHub Technology: Tech Training, CCTV & Robotics in I
 export const HOME_DESCRIPTION =
   "Tech training, CCTV and access control installation, robotics kits, NFC cards and software from OKHub Technology, Mokola, Ibadan, Nigeria.";
 
-export const HERO = {
+/** A hero button. Internal links only: the gate checks they resolve. */
+export type HeroLink = {
+  /** @minLength 2 */
+  readonly label: string;
+  /** @pattern ^/ */
+  readonly href: string;
+};
+
+/**
+ * The home page hero: what the PHP API stores as the "home-hero" document
+ * and the admin edits under Content > Home page hero.
+ */
+export type HomeHero = {
+  /**
+   * Small uppercase line above the headline. Leave it out for none; it was
+   * removed on 2026-12-23 at the owner's request.
+   * @minLength 1
+   */
+  readonly eyebrow?: string;
+  /** @minLength 10 */
+  readonly headline: string;
+  /** @minLength 40 */
+  readonly summary: string;
+  readonly primary: HeroLink;
+  readonly secondary: HeroLink;
+};
+
+export const HERO: HomeHero = {
   headline: "We train people, secure sites and build the technology Nigeria runs on.",
   summary:
     "OKHub Technology installs CCTV and access control, trains technicians, students and teachers, sells tested robotics kits and smart NFC cards, and builds AI, data and web systems for businesses, schools and institutions.",
   primary: { label: "Get a quote", href: "/contact" },
   secondary: { label: "Start training", href: "/bootcamp" },
-} as const;
+};
 
 export const AUDIENCES: readonly Audience[] = [
   {

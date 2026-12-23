@@ -14,7 +14,7 @@ export default function PageHero({
   aside,
   children,
 }: {
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   title: ReactNode;
   intro?: ReactNode;
   actions?: ReactNode;

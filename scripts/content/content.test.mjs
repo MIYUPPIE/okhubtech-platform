@@ -98,6 +98,26 @@ test("a price on the CCTV page is refused", async () => {
   assert.deepEqual(refused, ["security"]);
 });
 
+test("an admin-edited home hero is used, and a bad one falls back to lib/", async () => {
+  const hero = seed("home-hero");
+  assert.ok(!("eyebrow" in hero), "the seed hero has no line above the headline");
+
+  const edited = { ...hero, eyebrow: "Mokola, Ibadan", headline: "We train people and secure sites across Nigeria." };
+  const ok = await sync({ api: "http://api.test", fetcher: stubApi({ "home-hero": edited }), ...quiet });
+  assert.deepEqual(ok.refused, []);
+  assert.deepEqual(ok.snapshot.collections["home-hero"].data, edited);
+
+  for (const [why, bad] of [
+    ["an N+ figure", { ...hero, summary: `${hero.summary} 500+ learners.` }],
+    ["a button to a page the site lacks", { ...hero, primary: { label: "Quote", href: "/quote" } }],
+    ["an external button", { ...hero, secondary: { label: "Shop", href: "https://example.com" } }],
+    ["an empty eyebrow", { ...hero, eyebrow: "" }],
+  ]) {
+    const { refused } = await sync({ api: "http://api.test", fetcher: stubApi({ "home-hero": bad }), ...quiet });
+    assert.deepEqual(refused, ["home-hero"], why);
+  }
+});
+
 test("an empty or mislabelled payload is refused", () => {
   assert.ok(readPayload("kits", "collection", { collection: "kits", version: "x", items: [] }).problems.length);
   assert.ok(readPayload("kits", "collection", { collection: "lab", version: "x", items: seed("kits") }).problems.length);

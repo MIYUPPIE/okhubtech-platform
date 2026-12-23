@@ -30,6 +30,7 @@ const VALIDATE: Record<ContentName, Validator> = {
   practices: validators.validate_practices,
   "bootcamp-projects": validators.validate_bootcamp_projects,
   security: validators.validate_security,
+  "home-hero": validators.validate_home_hero,
 };
 
 const LOOPBACK = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;

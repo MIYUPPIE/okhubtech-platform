@@ -42,7 +42,7 @@ final class AdminPanelTest extends TestCase
     public function test_every_section_renders_for_an_admin(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
+        foreach (['content/products', 'content/kits', 'content/lab', 'content/practices', 'content/bootcamp-projects', 'content/security', 'content/home-hero', 'contact-submissions', 'newsletter-subscribers', 'users'] as $path) {
             $this->get("/admin/{$path}")->assertOk();
         }
         foreach (ContentEntry::query()->get()->unique('collection') as $entry) {
@@ -104,6 +104,7 @@ final class AdminPanelTest extends TestCase
             'practices' => \App\Filament\Resources\Practices\Pages\EditPractice::class,
             'bootcamp-projects' => \App\Filament\Resources\BootcampProjects\Pages\EditBootcampProject::class,
             'security' => \App\Filament\Resources\Security\Pages\EditSecurity::class,
+            'home-hero' => \App\Filament\Resources\HomeHero\Pages\EditHomeHero::class,
         ];
         foreach ($pages as $collection => $page) {
             foreach (ContentEntry::query()->inCollection($collection)->get() as $entry) {
@@ -112,6 +113,28 @@ final class AdminPanelTest extends TestCase
                 $this->assertSame(self::canonical($before), self::canonical($entry->fresh()->data), "{$collection}/{$entry->key} changed on a no-op save");
             }
         }
+    }
+
+    /** Clearing the line above the home headline in the form stores no line, not an empty one. */
+    public function test_clearing_the_home_hero_eyebrow_in_the_form_removes_it(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $hero = ContentEntry::query()->inCollection('home-hero')->firstOrFail();
+        $page = \App\Filament\Resources\HomeHero\Pages\EditHomeHero::class;
+
+        Livewire::test($page, ['record' => $hero->getRouteKey()])
+            ->fillForm(['data.eyebrow' => 'Mokola, Ibadan'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('Mokola, Ibadan', $hero->fresh()->data['eyebrow']);
+        $this->assertSame('Mokola, Ibadan', $this->getJson('/api/v1/content/home-hero')->json('document.eyebrow'));
+
+        Livewire::test($page, ['record' => $hero->getRouteKey()])
+            ->fillForm(['data.eyebrow' => '   '])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertArrayNotHasKey('eyebrow', $hero->fresh()->data);
+        $this->getJson('/api/v1/content/home-hero')->assertJsonMissingPath('document.eyebrow');
     }
 
     public function test_a_refused_save_changes_nothing(): void

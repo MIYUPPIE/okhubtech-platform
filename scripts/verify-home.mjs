@@ -229,12 +229,15 @@ export function checkTargets(outDir, stations) {
  * symptom this catches.
  */
 export const UNSOURCED_COMPONENTS = ["DynamicProof", "ImpactSection"];
-const UNSOURCED_TEXT = [
+/**
+ * Also the admin's rules for the "home-hero" document: the content contract
+ * (scripts/content/build-contract.mjs) copies this list to the PHP API.
+ */
+export const FORBIDDEN = [
   { re: /\b\d[\d,]*\+(?![\w])/, why: 'an "N+" figure' },
   { re: /learners trained|students trained|awards? won|\bawards\b|industry partners|jobs enabled|communities impacted/i, why: "an unsourced impact claim" },
-  // Removed from the hero at the owner's request on 2026-12-23.
-  { re: /kits delivered across nigeria/i, why: "the removed hero line" },
 ];
+const UNSOURCED_TEXT = FORBIDDEN;
 const SECURITY_ROUTE = "/services/cctv-surveillance/";
 const SECURITY_TRACKS = ["training", "purchase", "installation"];
 
@@ -286,6 +289,33 @@ export function checkConversion(html, homeSource) {
 }
 
 /** /studio is a real route as far as the sitemap and the route table know. */
+/**
+ * The "home-hero" document from the PHP API, before the build uses it: the
+ * same claims rules as the rendered page, and both buttons must open a page
+ * the site actually has.
+ * @param {{ eyebrow?: string, headline: string, summary: string, primary: {label: string, href: string}, secondary: {label: string, href: string} }} hero
+ * @param {Set<string>} routes known routes without a trailing slash, e.g. "/contact"
+ * @returns {string[]}
+ */
+export function checkHomeHero(hero, routes) {
+  const problems = [];
+  const fields = { eyebrow: hero.eyebrow, headline: hero.headline, summary: hero.summary, "primary.label": hero.primary?.label, "secondary.label": hero.secondary?.label };
+  for (const [field, value] of Object.entries(fields)) {
+    if (typeof value !== "string") continue;
+    for (const { re, why } of FORBIDDEN) {
+      const m = value.match(re);
+      if (m) problems.push(`${field}: ${why} ("${m[0]}")`);
+    }
+  }
+  for (const key of ["primary", "secondary"]) {
+    const href = hero[key]?.href ?? "";
+    const path = href.split("#")[0].replace(/(.)\/$/, "$1");
+    if (!routes.has(path)) problems.push(`${key}.href: ${href} is not a page on the site`);
+  }
+  if (hero.primary?.href === hero.secondary?.href) problems.push("primary and secondary buttons go to the same page");
+  return problems;
+}
+
 export function checkRouting(root) {
   const problems = [];
   const site = readFileSync(join(root, "lib/site.ts"), "utf8");

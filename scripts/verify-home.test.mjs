@@ -23,6 +23,7 @@ import process from "node:process";
 import {
   checkConversion,
   checkHome,
+  checkHomeHero,
   checkMoveHome,
   checkRouting,
   checkStudio,
@@ -169,7 +170,6 @@ const goodHome = () => {
   fail("no phone link", sells.replace("tel:+2340000000000", "/contact/"));
   fail("an N+ figure", sells.replace("<p>29 products", "<p>500+ learners"));
   fail("an N+ figure with a comma", sells.replace("<p>29 products", "<p>5,200+ jobs"));
-  fail("the removed hero line", sells.replace("<p>29 products", "<p>Based in Mokola, Ibadan. Kits delivered across Nigeria.</p><p>29 products"));
   fail("an awards claim", sells.replace("<p>29 products", "<p>15 Awards"));
   fail("the impact strip re-imported", sells, `${source}\nimport DynamicProof from "@/components/DynamicProof";`);
   fail("the old impact section re-imported", sells, `${source}\nimport ImpactSection from "x";`);
@@ -252,6 +252,30 @@ const goodHome = () => {
     problems.push("two stations point at the same page");
   }
   check("parses the real stations file", problems);
+}
+
+// ---------------------------------------------------------------------------
+// checkHomeHero: the admin-editable hero, as the build receives it from the API
+{
+  const { HERO } = await import("../lib/home.ts");
+  const routes = new Set(["/", "/contact", "/bootcamp", "/services/cctv-surveillance"]);
+  const problems = [];
+  // The owner removed "Based in Mokola, Ibadan. Kits delivered across Nigeria."
+  // on 2026-12-23. The seed the API imports must not bring it back.
+  if ("eyebrow" in HERO) problems.push(`lib/home.ts HERO has an eyebrow again: "${HERO.eyebrow}"`);
+  const ok = checkHomeHero(HERO, routes);
+  if (ok.length) problems.push(`the shipped hero reported: ${JSON.stringify(ok)}`);
+  const fail = (name, hero) => {
+    if (checkHomeHero(hero, routes).length === 0) problems.push(`${name} should have failed`);
+  };
+  fail("an N+ figure in the summary", { ...HERO, summary: `${HERO.summary} 500+ learners so far.` });
+  fail("an awards claim in the eyebrow", { ...HERO, eyebrow: "Awards won across Nigeria" });
+  fail("a button to a page that does not exist", { ...HERO, primary: { label: "Quote", href: "/quote" } });
+  fail("both buttons to the same page", { ...HERO, secondary: { ...HERO.primary } });
+  if (checkHomeHero({ ...HERO, eyebrow: "Mokola, Ibadan", primary: { label: "Quote", href: "/contact/#form" } }, routes).length) {
+    problems.push("an eyebrow and a link with a slash and anchor were refused");
+  }
+  check("checkHomeHero", problems);
 }
 
 if (failed.length === 0) {

@@ -12,4 +12,5 @@ export const validators = {
   practices: generated.validate_practices,
   "bootcamp-projects": generated.validate_bootcamp_projects,
   security: generated.validate_security,
+  "home-hero": generated.validate_home_hero,
 };

@@ -12,17 +12,18 @@ import {
 } from "lucide-react";
 
 import HeroShowcase, { HeroSideClips } from "@/components/home/HeroShowcase";
+import HomeHeroLive from "@/components/home/HomeHeroLive";
 import JsonLd from "@/components/JsonLd";
 import OfficeStage from "@/components/office3d/OfficeStage";
 import ProjectCarousel from "@/components/ProjectCarousel";
 import ReelsSection from "@/components/ReelsSection";
 import CtaPanel from "@/components/site/CtaPanel";
-import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
 import SpotlightCard from "@/components/site/SpotlightCard";
 import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
+import { getContent } from "@/lib/content";
 import { EMAIL, LOCATION, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
-import { AUDIENCES, HERO, HOME_DESCRIPTION, HOME_TITLE, PRACTICES, SECURITY_BAND, type Audience } from "@/lib/home";
+import { AUDIENCES, HOME_DESCRIPTION, HOME_TITLE, PRACTICES, SECURITY_BAND, type Audience } from "@/lib/home";
 import { DISCOUNT_TIERS, KITS, KIT_PROMISES, naira } from "@/lib/kits";
 import { PRICING } from "@/lib/nfc";
 import { PRODUCTS } from "@/lib/products";
@@ -140,6 +141,8 @@ const muted = "text-black/50 dark:text-white/50";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-black/55 dark:text-white/55";
 const rowTitle = `font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl ${ink}`;
 const textLink = `inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline ${ink}`;
+/** From the API when it passed the gates at build time, else lib/home.ts. */
+const heroContent = getContent("home-hero");
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function Home() {
@@ -149,28 +152,11 @@ export default function Home() {
       <JsonLd data={faqJsonLd(FAQ)} />
 
       {/* ---------------------------------------------------------------- hero */}
-      <PageHero
-        title={HERO.headline}
-        intro={HERO.summary}
-        actions={
-          <>
-            <Link href={HERO.primary.href} className="btn-primary">
-              {HERO.primary.label} <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href={HERO.secondary.href} className="btn-secondary">
-              {HERO.secondary.label}
-            </Link>
-            <a href={quoteWhatsapp} target="_blank" rel="noreferrer" className="btn-secondary">
-              <MessageCircle className="h-4 w-4" /> WhatsApp
-            </a>
-          </>
-        }
-        aside={<HeroShowcase />}
-      >
+      <HomeHeroLive initial={heroContent} whatsappHref={quoteWhatsapp} aside={<HeroShowcase />}>
         <div className="mt-14">
           <HeroSideClips />
         </div>
-      </PageHero>
+      </HomeHeroLive>
 
       {/* ----------------------------------------------------------- audiences */}
       <section className="container-default section-shell" aria-labelledby="paths">

@@ -64,6 +64,15 @@
       "export": "SECURITY_CONTENT",
       "gate": "security",
       "creatable": false
+    },
+    "home-hero": {
+      "kind": "document",
+      "label": "Home page hero",
+      "type": "HomeHeroDocument",
+      "module": "lib/home.ts",
+      "export": "HERO",
+      "gate": "home",
+      "creatable": false
     }
   }
 }

@@ -28,6 +28,7 @@ final class ContentApiTest extends TestCase
             $this->assertSame(count($this->seedOf($collection)), ContentEntry::query()->inCollection($collection)->count(), $collection);
         }
         $this->assertSame(1, ContentEntry::query()->inCollection('security')->count());
+        $this->assertSame(1, ContentEntry::query()->inCollection('home-hero')->count());
 
         $before = ContentEntry::query()->sum('revision');
         $this->artisan('okhub:content-import')->assertSuccessful();
@@ -63,6 +64,18 @@ final class ContentApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('kind', 'document')
             ->assertJsonPath('document', $this->seedOf('security'));
+    }
+
+    public function test_serves_the_home_hero_beside_the_legacy_home_route(): void
+    {
+        $this->getJson('/api/v1/content/home-hero')
+            ->assertOk()
+            ->assertJsonPath('collection', 'home-hero')
+            ->assertJsonPath('kind', 'document')
+            ->assertJsonPath('document', $this->seedOf('home-hero'))
+            ->assertJsonMissingPath('document.eyebrow');
+        // The older /content/home endpoint (ContentController) still answers on its own.
+        $this->getJson('/api/v1/content/home')->assertOk()->assertJsonStructure(['headline']);
     }
 
     public function test_unknown_collection_is_404_json(): void
