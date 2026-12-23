@@ -40,6 +40,10 @@ collection managed in the Filament admin at `/admin` and served by
 - `GET /api/v1/content` and `GET /api/v1/content/{collection}`
 - `POST /api/v1/contact`
 - `POST /api/v1/newsletter`
+- `POST /api/v1/nfc-orders`: NFC card orders with their PDF, stored and sent
+  to OKHub's WhatsApp. Contract, env vars (`WHATSAPP_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ORDER_TO`) and the one-time WhatsApp
+  setup: [docs/nfc-orders.md](docs/nfc-orders.md)
 - `/api/v1/efc/*`: Engineering Family Challenge (below)
 
 The contact and newsletter endpoints are validation and rate-limit protected.

@@ -1,23 +1,36 @@
 /**
  * Gets the finished PDF to OKHub's WhatsApp.
  *
- * okhubtech.com is a static export on shared hosting, so it has no server of
- * its own to talk to WhatsApp. Two routes, tried in order:
+ * okhubtech.com is a static export on shared hosting, so the WhatsApp token
+ * lives in the Laravel API (services/api), never in the browser. Two routes,
+ * tried in order:
  *
- *  1. DIRECT. NEXT_PUBLIC_NFC_ORDER_ENDPOINT points at services/nfc-orders (a
- *     small Cloudflare Worker that holds the WhatsApp Cloud API token). The
- *     page POSTs the PDF there and the Worker delivers it. No tap needed.
+ *  1. DIRECT. The page POSTs the PDF to the API (POST /api/v1/nfc-orders). The
+ *     API stores the order with its PDF (visible in the admin under NFC
+ *     orders), then sends it to OKHub's WhatsApp. No tap needed. Contract:
+ *     services/api/app/Http/Controllers/Api/NfcOrderController.php.
  *
- *  2. HAND-OFF. With no endpoint, or if it fails, the browser's share sheet is
- *     offered (phones can attach the PDF straight into WhatsApp) and otherwise
- *     the PDF downloads and a wa.me chat opens with the order summary typed in.
- *     The customer has to press send, which is the most a browser can do.
+ *  2. HAND-OFF. If the API is not configured for this build, unreachable, or
+ *     WhatsApp refused (502), the browser's share sheet is offered (phones can
+ *     attach the PDF straight into WhatsApp) and otherwise the PDF downloads
+ *     and a wa.me chat opens with the order summary typed in. The customer has
+ *     to press send, which is the most a browser can do.
  */
 
 import { whatsappLink } from "./contact";
 import { whatsappCaption, whatsappFallbackText, type Order } from "./nfc";
+import { PHP_API_URL } from "./php-api";
 
-export const ENDPOINT = process.env.NEXT_PUBLIC_NFC_ORDER_ENDPOINT ?? "";
+export const ENDPOINT = `${PHP_API_URL}/api/v1/nfc-orders`;
+
+const LOOPBACK = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/;
+
+/** A build without NEXT_PUBLIC_PHP_API_URL points at localhost: never call that from a visitor's machine. */
+export function endpointUsable(endpoint: string, pageHost: string): boolean {
+  if (!endpoint) return false;
+  if (LOOPBACK.test(endpoint)) return pageHost === "localhost" || pageHost === "127.0.0.1";
+  return true;
+}
 
 export type DeliveryResult =
   | { via: "direct" }
@@ -36,9 +49,10 @@ export function buildForm(o: Order, pdf: Blob, fileName: string): FormData {
 }
 
 export async function deliver(o: Order, pdf: Blob, fileName: string, endpoint = ENDPOINT): Promise<DeliveryResult> {
-  if (endpoint) {
+  const host = typeof window !== "undefined" ? window.location.hostname : "";
+  if (endpointUsable(endpoint, host)) {
     try {
-      const res = await fetch(endpoint, { method: "POST", body: buildForm(o, pdf, fileName) });
+      const res = await fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body: buildForm(o, pdf, fileName) });
       if (res.ok) return { via: "direct" };
     } catch {
       /* fall through to hand-off */

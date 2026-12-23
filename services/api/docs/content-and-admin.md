@@ -95,6 +95,9 @@ The contract is generated, never hand-edited. To add a field:
   answer. "Reply by email" opens your mail client addressed to the sender.
   Bots that fill the hidden honeypot field are stored as spam and not emailed.
 - Newsletter: "Download active subscribers (CSV)" streams the list.
+- NFC orders: every order from `/nfc` with its PDF and WhatsApp delivery
+  status; download the PDF, resend failed ones, set production status.
+  See [nfc-orders.md](nfc-orders.md).
 
 ## Commands
 
@@ -133,6 +136,9 @@ The contract is generated, never hand-edited. To add a field:
    MAIL_FROM_ADDRESS=no-reply@okhubtech.com
    MAIL_FROM_NAME="OKHub Technology"
    OKHUB_NOTIFY_EMAIL=info@okhubtech.com
+   WHATSAPP_TOKEN=...                  # NFC orders, see nfc-orders.md
+   WHATSAPP_PHONE_NUMBER_ID=...
+   WHATSAPP_ORDER_TO=2349069958990
    ```
 4. In the cPanel terminal, from `services/api/`:
    ```bash
@@ -184,4 +190,5 @@ Leave it unset for local builds: with no API configured every page uses
 | API down for visitors | Built copy stays; nothing shown to the visitor | none needed |
 | Site built without NEXT_PUBLIC_PHP_API_URL | Browser refresh is off (it will not call localhost from a visitor's machine) | `apiReachable()` in lib/content/live.ts |
 | Mail server rejects | Message saved, visible in the admin, no email | `storage/logs/laravel.log`: `contact.notify_failed` |
+| WhatsApp refuses an NFC order or is not configured | Order and PDF saved as `whatsapp_failed`; customer gets the share sheet / wa.me hand-off | admin NFC orders (reason on the order), `nfc.whatsapp_failed` in the log |
 | Schema changed in lib/ but contract not rebuilt | `npm test` fails | `content contract is stale` |

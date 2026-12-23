@@ -15,7 +15,8 @@
  *  4. DESIGNER. The renderer draws every layer kind, hit-testing returns the
  *     topmost layer, and the default templates sit inside the card.
  *  5. WIRING. /nfc is a registered route, linked from the footer (the header is full), and
- *     the browser's upload fields are exactly the ones services/nfc-orders reads.
+ *     the browser posts to the Laravel API's /api/v1/nfc-orders route, and its
+ *     upload fields are exactly the ones NfcOrderController reads.
  *
  * Deterministic and offline. Needs Node 22.6+ (type stripping).
  *   node scripts/verify-nfc.mjs
@@ -304,13 +305,17 @@ export function checkWiring(root) {
   if (!/STANDALONE_PAGES = \[[^\]]*"nfc"/.test(read("lib/site.ts"))) out.push('"nfc" is missing from STANDALONE_PAGES, so /nfc is not in the sitemap');
   if (!read("components/Footer.tsx").includes('href: "/nfc"')) out.push("footer does not link /nfc");
 
-  // Browser and Worker must agree on the field names.
+  // Browser and API must agree on the route and the field names.
   const client = read("lib/nfc-delivery.ts");
-  const worker = read("services/nfc-orders/src/worker.ts");
+  const api = read("services/api/app/Http/Controllers/Api/NfcOrderController.php");
+  const routes = read("services/api/routes/api.php");
+  if (!client.includes("/api/v1/nfc-orders")) out.push("lib/nfc-delivery.ts does not post to /api/v1/nfc-orders");
+  if (!/Route::post\('\/nfc-orders',\s*\[NfcOrderController::class/.test(routes)) out.push("services/api/routes/api.php has no POST /nfc-orders route to NfcOrderController");
   for (const field of ["ref", "name", "phone", "caption", "website", "pdf"]) {
     if (!client.includes(`f.set("${field}"`)) out.push(`lib/nfc-delivery.ts does not send "${field}"`);
-    if (!worker.includes(`form.get("${field}")`)) out.push(`the Worker does not read "${field}"`);
+    if (!new RegExp(`\\$request->(input|file)\\('${field}'`).test(api)) out.push(`the API (NfcOrderController) does not read "${field}"`);
   }
+  if (existsSync(join(root, "services/nfc-orders"))) out.push("services/nfc-orders was retired: NFC orders go to the Laravel API");
   // The delivery promise must reach the customer on the page and on the PDF.
   for (const p of ["components/nfc/NfcOrderForm.tsx", "lib/nfc-pdf.ts"]) {
     for (const c of ["DELIVERY_TIME", "DELIVERY_BACKORDER"]) if (!read(p).includes(c)) out.push(`${p} does not show ${c}`);
