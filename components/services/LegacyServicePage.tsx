@@ -4,10 +4,11 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 
 import JsonLd from "@/components/JsonLd";
+import LeadButton from "@/components/leads/LeadButton";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import { EMAIL, whatsappLink } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -43,14 +44,21 @@ export type LegacyService = {
  */
 export default function LegacyServicePage({ service }: { service: LegacyService }) {
   const { title, path, description, tagline, intro, icon: Icon, offers, notes } = service;
-  const enquiry = whatsappLink(`Hello OKHub, I would like to talk about ${title.toLowerCase()}.`);
+  // The /services/<slug> page this is, e.g. "networking".
+  const slug = path.split("/").filter(Boolean).pop() ?? "general";
   const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(`${title} enquiry`)}`;
 
   const actions = (
     <>
-      <a href={enquiry} target="_blank" rel="noreferrer" className="btn-primary">
+      <LeadButton
+        kind="service_enquiry"
+        prefill={{ service: slug }}
+        titles={{ [slug]: title }}
+        opener={`Hello OKHub, I would like to talk about ${title.toLowerCase()}.`}
+        className="btn-primary"
+      >
         <MessageCircle className="h-4 w-4" /> Talk to us
-      </a>
+      </LeadButton>
       <a href={mail} className="btn-secondary">
         <Mail className="h-4 w-4" /> Email us
       </a>

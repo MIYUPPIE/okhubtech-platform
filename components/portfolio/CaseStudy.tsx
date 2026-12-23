@@ -3,11 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 
+import LeadButton from "@/components/leads/LeadButton";
 import ProjectArtifacts from "@/components/ProjectArtifacts";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import { whatsappLink } from "@/lib/contact";
 import type { Captioned } from "@/lib/media";
 import type { ImageAsset } from "@/lib/media.generated";
 import type { PortfolioSlug } from "@/lib/site";
@@ -202,14 +202,15 @@ export default function CaseStudy({
             <Link href="/contact" className="btn-primary">
               Start a conversation <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <a
-              href={whatsappLink(`Hi OKHub, I saw the ${title} project and would like to talk about a build.`)}
-              target="_blank"
-              rel="noreferrer"
+            <LeadButton
+              kind="project_enquiry"
+              prefill={{ project: slug }}
+              titles={{ [slug]: title }}
+              opener={`Hi OKHub, I saw the ${title} project and would like to talk about a build.`}
               className="btn-secondary"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
-            </a>
+            </LeadButton>
           </>
         }
       />

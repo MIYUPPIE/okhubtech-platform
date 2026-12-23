@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Efc\BuildController;
 use App\Http\Controllers\Api\Efc\JudgeController;
 use App\Http\Controllers\Api\Efc\ParticipantController;
 use App\Http\Controllers\Api\Efc\PublicController;
+use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Middleware\EfcAuth;
@@ -29,6 +30,9 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('throttle:10,1');
     Route::post('/newsletter', [NewsletterController::class, 'store'])
         ->middleware('throttle:5,1');
+    // Orders and enquiries. Contract: contracts/leads/lead.schema.json.
+    Route::post('/leads', [LeadController::class, 'store'])
+        ->middleware('throttle:10,1');
 
     /*
     | Engineering Family Challenge. Design: docs/engineering-family-challenge.md

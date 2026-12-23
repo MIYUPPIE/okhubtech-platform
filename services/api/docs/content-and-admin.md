@@ -96,6 +96,60 @@ The contract is generated, never hand-edited. To add a field:
   Bots that fill the hidden honeypot field are stored as spam and not emailed.
 - Newsletter: "Download active subscribers (CSV)" streams the list.
 
+## Orders and enquiries (leads)
+
+Every order, application, quote and "talk about a project" button on the
+site opens a short form (`components/leads/LeadDialog.tsx`). The form posts
+to `POST /api/v1/leads`; the visitor then gets a reference such as
+`OKH-261223-K4F9` and a "Continue on WhatsApp" link with the details and the
+reference typed in. If the API is down or fails, the form still offers the
+WhatsApp link (without a reference) and says the record was not saved, so a
+lead is never lost.
+
+| Kind | Where | Details |
+|---|---|---|
+| kit_order | /kits (each card, and "Ask on WhatsApp") | kits (slug, option, qty 1 to 500), delivery town |
+| bootcamp_application | /bootcamp | cohort, who is applying, student's name and age, schedule, laptop |
+| school_proposal | /schools | school, role, town, students, lab packs / training / both, teachers, start |
+| cctv_quote | /services/cctv-surveillance, the home CCTV band | training / purchase / installation, kind of site, town, people to train |
+| service_enquiry | every /services page, /services | service, message |
+| project_enquiry | every /portfolio page | project, message |
+
+The plain "talk to us" links (header, floating button, contact page, home
+hero, closing panels) stay direct WhatsApp chats.
+
+**Contract.** `contracts/leads/lead.schema.json` at the site root is the
+source of truth; `resources/contracts/leads/` here is a byte-identical copy.
+`App\Leads\LeadContract` turns it into the Laravel rules, so the API and
+the form cannot disagree. To add a field: edit the schema, copy it here,
+mirror it in `lib/leads-contract.ts` (the site's `npm test` names every
+difference), then `php artisan test`.
+
+**Kit prices.** The API prices every kit order from the *published* kits
+(what the admin last saved), ignores any price the browser sends, and
+applies the school discount from `config('okhub.kit_discount_tiers')`. Those
+tiers must equal `DISCOUNT_TIERS` in the site's `lib/kits.ts`; the site's
+`npm test` fails if they differ. An unknown or hidden kit, or an option the
+kit does not have, is refused with a field error.
+
+**Admin.** Inbox > Orders and enquiries: filter by kind and status, open one
+to see the kit lines and total or the answers in words, "WhatsApp them" to
+reply from the team's phone, "Update status" to move it through new,
+contacted, won and lost with a private note. Whoever changes the status is
+recorded as the handler. The menu badge and the dashboard count new ones.
+
+**Email.** Each lead is emailed to `OKHUB_LEADS_EMAIL` (falls back to
+`OKHUB_NOTIFY_EMAIL`; empty means store only). A mail failure is logged as
+`lead.notify_failed` and the lead is still saved and answered with 201.
+Stored leads log `lead.stored` with the kind and page.
+
+**Abuse.** 10 requests a minute per IP. The hidden `website` field is a
+honeypot: a bot that fills it gets a normal-looking 201 and nothing is
+stored or sent (logged as `lead.honeypot`).
+
+**Browser test.** `scripts/e2e-leads.mjs` (see its header for how to run it
+against a built site and a local API).
+
 ## Commands
 
 | Command | What it does |
@@ -133,6 +187,7 @@ The contract is generated, never hand-edited. To add a field:
    MAIL_FROM_ADDRESS=no-reply@okhubtech.com
    MAIL_FROM_NAME="OKHub Technology"
    OKHUB_NOTIFY_EMAIL=info@okhubtech.com
+   OKHUB_LEADS_EMAIL=info@okhubtech.com   # orders and enquiries; defaults to OKHUB_NOTIFY_EMAIL
    ```
 4. In the cPanel terminal, from `services/api/`:
    ```bash
@@ -184,4 +239,6 @@ Leave it unset for local builds: with no API configured every page uses
 | API down for visitors | Built copy stays; nothing shown to the visitor | none needed |
 | Site built without NEXT_PUBLIC_PHP_API_URL | Browser refresh is off (it will not call localhost from a visitor's machine) | `apiReachable()` in lib/content/live.ts |
 | Mail server rejects | Message saved, visible in the admin, no email | `storage/logs/laravel.log`: `contact.notify_failed` |
+| Mail server rejects a lead's email | Lead saved, visible in the admin, visitor still sent to WhatsApp with the reference | `storage/logs/laravel.log`: `lead.notify_failed` |
+| API down when a visitor orders | No record; the visitor is told and still sent to WhatsApp with every detail, without a reference | the WhatsApp chat itself |
 | Schema changed in lib/ but contract not rebuilt | `npm test` fails | `content contract is stale` |

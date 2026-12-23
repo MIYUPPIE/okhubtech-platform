@@ -4,12 +4,13 @@ import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
 import ECommerceSection from "@/components/ECommerceSection";
 import JsonLd from "@/components/JsonLd";
+import LeadButton from "@/components/leads/LeadButton";
 import FeaturedServiceTile from "@/components/services/FeaturedServiceTile";
 import { arrow, body, focusRing, rowNo, rowTitle, rule, stepNo } from "@/components/services/ui";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
-import { EMAIL, whatsappLink } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import { getContent } from "@/lib/content";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -132,7 +133,16 @@ function ServiceRow({ service, index }: { service: Service; index: number }) {
 }
 
 export default function ServicesPage() {
-  const quote = whatsappLink("Hello OKHub, I would like to talk about a project.");
+  // "Tell us what you need": the visitor picks the service in the form.
+  const serviceOptions = [
+    { value: "general", label: "Not sure yet" },
+    ...services.map((s) => ({ value: s.href.split("/").filter(Boolean).pop() ?? "general", label: s.title })),
+  ];
+  const quote = (
+    <LeadButton kind="service_enquiry" services={serviceOptions} className="btn-primary">
+      <MessageCircle className="h-4 w-4" /> WhatsApp us
+    </LeadButton>
+  );
 
   return (
     <div className="pb-16">
@@ -149,9 +159,7 @@ export default function ServicesPage() {
         intro={DESCRIPTION}
         actions={
           <>
-            <a href={quote} target="_blank" rel="noreferrer" className="btn-primary">
-              <MessageCircle className="h-4 w-4" /> WhatsApp us
-            </a>
+            {quote}
             <a href={`mailto:${EMAIL}`} className="btn-secondary">
               <Mail className="h-4 w-4" /> Email us
             </a>
@@ -187,9 +195,7 @@ export default function ServicesPage() {
         title="Tell us what you need."
         actions={
           <>
-            <a href={quote} target="_blank" rel="noreferrer" className="btn-primary">
-              <MessageCircle className="h-4 w-4" /> WhatsApp us
-            </a>
+            {quote}
             <Link href="/contact" className="btn-secondary">
               Contact page <ArrowRight className="h-4 w-4" />
             </Link>

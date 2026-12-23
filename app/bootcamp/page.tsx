@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Cpu, Radar, Youtube, Zap } from "lucide-react";
 
 import BootcampBuilds from "@/components/bootcamp/BootcampBuilds";
 import BootcampHeroReel from "@/components/bootcamp/BootcampHeroReel";
+import LeadButton from "@/components/leads/LeadButton";
 import MediaFrame from "@/components/media/MediaFrame";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
@@ -52,9 +52,9 @@ export default function BootcampPage() {
         intro="Six builds. Every one of them a working system by the end, not a slide about one."
         actions={
           <>
-            <Link href="/contact" className="btn-primary">
+            <LeadButton kind="bootcamp_application" prefill={{ cohort: "Next cohort" }} className="btn-primary">
               Join the next cohort <ArrowRight className="h-4 w-4" />
-            </Link>
+            </LeadButton>
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
               <Youtube className="h-4 w-4" /> Watch on YouTube
             </a>
@@ -125,9 +125,9 @@ export default function BootcampPage() {
         title="Join the next cohort."
         actions={
           <>
-            <Link href="/contact" className="btn-primary">
+            <LeadButton kind="bootcamp_application" prefill={{ cohort: "Next cohort" }} className="btn-primary">
               Join the next cohort <ArrowRight className="h-4 w-4" />
-            </Link>
+            </LeadButton>
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
               <Youtube className="h-4 w-4" /> Watch on YouTube
             </a>

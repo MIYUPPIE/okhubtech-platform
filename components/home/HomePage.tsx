@@ -16,12 +16,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, Building2, GraduationCap, Handshake, Mail, MessageCircle, Phone, School } from "lucide-react";
 
+import LeadButton from "@/components/leads/LeadButton";
 import ReelsSection from "@/components/ReelsSection";
 import CtaPanel from "@/components/site/CtaPanel";
 import PageHero from "@/components/site/PageHero";
 import SectionHeader from "@/components/site/SectionHeader";
 import SpotlightCard from "@/components/site/SpotlightCard";
-import { EMAIL, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
+import { EMAIL, MAILTO, PHONE_DISPLAY, TEL } from "@/lib/contact";
 import { useLiveContent } from "@/lib/content/live";
 import type { Loaded } from "@/lib/content/types";
 import { fillTokens, type Audience } from "@/lib/home";
@@ -156,9 +157,9 @@ export default function HomePage({
               <Link href={SECURITY_ROUTE} className="btn-primary">
                 {home.security.buttonLabel} <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={whatsappLink(home.security.whatsappMessage)} target="_blank" rel="noreferrer" className="btn-secondary">
+              <LeadButton kind="cctv_quote" opener={home.security.whatsappMessage} className="btn-secondary">
                 <MessageCircle className="h-4 w-4" /> {home.security.whatsappLabel}
-              </a>
+              </LeadButton>
             </div>
           </div>
           <div className="lg:col-span-7 lg:pt-8">
