@@ -1,4 +1,5 @@
 import MediaFrame from "@/components/media/MediaFrame";
+import SectionHeader from "@/components/site/SectionHeader";
 import {
   BOOTCAMP_CLIPS,
   PRIMARY_CLIPS,
@@ -63,48 +64,67 @@ const LEVELS: readonly Level[] = [
  * at all - it is the 4IR cohort programme, flyer and independent builds
  * included.
  *
- * Poster-first, like the rest of the showreel: nothing here autoplays.
+ * Poster-first, like the rest of the showreel: nothing here autoplays. Every
+ * clip of every level is in the HTML (scripts/verify-studio.mjs checks each
+ * id), so the levels are anchored panels with a jump row, not tabs.
  */
 const TrainingLevelsSection = () => (
-  <section className="container-default section-shell">
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="section-heading">The floor, by level</p>
-        <h2 className="section-title mt-3">Who&apos;s in the footage.</h2>
-      </div>
-      <p className="max-w-sm text-sm text-black/60 dark:text-white/60">
-        Primary and secondary classes, the 4IR bootcamp cohort, and the wider
-        training archive underneath.
-      </p>
-    </div>
+  <section className="container-default section-shell" aria-labelledby="levels">
+    <SectionHeader
+      id="levels"
+      eyebrow="The floor, by level"
+      title="Who's in the footage."
+      intro="Primary and secondary classes, the 4IR bootcamp cohort, and the wider training archive underneath."
+      action={
+        <nav aria-label="Levels" className="flex flex-wrap gap-2">
+          {LEVELS.map((level) => (
+            <a
+              key={level.id}
+              href={`#level-${level.id}`}
+              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-sm text-black/75 shadow-sm transition hover:border-black/30 dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:border-white/30"
+            >
+              {level.heading}
+              <span className="text-black/40 dark:text-white/40">{level.clips.length}</span>
+            </a>
+          ))}
+        </nav>
+      }
+    />
 
-    <div className="mt-10 space-y-12">
-      {LEVELS.map((level) => (
-        <div key={level.id}>
+    <div className="mt-10 space-y-6">
+      {LEVELS.map((level, index) => (
+        <article
+          key={level.id}
+          id={`level-${level.id}`}
+          className="scroll-mt-24 rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-white/5"
+        >
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[0.65rem] uppercase tracking-[0.4em] text-black/50 dark:text-white/45">
-                {level.heading}
-              </p>
-              <h3 className="mt-2 font-display text-xl font-semibold text-black dark:text-white sm:text-2xl">
-                {level.title}
-              </h3>
+            <div className="flex items-start gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold-primary font-display text-sm font-semibold tabular-nums text-black">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{level.heading}</p>
+                <h3 className="mt-1 font-display text-xl font-semibold text-black sm:text-2xl dark:text-white">
+                  {level.title}
+                </h3>
+              </div>
             </div>
             <p className="max-w-xs text-sm text-black/60 dark:text-white/60">{level.blurb}</p>
           </div>
 
-          <div className="mt-5 grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className={`mt-6 grid gap-3 ${level.aspect === "4 / 3" ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"}`}>
             {level.clips.map((item) => (
               <MediaFrame
                 key={item.asset.id}
                 item={item}
                 aspect={level.aspect}
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                className="rounded-2xl border border-black/10 dark:border-white/10"
+                className="rounded-2xl border border-black/10 bg-black/90 transition hover:border-black/30 dark:border-white/10 dark:hover:border-white/30"
               />
             ))}
           </div>
-        </div>
+        </article>
       ))}
     </div>
   </section>

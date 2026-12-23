@@ -21,7 +21,7 @@ export const TOP_LEVEL_PAGES = [
 
 /**
  * Top-level routes that have their own file under app/ instead of a slot in the
- * pageContent map. A page moves here when it outgrows the shared template —
+ * pageContent map. A page moves here when it outgrows the shared template:
  * that template paints a permanent black gradient, so anything living in it
  * ignores the light theme.
  */
@@ -112,6 +112,7 @@ export const REDIRECTS: readonly { readonly from: string; readonly to: string }[
 export const NOINDEX_ROUTES = [
   "/admin",
   "/login",
+  "/products/view",
   "/register",
   "/unauthorized",
 ] as const;

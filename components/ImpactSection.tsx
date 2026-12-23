@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+
+import SpotlightCard from "@/components/site/SpotlightCard";
 
 type ImpactMetric = {
   label: string;
@@ -15,10 +16,34 @@ const fallbackMetrics: ImpactMetric[] = [
   { label: "Jobs enabled", value: 5200 },
 ];
 
+/**
+ * The impact strip on /studio.
+ *
+ * Values show once the strip is on screen (as before), and load from
+ * /api/impact when that exists. No animation library: the reveal is a plain
+ * IntersectionObserver, and the only motion is the cards' hover glow, which
+ * stops for prefers-reduced-motion in app/globals.css.
+ */
 const ImpactSection = () => {
   const ref = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  const [isInView, setIsInView] = useState(false);
   const [metrics, setMetrics] = useState<ImpactMetric[]>(fallbackMetrics);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setIsInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,30 +76,24 @@ const ImpactSection = () => {
   }, []);
 
   return (
-    <section className="container-default section-shell" id="impact">
-      <div className="space-y-4">
-        <p className="section-heading">Impact Metrics</p>
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="rounded-3xl border border-black/15 dark:border-white/10 bg-white shadow-md dark:bg-black/70 p-8"
-        >
-          <div className="grid gap-8 text-center sm:grid-cols-2 lg:grid-cols-4">
-            {metrics.map((metric) => (
-              <div key={metric.label} className="rounded-2xl border border-black/15 dark:border-white/10 bg-white shadow-sm dark:bg-black/60 p-6">
-                <p className="text-sm uppercase tracking-[0.3em] text-black/65 dark:text-white/50">{metric.label}</p>
-                <p className="mt-3 text-4xl font-semibold text-gold-ink">
-                  {isInView ? metric.value.toLocaleString() : "--"}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-center text-sm text-black/65 dark:text-white/65">
-            Admin teams update metrics directly from the dashboard, ensuring real-time storytelling across regions.
-          </p>
-        </motion.div>
+    <section className="container-default section-shell" id="impact" aria-labelledby="impact-title">
+      <p id="impact-title" className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
+        Impact Metrics
+      </p>
+      <div ref={ref} className="mt-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {metrics.map((metric) => (
+            <SpotlightCard key={metric.label} className="text-center">
+              <p className="font-display text-4xl font-semibold tabular-nums text-gold-ink">
+                {isInView ? metric.value.toLocaleString() : "--"}
+              </p>
+              <p className="mt-2 text-xs uppercase tracking-[0.18em] text-black/60 dark:text-white/60">{metric.label}</p>
+            </SpotlightCard>
+          ))}
+        </div>
+        <p className="mt-6 text-center text-sm text-black/65 dark:text-white/65">
+          Admin teams update metrics directly from the dashboard, ensuring real-time storytelling across regions.
+        </p>
       </div>
     </section>
   );

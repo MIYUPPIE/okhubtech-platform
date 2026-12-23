@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 
 import type { MetadataRoute } from "next";
 
+import { getContent } from "@/lib/content";
 import { PUBLIC_ROUTES, SITE_URL } from "@/lib/site";
 import { latest, sourcesFor } from "@/lib/sitemap";
 
@@ -30,8 +31,17 @@ function lastCommitDate(files: readonly string[]): string | undefined {
   }
 }
 
+/**
+ * PUBLIC_ROUTES plus products published from the admin panel that are not in
+ * lib/products.ts yet. app/products/[slug]/page.tsx exports a page for each.
+ */
+function routes(): string[] {
+  const published = getContent("products").data.map((p) => `/products/${p.slug}`);
+  return [...new Set([...PUBLIC_ROUTES, ...published])];
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PUBLIC_ROUTES.map((route) => {
+  return routes().map((route) => {
     const lastModified = latest([lastCommitDate(sourcesFor(route))]);
     return {
       // trailingSlash: true is set in next.config.ts, so the canonical URL of

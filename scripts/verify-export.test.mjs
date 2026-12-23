@@ -84,6 +84,25 @@ const test = (name, setup, expect) => cases.push({ name, setup, expect });
 test("clean export passes", (root) => goodExport(root), { code: 0 });
 
 test(
+  "a product published from the admin but left out of the sitemap fails",
+  (root) => {
+    goodExport(root);
+    write(root, ".content/snapshot.json", JSON.stringify({ collections: { products: { data: [{ slug: "admin-only" }] } } }));
+  },
+  { code: 1, contains: ["published product missing from sitemap", "admin-only"] },
+);
+
+test(
+  "the admin-only product viewer listed in the sitemap fails",
+  (root) => {
+    goodExport(root);
+    write(join(root, "out"), "sitemap.xml", sitemapFor([...ROUTES, "/products/view"]));
+    write(join(root, "out"), "products/view/index.html", PAGE);
+  },
+  { code: 1, contains: ["gated route listed in sitemap", "/products/view"] },
+);
+
+test(
   "broken shape: page.html beside a directory of only .txt payloads",
   (root) => {
     goodExport(root);

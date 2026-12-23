@@ -1,27 +1,35 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
 
+import LegacyServicePage from "@/components/services/LegacyServicePage";
 import { pageMetadata } from "@/lib/seo";
+
+const DESCRIPTION =
+  "Threat modelling, SOC design and zero-trust architecture, plus resilience testing for national-scale platforms.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/services/cybersecurity",
   title: "Cybersecurity",
-  description:
-    "Threat modelling, SOC design and zero-trust architecture, plus resilience testing for national-scale platforms.",
+  description: DESCRIPTION,
   ogSlug: "services",
   ogAlt: "Cybersecurity at OKHub",
 });
 
-import React from "react";
-
-const CybersecurityPage = () => (
-  <main className="container-default py-12">
-    <h1 className="text-3xl font-bold mb-4">Cybersecurity</h1>
-    <p className="mb-2">Secure-by-design posture.</p>
-    <ul className="list-disc ml-6 text-lg">
-      <li>Threat modeling, SOC design, and zero-trust</li>
-      <li>Resilience testing for national platforms</li>
-    </ul>
-  </main>
-);
-
-export default CybersecurityPage;
+/** Copy as the page has always carried it; layout in components/services/LegacyServicePage.tsx. */
+export default function CybersecurityPage() {
+  return (
+    <LegacyServicePage
+      service={{
+        title: "Cybersecurity",
+        path: "/services/cybersecurity",
+        description: DESCRIPTION,
+        tagline: "Secure-by-design posture.",
+        icon: ShieldCheck,
+        offers: [
+          "Threat modeling, SOC design, and zero-trust",
+          "Resilience testing for national platforms",
+        ],
+      }}
+    />
+  );
+}

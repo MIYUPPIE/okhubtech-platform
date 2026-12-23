@@ -1,8 +1,15 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Globe, ShieldCheck, Sparkles, Users } from "lucide-react";
-import Image from "next/image";
+
+import SpotlightCard from "@/components/site/SpotlightCard";
+
+/**
+ * The story half of /about: what OKHub is for, and the four things that make
+ * it different. The photo that used to open this section now sits in the
+ * page hero (components/about/AboutPhoto.tsx).
+ *
+ * Static markup: no entrance animation, so nothing moves for a reader who has
+ * asked for reduced motion, and nothing is hidden before hydration.
+ */
 
 const signals = [
   {
@@ -28,101 +35,63 @@ const signals = [
 ];
 
 const statements = [
-  {
-    heading: "Mission",
-    detail:
-      "Give people the tools and the confidence to build.",
-  },
-  {
-    heading: "Vision",
-    detail:
-      "Communities that build their own technology.",
-  },
+  { heading: "Mission", detail: "Give people the tools and the confidence to build." },
+  { heading: "Vision", detail: "Communities that build their own technology." },
   {
     heading: "Why OKHub exists",
-    detail:
-      "Imported solutions do not survive local conditions. We build for the conditions we have.",
+    detail: "Imported solutions do not survive local conditions. We build for the conditions we have.",
   },
 ];
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (index: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: 0.1 * index, duration: 0.4 },
-  }),
-};
-
 const AboutSection = () => (
-  <section className="container-default section-shell" id="about">
-    <div className="space-y-4">
-      <p className="section-heading">About OKHub</p>
-
-      <div className="relative mb-12 h-[300px] w-full overflow-hidden rounded-3xl sm:h-[400px] lg:h-[500px]">
-        <Image
-          src="/media/video/students-actuator-class-poster.webp"
-          alt="Students building an actuator circuit during a practical robotics class"
-          fill
-          className="object-cover object-center"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        <div className="absolute bottom-6 left-6 right-6 sm:bottom-10 sm:left-10 text-white">
-          <p className="text-sm font-semibold uppercase tracking-widest text-white/80">In the room</p>
-          <p className="mt-2 font-display text-2xl sm:text-4xl">Building Africa&rsquo;s Future, Today.</p>
+  <section className="container-default section-shell" id="about" aria-labelledby="about-story">
+    <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="moving-border rounded-3xl p-[1.5px]">
+        <div className="relative h-full overflow-hidden rounded-[calc(1.5rem-1.5px)] bg-white p-8 sm:p-10 dark:bg-[#0b0b0b]">
+          <div className="hero-grid absolute inset-0 opacity-40" aria-hidden="true" />
+          <div className="relative">
+            <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">About OKHub</p>
+            <h2
+              id="about-story"
+              className="mt-2 font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-black sm:text-4xl dark:text-white"
+            >
+              We teach the skills, then build with them.
+            </h2>
+            <p className="mt-6 text-black/70 dark:text-white/70">
+              OKHub Technology trains people and builds systems, out of the same building in Ibadan. The work spans
+              commerce, health, agriculture, civic tech and more. Robotics is one part of it, not the whole of it.
+              Trainees work on real problems, not exercises invented for a classroom.
+            </p>
+            <dl className="mt-8 grid gap-3 sm:grid-cols-3">
+              {statements.map((statement) => (
+                <div
+                  key={statement.heading}
+                  className="rounded-2xl border border-black/10 bg-white/80 p-4 dark:border-white/10 dark:bg-white/5"
+                >
+                  <dt className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{statement.heading}</dt>
+                  <dd className="mt-2 text-sm text-black/80 dark:text-white/80">{statement.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5 }}
-          className="rounded-3xl border border-black/15 bg-white shadow-md p-8 text-black dark:border-white/10 dark:bg-black/70 dark:text-white shadow-lg dark:shadow-none"
-        >
-          <h2 className="section-title leading-tight">
-            We teach the skills, then build with them.
-          </h2>
-          <p className="mt-6 text-black/70 dark:text-white/70">
-            OKHub Technology trains people and builds systems, out of the same
-            building in Ibadan. The work spans commerce, health, agriculture,
-            civic tech and more. Robotics is one part of it, not the whole of
-            it. Trainees work on real problems, not exercises invented for a
-            classroom.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {statements.map((statement) => (
-              <div key={statement.heading} className="rounded-2xl border border-black/15 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:border-white/10 dark:bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.3em] text-black/65 dark:text-white/50">{statement.heading}</p>
-                <p className="mt-3 text-sm text-black/80 dark:text-white/80">{statement.detail}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-        <div className="grid gap-4">
-          {signals.map((signal, index) => (
-            <motion.div
-              key={signal.title}
-              variants={cardVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              custom={index}
-              className="flex items-start gap-4 rounded-2xl border border-black/15 bg-white shadow-sm dark:border-white/10 dark:bg-black/60 p-5 shadow-sm dark:shadow-none"
-            >
-              <span className="rounded-2xl border border-black/15 p-3 text-black/80 dark:border-white/15 dark:text-white/80">
-                <signal.icon className="h-5 w-5" />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        {signals.map((signal) => (
+          <li key={signal.title}>
+            <SpotlightCard className="flex h-full items-start gap-4 p-5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-black/10 bg-gold-primary/15 text-gold-ink dark:border-white/10">
+                <signal.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <p className="font-semibold text-black dark:text-white">{signal.title}</p>
-                <p className="text-sm text-black/65 dark:text-white/65">{signal.copy}</p>
+                <h3 className="font-display font-semibold text-black dark:text-white">{signal.title}</h3>
+                <p className="mt-1 text-sm text-black/65 dark:text-white/65">{signal.copy}</p>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
+            </SpotlightCard>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 );

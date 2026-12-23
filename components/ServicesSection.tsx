@@ -1,9 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ActivitySquare,
+  ArrowRight,
   Brain,
   Bot,
   Globe,
@@ -16,6 +14,9 @@ import {
   Zap,
 } from "lucide-react";
 import Image from "next/image";
+
+import SectionHeader from "@/components/site/SectionHeader";
+import SpotlightCard from "@/components/site/SpotlightCard";
 
 const carouselTopics = [
   "Data Science & Analysis",
@@ -166,22 +167,36 @@ const serviceCatalog = [
   },
 ];
 
+/** Page slugs for the catalogue titles above; every one is in SERVICE_SLUGS. */
+const slugMap: Record<string, string> = {
+  "Web Design & Development": "web-design-development",
+  "Data Analytics & Science": "data-analytics-science",
+  "AI & Machine Learning": "ai-machine-learning",
+  "3D Technologies": "3d-technologies",
+  "Robotics & Automation": "robotics-automation",
+  "Drone Technology": "drone-technology",
+  "CCTV & Access Control": "cctv-surveillance",
+  "Renewable Energy": "renewable-energy",
+  "Cybersecurity": "cybersecurity",
+  "Networking": "networking",
+  "Digital Marketing": "digital-marketing",
+};
+
+/**
+ * The services band on /studio. Static: no animation library, only the
+ * cards' pointer glow and the moving border, both of which stop for
+ * prefers-reduced-motion in app/globals.css.
+ */
 const ServicesSection = () => (
-  <section className="section-shell">
+  <section className="section-shell" aria-labelledby="studio-services">
     <div className="container-default space-y-16">
-      <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5 }}
-          className="space-y-6"
-        >
-          <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.4em] text-black/65 dark:text-white/50">
-            <span className="rounded-full border border-black/15 dark:border-white/10 px-4 py-1">c4c</span>
-            <span className="rounded-full border border-black/15 dark:border-white/10 px-4 py-1">Fourth Industrial Revolution</span>
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
+            <span className="rounded-full border border-black/10 px-4 py-1 dark:border-white/10">c4c</span>
+            <span className="rounded-full border border-black/10 px-4 py-1 dark:border-white/10">Fourth Industrial Revolution</span>
           </div>
-          <h2 className="section-title font-display text-black dark:text-white">
+          <h2 id="studio-services" className="font-display text-3xl font-semibold tracking-[-0.02em] text-black sm:text-4xl dark:text-white">
             Okhub Technology activates Africa’s 4IR future through services and training.
           </h2>
           <p className="text-lg text-black/75 dark:text-white/75">
@@ -190,129 +205,108 @@ const ServicesSection = () => (
           <p className="text-sm text-black/60 dark:text-white/60">
             Just as every tribe possesses a unique language, every challenge across the continent speaks its own dialect. We decode that language with bespoke technology, policy insight, and talent enablement.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <ul className="flex flex-wrap gap-2">
             {carouselTopics.map((topic) => (
-              <span
+              <li
                 key={topic}
-                className="rounded-full border border-black/15 dark:border-white/10 px-4 py-2 text-sm text-black/70 dark:text-white/70"
+                className="rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-sm text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70"
               >
                 {topic}
-              </span>
+              </li>
             ))}
+          </ul>
+        </div>
+        <div className="moving-border rounded-[2rem] p-[1.5px] shadow-lg">
+          <div className="relative space-y-5 overflow-hidden rounded-[calc(2rem-1.5px)] bg-[#f4f1e8] p-8 dark:bg-[#090909]">
+            <div className="spotlight-glow" aria-hidden="true" />
+            <div className="hero-grid absolute inset-0 opacity-50" aria-hidden="true" />
+            <div className="relative space-y-5">
+              <h3 className="font-display text-2xl font-semibold text-black dark:text-white">
+                Experience the Future of Technology with Okhub Innovation
+              </h3>
+              <p className="text-sm text-black/70 dark:text-white/70">
+                Dive into AI, robotics, data, and spatial services engineered to unleash creativity, build sovereign capacity, and accelerate industrial leaps for Africa and beyond.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className="btn-primary">Join Our Research</button>
+                <button type="button" className="btn-secondary">Documentation</button>
+              </div>
+            </div>
           </div>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5 }}
-          className="space-y-5 rounded-3xl border border-black/15 dark:border-white/10 bg-white shadow-md dark:bg-black/70 p-8"
-        >
-          <h3 className="text-2xl font-semibold text-black dark:text-white">
-            Experience the Future of Technology with Okhub Innovation
-          </h3>
-          <p className="text-sm text-black/70 dark:text-white/70">
-            Dive into AI, robotics, data, and spatial services engineered to unleash creativity, build sovereign capacity, and accelerate industrial leaps for Africa and beyond.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button className="btn-primary">Join Our Research</button>
-            <button className="btn-secondary">Documentation</button>
-          </div>
-        </motion.div>
+        </div>
       </div>
 
-      <div className="relative h-[250px] w-full overflow-hidden rounded-3xl sm:h-[350px] lg:h-[450px]">
+      <div className="relative h-[250px] w-full overflow-hidden rounded-[2rem] border border-black/10 bg-black/90 sm:h-[350px] lg:h-[450px] dark:border-white/10">
         <Image
           src="/media/photos/img-20230629-151725.webp"
           alt="Student-built rover chassis running under green indicator LEDs"
           fill
+          sizes="(max-width: 1200px) 100vw, 1200px"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-        <div className="absolute bottom-6 left-6 right-6 sm:bottom-10 sm:left-10 text-white">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" aria-hidden="true" />
+        <div className="hero-grid absolute inset-0 opacity-25" aria-hidden="true" />
+        <div className="absolute bottom-6 left-6 right-6 text-white sm:bottom-10 sm:left-10">
           <p className="text-sm font-semibold uppercase tracking-widest text-[#f7b801]">Robotics</p>
           <p className="mt-2 font-display text-2xl sm:text-4xl">Built, wired and tested here.</p>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {innovations.map((innovation, idx) => (
-          <motion.div
-            key={innovation.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: idx * 0.1 }}
-            className="rounded-3xl border border-black/15 dark:border-white/10 bg-white/65 dark:bg-black/65 p-6"
-          >
-            <p className="text-xs uppercase tracking-[0.4em] text-black/60 dark:text-white/40">Research</p>
-            <h4 className="mt-3 text-xl font-semibold text-black dark:text-white">{innovation.title}</h4>
-            <p className="mt-2 text-sm text-black/70 dark:text-white/70">{innovation.detail}</p>
-          </motion.div>
+          <li key={innovation.title} className={idx === 0 ? "md:col-span-2" : ""}>
+            <SpotlightCard className="h-full">
+              <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Research</p>
+              <h3 className="mt-3 font-display text-xl font-semibold text-black dark:text-white">{innovation.title}</h3>
+              <p className="mt-2 text-sm text-black/70 dark:text-white/70">{innovation.detail}</p>
+            </SpotlightCard>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="section-heading">Services</p>
-            <h3 className="text-3xl font-semibold text-black dark:text-white">Comprehensive 4IR services and academies.</h3>
-            <p className="mt-2 max-w-2xl text-black/70 dark:text-white/70">
-              From AI copilots to renewable energy systems, we architect, train, and deploy the core capabilities modern Africa needs to thrive in the Fourth Industrial Revolution.
-            </p>
-          </div>
-          <Link href="/services" className="btn-secondary">Learn More</Link>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          {serviceCatalog.map((service) => {
-            // Map service titles to their corresponding page slugs
-            const slugMap = {
-              "Web Design & Development": "web-design-development",
-              "Data Analytics & Science": "data-analytics-science",
-              "AI & Machine Learning": "ai-machine-learning",
-              "3D Technologies": "3d-technologies",
-              "Robotics & Automation": "robotics-automation",
-              "Drone Technology": "drone-technology",
-              "CCTV & Access Control": "cctv-surveillance",
-              "Renewable Energy": "renewable-energy",
-              "Cybersecurity": "cybersecurity",
-              "Networking": "networking",
-              "Digital Marketing": "digital-marketing",
-            };
-            const href = `/services/${slugMap[service.title as keyof typeof slugMap]}`;
-            return (
-              <motion.div
-                key={service.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35 }}
-                className="rounded-3xl border border-black/15 dark:border-white/10 bg-white shadow-md dark:bg-black/70 p-6"
-              >
+      <div className="space-y-8">
+        <SectionHeader
+          id="studio-services-catalogue"
+          eyebrow="Services"
+          title="Comprehensive 4IR services and academies."
+          intro="From AI copilots to renewable energy systems, we architect, train, and deploy the core capabilities modern Africa needs to thrive in the Fourth Industrial Revolution."
+          action={
+            <Link href="/services" className="btn-secondary">
+              Learn More
+            </Link>
+          }
+        />
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {serviceCatalog.map((service) => (
+            <li key={service.title}>
+              <SpotlightCard className="flex h-full flex-col">
                 <div className="flex items-center gap-3">
-                  <div className="rounded-full border border-black/15 dark:border-white/15 p-3" style={{ color: "var(--gold-ink)" }}>
-                    <service.icon className="h-5 w-5" />
-                  </div>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-black/10 text-gold-ink dark:border-white/10">
+                    <service.icon className="h-5 w-5" aria-hidden />
+                  </span>
                   <div>
-                    <h4 className="text-xl font-semibold text-black dark:text-white">{service.title}</h4>
+                    <h3 className="font-display text-lg font-semibold text-black dark:text-white">{service.title}</h3>
                     <p className="text-sm text-black/60 dark:text-white/60">{service.tagline}</p>
                   </div>
                 </div>
-                <ul className="mt-4 space-y-2 text-sm text-black/70 dark:text-white/70">
+                <ul className="mb-5 mt-4 space-y-2 text-sm text-black/70 dark:text-white/70">
                   {service.highlights.map((highlight) => (
-                    <li key={highlight}>• {highlight}</li>
+                    <li key={highlight} className="flex gap-2.5">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-primary" aria-hidden />
+                      {highlight}
+                    </li>
                   ))}
                 </ul>
-                <a
-                  href={href}
-                  className="mt-4 inline-block text-sm font-semibold text-black/80 dark:text-white/80 underline underline-offset-4 hover:text-black dark:hover:text-white"
+                <Link
+                  href={`/services/${slugMap[service.title] ?? ""}`}
+                  className="mt-auto inline-flex items-center gap-1 self-start text-sm font-semibold text-black underline-offset-4 hover:underline dark:text-white"
                 >
-                  Learn More
-                </a>
-              </motion.div>
-            );
-          })}
-        </div>
+                  Learn More <ArrowRight className="h-3.5 w-3.5 text-gold-ink" aria-hidden />
+                </Link>
+              </SpotlightCard>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>

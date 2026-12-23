@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
+import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 import HeroSection from "@/components/HeroSection";
@@ -11,6 +13,7 @@ import BootcampSection from "@/components/BootcampSection";
 import ServicesSection from "@/components/ServicesSection";
 import ImpactSection from "@/components/ImpactSection";
 import ContactSection from "@/components/ContactSection";
+import CtaPanel from "@/components/site/CtaPanel";
 
 export const metadata: Metadata = pageMetadata({
   path: "/studio",
@@ -31,48 +34,46 @@ export const metadata: Metadata = pageMetadata({
  * look like a robotics school. The front door is now the office; this is the
  * robotics and training floor, in full, at its own address.
  *
- * The homepage links here from the robotics bench station.
+ * Order: film first (hero, showreel, the floor by level), then what leaves
+ * the bench, the cohort, the numbers, the services, and a way to get in touch.
+ * scripts/verify-home.mjs checks every section that left the home page is
+ * here; scripts/verify-studio.mjs checks every class clip made it into the
+ * export.
+ *
+ * The cohort list comes from the content API (getContent, with lib/bootcamp.ts
+ * as the fallback) and stays in step with the admin panel once on screen.
  *
  * One thing did not come along: the reels strip. It runs on /portfolio and now
  * on the home page, and a third copy of the same three Instagram players would
  * be three more third-party iframes for nothing.
  */
 export default function StudioPage() {
+  const bootcampProjects = getContent("bootcamp-projects");
+
   return (
-    <section className="relative pb-20">
-      <div className="container-default pt-10">
-        <p className="text-[0.65rem] uppercase tracking-[0.4em] text-black/50 dark:text-white/45">
-          The studio
-        </p>
-      </div>
-
-      <div className="mx-auto mt-6 w-full max-w-[1300px] px-4 sm:px-6 lg:px-8">
-        <HeroSection />
-      </div>
-
-      <BuildLogSection />
+    <div className="pb-8">
+      <HeroSection />
       <ShowreelSection />
       <TrainingLevelsSection />
-      <BootcampSection />
-      <ServicesSection />
+      <BuildLogSection />
+      <BootcampSection initial={bootcampProjects} />
       <ImpactSection />
+      <ServicesSection />
       <ContactSection />
 
-      <div className="container-default section-shell">
-        <div className="rounded-3xl border border-black/15 bg-gradient-to-br from-white via-gray-50 to-white p-10 text-center shadow-lg dark:border-white/10 dark:from-black dark:via-black dark:to-[#050505] dark:shadow-none">
-          <h3 className="font-display text-3xl font-semibold text-black dark:text-white">
-            Start something.
-          </h3>
-          <div className="mt-6 flex flex-wrap justify-center gap-4">
+      <CtaPanel
+        title="Start something."
+        actions={
+          <>
             <Link href="/contact" className="btn-primary">
-              Talk to us
+              Talk to us <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/services" className="btn-secondary">
               See services
             </Link>
-          </div>
-        </div>
-      </div>
-    </section>
+          </>
+        }
+      />
+    </div>
   );
 }

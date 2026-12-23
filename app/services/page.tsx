@@ -1,21 +1,59 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  ActivitySquare,
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  Brain,
+  Globe,
+  Layers3,
+  LineChart,
+  Mail,
+  MessageCircle,
+  Network,
+  Plane,
+  ShieldCheck,
+  Video,
+  Zap,
+} from "lucide-react";
 
-import DomainsSection from "@/components/DomainsSection";
-import { pageMetadata } from "@/lib/seo";
-import SolutionCenterSection from "@/components/SolutionCenterSection";
 import ECommerceSection from "@/components/ECommerceSection";
-import { Globe, LineChart, Brain, Layers3, Bot, Video, Plane, Zap, ShieldCheck, Network, ActivitySquare } from "lucide-react";
+import JsonLd from "@/components/JsonLd";
+import FeaturedServiceTile from "@/components/services/FeaturedServiceTile";
+import { bentoSpan, body } from "@/components/services/ui";
+import CtaPanel from "@/components/site/CtaPanel";
+import PageHero from "@/components/site/PageHero";
+import SectionHeader from "@/components/site/SectionHeader";
+import SpotlightCard from "@/components/site/SpotlightCard";
+import { EMAIL, whatsappLink } from "@/lib/contact";
+import { getContent } from "@/lib/content";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
+
+const DESCRIPTION =
+  "CCTV and access control, AI, data, web, robotics, drones, computer vision, solar, cybersecurity, networking and digital marketing from OKHub Technology, Ibadan.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/services",
   title: "Services",
-  description:
-    "CCTV and access control, AI, data, web, robotics, drones, computer vision, solar, cybersecurity, networking and digital marketing from OKHub Technology, Ibadan.",
+  description: DESCRIPTION,
   ogSlug: "services",
   ogAlt: "OKHub services",
 });
 
+/**
+ * The services index, as a bento grid.
+ *
+ * CCTV and access control gets the large tile with the gate-pass film; the
+ * four practices (whose work is on file in lib/practices.ts) get wide tiles
+ * that list their groups of work; the remaining services share the last
+ * rows. Every title, line and link below is the copy the index already had;
+ * the group names and track names are read from the build-time content.
+ *
+ * Keep each entry's `title`, `description` and `href` on consecutive lines:
+ * scripts/verify-security.mjs reads the CCTV entry from this source.
+ */
 const services = [
   {
     title: "Web Design & Development",
@@ -85,32 +123,149 @@ const services = [
   },
 ];
 
-export default function ServicesPage() {
-  return (
-    <main className="container-default py-12">
-      <h1 className="mb-8 font-display text-4xl font-bold text-black dark:text-white">What we do</h1>
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {services.map((service) => (
-          <Link
-            key={service.title}
-            href={service.href}
-            className="flex flex-col gap-3 rounded-2xl border border-black/10 bg-white p-6 shadow-sm transition-colors hover:border-black/30 dark:border-white/10 dark:bg-black/70 dark:hover:border-white/40"
-          >
-            <div className="flex items-center gap-3 mb-2">
-              <service.icon className="h-7 w-7" style={{ color: "var(--gold-ink)" }} />
-              <h2 className="text-xl font-semibold text-black dark:text-white">{service.title}</h2>
-            </div>
-            <p className="text-black/70 dark:text-white/70">{service.description}</p>
-          </Link>
-        ))}
-      </div>
+type Service = (typeof services)[number];
 
-      {/* Moved off the homepage: someone on /services has already asked for
-          the capability detail, so it belongs here rather than in front of
-          every first-time visitor. */}
-      <DomainsSection />
-      <SolutionCenterSection />
+const CCTV_HREF = "/services/cctv-surveillance";
+const practices = getContent("practices").data;
+const tracks = getContent("security").data.SECURITY_TRACKS;
+const groupsOf = (href: string) => practices.find((p) => p.path === href)?.groups ?? [];
+
+const featured = services.find((s) => s.href === CCTV_HREF);
+const practiceTiles = services.filter((s) => groupsOf(s.href).length > 0);
+const otherTiles = services.filter((s) => s.href !== CCTV_HREF && groupsOf(s.href).length === 0);
+
+/**
+ * On wide screens the first two tiles sit beside the featured one (it spans
+ * two columns and two rows); the rest get bento spans so no row ends short.
+ */
+const BESIDE_FEATURED = featured === undefined ? 0 : 2;
+const tileCount = practiceTiles.length + otherTiles.length;
+const spanAt = (i: number) => (i < BESIDE_FEATURED ? "" : bentoSpan(i - BESIDE_FEATURED, tileCount - BESIDE_FEATURED));
+
+const linkFrame = "group block h-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-primary";
+
+function TileHead({ service }: { service: Service }) {
+  const Icon = service.icon;
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <span className="grid h-11 w-11 place-items-center rounded-2xl border border-black/10 bg-[#f4f1e8] dark:border-white/10 dark:bg-white/5">
+        <Icon className="h-5 w-5 text-gold-ink" aria-hidden="true" />
+      </span>
+      <ArrowUpRight
+        className="h-5 w-5 text-black/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold-ink motion-reduce:transition-none dark:text-white/30"
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+export default function ServicesPage() {
+  const quote = whatsappLink("Hello OKHub, I would like to talk about a project.");
+
+  return (
+    <div className="pb-16">
+      <JsonLd
+        data={breadcrumbJsonLd(SITE_URL, [
+          { name: "Home", path: "" },
+          { name: "Services", path: "/services" },
+        ])}
+      />
+
+      <PageHero
+        eyebrow="Services"
+        title="What we do"
+        intro={DESCRIPTION}
+        actions={
+          <>
+            <a href={quote} target="_blank" rel="noreferrer" className="btn-primary">
+              <MessageCircle className="h-4 w-4" /> WhatsApp us
+            </a>
+            <a href={`mailto:${EMAIL}`} className="btn-secondary">
+              <Mail className="h-4 w-4" /> Email us
+            </a>
+          </>
+        }
+      >
+        <ul className="mt-8 flex flex-wrap gap-2">
+          {services.map((s) => (
+            <li key={s.href}>
+              <a
+                href={`#${s.href.replace("/services/", "")}`}
+                className="inline-flex rounded-full border border-black/12 bg-white/70 px-3.5 py-1.5 text-sm text-black transition hover:border-black/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-white/40"
+              >
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </PageHero>
+
+      <section className="container-default pb-20 pt-6" aria-labelledby="all-services">
+        <SectionHeader id="all-services" eyebrow={`${services.length} services`} title="Pick a service" />
+
+        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {featured !== undefined && (
+            <li id={featured.href.replace("/services/", "")} className="scroll-mt-24 md:col-span-2 lg:row-span-2">
+              <FeaturedServiceTile
+                title={featured.title}
+                description={featured.description}
+                href={featured.href}
+                tracks={tracks.map((t) => t.title)}
+              />
+            </li>
+          )}
+
+          {practiceTiles.map((s, i) => (
+            <li key={s.href} id={s.href.replace("/services/", "")} className={`scroll-mt-24 ${spanAt(i)}`}>
+              <Link href={s.href} className={linkFrame}>
+                <SpotlightCard className="flex h-full flex-col">
+                  <TileHead service={s} />
+                  <h2 className="mt-6 font-display text-xl font-semibold text-black dark:text-white">{s.title}</h2>
+                  <p className={`mt-1 text-sm ${body}`}>{s.description}</p>
+                  <ul className="mt-5 flex flex-wrap gap-1.5 border-t border-black/10 pt-4 dark:border-white/10">
+                    {groupsOf(s.href).map((g) => (
+                      <li
+                        key={g.slug}
+                        className="rounded-full border border-black/10 px-2.5 py-1 text-xs text-black/70 dark:border-white/10 dark:text-white/70"
+                      >
+                        {g.title}
+                      </li>
+                    ))}
+                  </ul>
+                </SpotlightCard>
+              </Link>
+            </li>
+          ))}
+
+          {otherTiles.map((s, i) => (
+            <li key={s.href} id={s.href.replace("/services/", "")} className={`scroll-mt-24 ${spanAt(practiceTiles.length + i)}`}>
+              <Link href={s.href} className={linkFrame}>
+                <SpotlightCard className="flex h-full flex-col">
+                  <TileHead service={s} />
+                  <h2 className="mt-6 font-display text-xl font-semibold text-black dark:text-white">{s.title}</h2>
+                  <p className={`mt-1 text-sm ${body}`}>{s.description}</p>
+                </SpotlightCard>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <ECommerceSection />
-    </main>
+
+      <CtaPanel
+        title="Tell us what you need."
+        actions={
+          <>
+            <a href={quote} target="_blank" rel="noreferrer" className="btn-primary">
+              <MessageCircle className="h-4 w-4" /> WhatsApp us
+            </a>
+            <Link href="/contact" className="btn-secondary">
+              Contact page <ArrowRight className="h-4 w-4" />
+            </Link>
+          </>
+        }
+      />
+    </div>
   );
 }

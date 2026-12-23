@@ -1,27 +1,35 @@
 import type { Metadata } from "next";
+import { ActivitySquare } from "lucide-react";
 
+import LegacyServicePage from "@/components/services/LegacyServicePage";
 import { pageMetadata } from "@/lib/seo";
+
+const DESCRIPTION =
+  "Data-backed storytelling: SEO, social and content strategy with analytics-driven campaign optimisation.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/services/digital-marketing",
   title: "Digital Marketing",
-  description:
-    "Data-backed storytelling: SEO, social and content strategy with analytics-driven campaign optimisation.",
+  description: DESCRIPTION,
   ogSlug: "services",
   ogAlt: "Digital Marketing at OKHub",
 });
 
-import React from "react";
-
-const DigitalMarketingPage = () => (
-  <main className="container-default py-12">
-    <h1 className="text-3xl font-bold mb-4">Digital Marketing</h1>
-    <p className="mb-2">Data-backed storytelling.</p>
-    <ul className="list-disc ml-6 text-lg">
-      <li>SEO, social, and content strategies</li>
-      <li>Analytics-driven campaign optimization</li>
-    </ul>
-  </main>
-);
-
-export default DigitalMarketingPage;
+/** Copy as the page has always carried it; layout in components/services/LegacyServicePage.tsx. */
+export default function DigitalMarketingPage() {
+  return (
+    <LegacyServicePage
+      service={{
+        title: "Digital Marketing",
+        path: "/services/digital-marketing",
+        description: DESCRIPTION,
+        tagline: "Data-backed storytelling.",
+        icon: ActivitySquare,
+        offers: [
+          "SEO, social, and content strategies",
+          "Analytics-driven campaign optimization",
+        ],
+      }}
+    />
+  );
+}

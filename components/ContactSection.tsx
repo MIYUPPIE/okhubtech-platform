@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { FormEvent, useRef, useState } from "react";
 import { EMAIL, MAILTO, PHONE_DISPLAY, TEL } from "@/lib/contact";
 import { postPhpApi } from "@/lib/php-api";
@@ -23,6 +22,15 @@ const formOptions = [
 	},
 ];
 
+const LABEL = "text-sm font-medium text-black/70 dark:text-white/70";
+const FIELD =
+	"mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-black placeholder:text-black/40 transition focus:border-[var(--gold-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--gold-primary)]/30 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40";
+
+/**
+ * The contact form. Visual layer only here: the field names, the honeypot,
+ * the hidden type and the postPhpApi call are what the PHP API and
+ * scripts/verify-api-integration.test.mjs depend on. Also used on /studio.
+ */
 const ContactSection = () => {
 	const [activeType, setActiveType] = useState(formOptions[0]!.value);
 	const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -56,52 +64,48 @@ const ContactSection = () => {
 	}
 
 	return (
-		<section className="container-default section-shell" id="contact">
-			<div className="space-y-4">
-				<p className="section-heading">Contact & Collaboration</p>
-				<motion.div
-					initial={{ opacity: 0, y: 20 }}
-					whileInView={{ opacity: 1, y: 0 }}
-					viewport={{ once: true, amount: 0.3 }}
-					transition={{ duration: 0.5 }}
-					className="rounded-3xl border border-black/15 dark:border-white/10 bg-white shadow-md dark:bg-black/70 p-8"
-				>
-					<div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+		<section className="container-default section-shell" id="contact" aria-labelledby="contact-form-title">
+			<div className="moving-border rounded-[2rem] p-[1.5px] shadow-xl">
+				<div className="relative overflow-hidden rounded-[calc(2rem-1.5px)] bg-white p-6 sm:p-10 dark:bg-[#0b0b0b]">
+					<div className="spotlight-glow" aria-hidden="true" />
+					<div className="hero-grid absolute inset-0 opacity-40" aria-hidden="true" />
+					<div className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
 						<div>
-							<h2 className="section-title text-black dark:text-white">Send us a message.</h2>
+							<p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Contact &amp; Collaboration</p>
+							<h2
+								id="contact-form-title"
+								className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-black sm:text-4xl dark:text-white"
+							>
+								Send us a message.
+							</h2>
 							<p className="mt-4 text-black/70 dark:text-white/70">
 								Pick what you are here for, tell us what you need, and a person will come back to you. Nothing here is
 								automated away.
 							</p>
 							<p className="mt-4 text-black/60 dark:text-white/60">
 								Prefer not to use the form?{" "}
-								<a
-									href={MAILTO}
-									className="text-black underline-offset-4 hover:underline dark:text-white"
-								>
+								<a href={MAILTO} className="font-medium text-black underline underline-offset-4 dark:text-white">
 									{EMAIL}
 								</a>{" "}
 								or{" "}
-								<a
-									href={TEL}
-									className="text-black underline-offset-4 hover:underline dark:text-white"
-								>
+								<a href={TEL} className="font-medium text-black underline underline-offset-4 dark:text-white">
 									{PHONE_DISPLAY}
 								</a>
 								.
 							</p>
 						</div>
 						<div>
-							<div className="flex flex-wrap gap-2">
+							<div className="flex flex-wrap gap-2" role="group" aria-label="What is this about?">
 								{formOptions.map((option) => (
 									<button
 										key={option.value}
 										type="button"
+										aria-pressed={activeType === option.value}
 										onClick={() => setActiveType(option.value)}
-										className={`rounded-2xl border px-4 py-2 text-sm transition ${
+										className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
 											activeType === option.value
-												? "border-[var(--gold-primary)] text-black dark:text-white"
-												: "border-black/15 dark:border-white/10 text-black/60 dark:text-white/60 hover:border-black/30 dark:border-white/30"
+												? "border-transparent bg-gold-primary text-black"
+												: "border-black/15 text-black/70 hover:border-black/35 dark:border-white/15 dark:text-white/70 dark:hover:border-white/35"
 										}`}
 									>
 										{option.label}
@@ -111,107 +115,54 @@ const ContactSection = () => {
 							<p className="mt-3 text-sm text-black/60 dark:text-white/60">
 								{formOptions.find((option) => option.value === activeType)?.summary}
 							</p>
-							<form
-								ref={formRef}
-								onSubmit={submit}
-								className="mt-6 space-y-4"
-							>
+							<form ref={formRef} onSubmit={submit} className="mt-6 space-y-4">
 								<input type="hidden" name="type" value={activeType} />
-								<input
-									type="text"
-									name="website"
-									className="hidden"
-									tabIndex={-1}
-									autoComplete="off"
-								/>
+								<input type="text" name="website" className="hidden" tabIndex={-1} autoComplete="off" />
 								<div className="grid gap-4 sm:grid-cols-2">
 									<div>
-										<label
-											className="text-sm text-black/60 dark:text-white/60"
-											htmlFor="name"
-										>
+										<label className={LABEL} htmlFor="name">
 											Full name
 										</label>
-										<input
-											id="name"
-											name="name"
-											required
-											className="mt-2 w-full rounded-2xl border border-black/15 dark:border-white/15 bg-transparent px-4 py-3 text-black dark:text-white focus:border-[var(--gold-primary)] focus:outline-none"
-										/>
+										<input id="name" name="name" required autoComplete="name" className={FIELD} />
 									</div>
 									<div>
-										<label
-											className="text-sm text-black/60 dark:text-white/60"
-											htmlFor="email"
-										>
+										<label className={LABEL} htmlFor="email">
 											Email
 										</label>
-										<input
-											id="email"
-											name="email"
-											type="email"
-											required
-											className="mt-2 w-full rounded-2xl border border-black/15 dark:border-white/15 bg-transparent px-4 py-3 text-black dark:text-white focus:border-[var(--gold-primary)] focus:outline-none"
-										/>
+										<input id="email" name="email" type="email" required autoComplete="email" className={FIELD} />
 									</div>
 								</div>
 								<div className="grid gap-4 sm:grid-cols-2">
 									<div>
-										<label
-											className="text-sm text-black/60 dark:text-white/60"
-											htmlFor="organization"
-										>
+										<label className={LABEL} htmlFor="organization">
 											Organization
 										</label>
-										<input
-											id="organization"
-											name="organization"
-											className="mt-2 w-full rounded-2xl border border-black/15 dark:border-white/15 bg-transparent px-4 py-3 text-black dark:text-white focus:border-[var(--gold-primary)] focus:outline-none"
-										/>
+										<input id="organization" name="organization" autoComplete="organization" className={FIELD} />
 									</div>
 									<div>
-										<label
-											className="text-sm text-black/60 dark:text-white/60"
-											htmlFor="phone"
-										>
+										<label className={LABEL} htmlFor="phone">
 											Phone
 										</label>
-										<input
-											id="phone"
-											name="phone"
-											className="mt-2 w-full rounded-2xl border border-black/15 dark:border-white/15 bg-transparent px-4 py-3 text-black dark:text-white focus:border-[var(--gold-primary)] focus:outline-none"
-										/>
+										<input id="phone" name="phone" type="tel" autoComplete="tel" className={FIELD} />
 									</div>
 								</div>
 								<div>
-									<label
-										className="text-sm text-black/60 dark:text-white/60"
-										htmlFor="message"
-									>
+									<label className={LABEL} htmlFor="message">
 										What would you like to build?
 									</label>
-									<textarea
-										id="message"
-										name="message"
-										rows={4}
-										required
-										className="mt-2 w-full rounded-2xl border border-black/15 dark:border-white/15 bg-transparent px-4 py-3 text-black dark:text-white focus:border-[var(--gold-primary)] focus:outline-none"
-									/>
+									<textarea id="message" name="message" rows={4} required className={FIELD} />
 								</div>
 								<div className="text-sm" aria-live="polite">
-									{status === "error" && <p className="text-red-400">{message}</p>}
-									{status === "success" && <p className="text-green-400">{message}</p>}
+									{status === "error" && <p className="text-red-700 dark:text-red-400">{message}</p>}
+									{status === "success" && <p className="text-green-700 dark:text-green-400">{message}</p>}
 								</div>
-								<button
-									type="submit"
-									className="btn-primary w-full justify-center"
-								>
+								<button type="submit" disabled={status === "loading"} className="btn-primary w-full justify-center disabled:opacity-70">
 									{status === "loading" ? "Submitting..." : "Submit request"}
 								</button>
 							</form>
 						</div>
 					</div>
-				</motion.div>
+				</div>
 			</div>
 		</section>
 	);

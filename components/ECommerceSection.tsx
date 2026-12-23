@@ -6,7 +6,7 @@ import Link from "next/link";
 
 /**
  * This site is a static export with no server (see docs/deployment.md), so
- * it cannot run a catalog, a cart or a checkout itself — it links out to
+ * it cannot run a catalog, a cart or a checkout itself; it links out to
  * services/video-store instead, a separate deployment that actually does.
  * NEXT_PUBLIC_VIDEO_STORE_URL is baked in at build time; until that service
  * has a real deployed URL to point at, the CTA falls back to /contact

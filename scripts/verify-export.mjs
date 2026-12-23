@@ -220,7 +220,21 @@ if (!existsSync(sitemap)) {
     }
   }
 
-  for (const gated of ["/admin", "/login", "/register", "/unauthorized"]) {
+  // Products published from the admin panel after lib/products.ts was last
+  // edited live only in .content/snapshot.json (the build's content copy,
+  // beside out/). Each one must be listed and exported, or it is unreachable
+  // from search even though the page exists.
+  const snapshotPath = join(OUT, "..", ".content", "snapshot.json");
+  if (existsSync(snapshotPath)) {
+    const products = JSON.parse(readFileSync(snapshotPath, "utf8")).collections?.products?.data ?? [];
+    for (const { slug } of products) {
+      if (!locs.some((l) => l.endsWith(`/products/${slug}/`))) {
+        fail("F: published product missing from sitemap", `/products/${slug}/ (from ${snapshotPath})`);
+      }
+    }
+  }
+
+  for (const gated of ["/admin", "/login", "/products/view", "/register", "/unauthorized"]) {
     if (locs.some((l) => l.includes(gated))) {
       fail("F: gated route listed in sitemap", gated);
     }

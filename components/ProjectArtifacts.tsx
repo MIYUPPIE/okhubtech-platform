@@ -45,11 +45,21 @@ export function ProjectArtifacts({ heading, items, note }: ProjectArtifactsProps
   }, [active, close]);
 
   return (
-    <section className="mb-12">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-display text-2xl font-semibold text-black dark:text-white">{heading}</h2>
+    <section aria-labelledby="build-files">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">Build files</p>
+          <h2
+            id="build-files"
+            className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-black sm:text-4xl dark:text-white"
+          >
+            {heading}
+          </h2>
+        </div>
         {note !== undefined && (
-          <p className="text-sm text-black/55 dark:text-white/55">{note}</p>
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-black/10 px-3 py-1 text-xs text-black/60 dark:border-white/10 dark:text-white/60">
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> {note}
+          </p>
         )}
       </div>
 
@@ -59,7 +69,7 @@ export function ProjectArtifacts({ heading, items, note }: ProjectArtifactsProps
             <button
               type="button"
               onClick={() => setOpen(index)}
-              className="group block w-full overflow-hidden rounded-2xl border border-black/10 bg-white text-left transition hover:border-black/30 dark:border-white/15 dark:hover:border-white/40"
+              className="group block w-full overflow-hidden rounded-3xl border border-black/10 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-black/30 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-white/15 dark:hover:border-white/40"
               aria-label={`Enlarge: ${item.caption ?? item.alt}`}
             >
               <div className="relative bg-white" style={{ aspectRatio: "4 / 3" }}>
@@ -72,13 +82,13 @@ export function ProjectArtifacts({ heading, items, note }: ProjectArtifactsProps
                   className="object-contain p-3"
                 />
                 <span
-                  className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 opacity-0 transition group-hover:opacity-100"
+                  className="absolute right-3 top-3 rounded-full bg-black/70 p-1.5 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
                   aria-hidden
                 >
                   <ZoomIn className="h-4 w-4 text-white" />
                 </span>
               </div>
-              <p className="border-t border-black/10 px-4 py-3 text-sm text-black/75 dark:border-white/10 dark:bg-black/40 dark:text-white/75">
+              <p className="border-t border-black/10 px-5 py-4 text-sm text-black/75 dark:border-white/10 dark:bg-[#0b0b0b] dark:text-white/75">
                 {item.caption ?? item.alt}
               </p>
             </button>
@@ -104,7 +114,7 @@ export function ProjectArtifacts({ heading, items, note }: ProjectArtifactsProps
           </button>
           <figure
             onClick={(event) => event.stopPropagation()}
-            className="max-h-full w-full max-w-5xl overflow-auto rounded-2xl bg-white"
+            className="max-h-full w-full max-w-5xl overflow-auto rounded-3xl bg-white shadow-2xl"
           >
             <div className="relative w-full" style={{ aspectRatio: aspectRatio(active.asset) }}>
               <Image

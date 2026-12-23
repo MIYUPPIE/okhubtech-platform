@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import VideoLoop from "@/components/media/VideoLoop";
-import { HERO_LOOP } from "@/lib/media";
+import PageHero from "@/components/site/PageHero";
+import { HERO_LOOP, TRAINING_CLIPS, type Captioned } from "@/lib/media";
+import type { VideoAsset } from "@/lib/media.generated";
 
 const stats = [
   { value: "500+", label: "Trained" },
@@ -10,64 +12,86 @@ const stats = [
   { value: "10", label: "Partners" },
 ] as const;
 
+/** The two side frames: computer vision and a school rover, from the level-agnostic archive. */
+const SIDE_IDS = ["computer-vision-class", "school-robotics-class"] as const;
+const SIDE_CLIPS: readonly Captioned<VideoAsset>[] = SIDE_IDS.map((id) => TRAINING_CLIPS.find((c) => c.asset.id === id)).filter(
+  (c): c is Captioned<VideoAsset> => c !== undefined,
+);
+
+/** HERO_LOOP is the actuator class; its caption lives on the TRAINING_CLIPS copy. */
+const MAIN_CAPTION = TRAINING_CLIPS.find((c) => c.asset.id === HERO_LOOP.asset.id)?.caption;
+
 /**
- * The old hero ran ~200 words across two paragraphs, three "pillars", a
- * three-step journey and a logo marquee, over a generic three.js backdrop.
- * It now leads with a real clip of a real class and gets out of the way.
+ * The top of /studio: the shared page hero, with a real class on film on the
+ * right. The large frame is the actuator class (the shortest master, so it
+ * loops without a seam); the two small ones are the computer vision class and
+ * a school rover. All muted, on-screen only, poster-only for reduced motion.
  */
 const HeroSection = () => (
-  <section className="relative overflow-hidden rounded-[32px] border border-black/10 bg-white dark:border-white/10 dark:bg-black">
-    <div className="grid lg:grid-cols-[1.05fr_1fr]">
-      <div className="flex flex-col justify-center gap-8 px-6 py-14 sm:px-10 lg:py-20">
-        <p className="text-[0.65rem] uppercase tracking-[0.4em] text-black/50 dark:text-white/45">
-          AI · Robotics · Engineering
-        </p>
-
-        <h1 className="font-display text-[2.6rem] leading-[1.05] tracking-tight text-[#050505] dark:text-white sm:text-[3.4rem] lg:text-[4rem]">
-          We train minds and
-          <br />
-          <span className="text-gradient">build the machines.</span>
-        </h1>
-
-        <p className="max-w-md text-lg text-black/65 dark:text-white/65">
-          Hands-on AI and robotics training, and the systems to go with it.
-        </p>
-
-        <div className="flex flex-wrap gap-3">
-          <Link href="/services" className="btn-primary">
-            See what we do <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link href="/contact" className="btn-secondary">
-            Talk to us
-          </Link>
+  <PageHero
+    eyebrow="The studio: AI · Robotics · Engineering"
+    title={
+      <>
+        We train minds and
+        <br />
+        <span className="text-gradient">build the machines.</span>
+      </>
+    }
+    intro="Hands-on AI and robotics training, and the systems to go with it."
+    actions={
+      <>
+        <Link href="/services" className="btn-primary">
+          See what we do <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link href="/contact" className="btn-secondary">
+          Talk to us
+        </Link>
+      </>
+    }
+    aside={
+      <div className="grid grid-cols-2 gap-3">
+        <div className="moving-border col-span-2 rounded-[1.6rem] p-[1.5px] shadow-xl">
+          <figure className="relative aspect-[16/10] overflow-hidden rounded-[calc(1.6rem-1.5px)] bg-black/90">
+            <VideoLoop item={HERO_LOOP} fill />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 to-transparent" aria-hidden="true" />
+            <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-black backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-primary" aria-hidden="true" />
+              In class
+            </span>
+            {MAIN_CAPTION !== undefined && (
+              <figcaption className="absolute bottom-3 left-3 text-xs font-medium text-white/90">{MAIN_CAPTION}</figcaption>
+            )}
+          </figure>
         </div>
-
-        <dl className="flex gap-10 border-t border-black/10 pt-7 dark:border-white/10">
-          {stats.map((stat) => (
-            <div key={stat.label}>
-              <dt className="sr-only">{stat.label}</dt>
-              <dd>
-                <span className="block font-display text-3xl font-semibold text-black dark:text-white">
-                  {stat.value}
-                </span>
-                <span className="mt-1 block text-xs uppercase tracking-[0.25em] text-black/50 dark:text-white/45">
-                  {stat.label}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {SIDE_CLIPS.map((clip) => (
+          <figure
+            key={clip.asset.id}
+            className="relative aspect-square overflow-hidden rounded-[1.25rem] border border-black/10 bg-black/90 shadow-lg dark:border-white/10"
+          >
+            <VideoLoop item={clip} fill />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 to-transparent" aria-hidden="true" />
+            {clip.caption !== undefined && (
+              <figcaption className="absolute bottom-2.5 left-3 text-xs font-medium text-white/90">{clip.caption}</figcaption>
+            )}
+          </figure>
+        ))}
       </div>
-
-      <div className="relative min-h-[340px] lg:min-h-full">
-        <VideoLoop item={HERO_LOOP} fill />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent lg:bg-gradient-to-r lg:from-white lg:via-white/20 lg:to-transparent dark:lg:from-black dark:lg:via-black/20"
-          aria-hidden
-        />
-      </div>
-    </div>
-  </section>
+    }
+  >
+    <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-black/10 pt-7 dark:border-white/10">
+      {stats.map((stat) => (
+        <div key={stat.label}>
+          <dt className="sr-only">{stat.label}</dt>
+          <dd>
+            <span className="block font-display text-3xl font-semibold text-black dark:text-white">{stat.value}</span>
+            <span className="mt-1 block text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
+              {stat.label}
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </PageHero>
 );
 
 export default HeroSection;

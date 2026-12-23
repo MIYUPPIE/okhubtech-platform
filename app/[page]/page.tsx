@@ -1,12 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArrowRight, ArrowUpRight, Check, MessageCircle } from "lucide-react";
 
-import ContactSection from "@/components/ContactSection";
 import AboutSection from "@/components/AboutSection";
+import ContactSection from "@/components/ContactSection";
+import AboutPhoto from "@/components/about/AboutPhoto";
+import ChannelGrid from "@/components/contact/ChannelGrid";
+import QuickContactPanel from "@/components/contact/QuickContactPanel";
+import CtaPanel from "@/components/site/CtaPanel";
+import PageHero from "@/components/site/PageHero";
+import SectionHeader from "@/components/site/SectionHeader";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import { pageMetadata } from "@/lib/seo";
 import { BANK, EMAIL, FACEBOOK, INSTAGRAM, LOCATION, LOCATION_SHORT, MAILTO, PHONE_DISPLAY, TEL, whatsappLink } from "@/lib/contact";
 import { PRODUCTS } from "@/lib/products";
+import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
+import { ROBOTICS_GUIDE, fileSize } from "@/lib/media";
 
 /**
  * Every sector represented in the real catalogue, in the order products were
@@ -19,15 +29,14 @@ const ABOUT_SECTORS_LIST =
   ABOUT_SECTORS.length > 1
     ? `${ABOUT_SECTORS.slice(0, -1).join(", ")}, and ${ABOUT_SECTORS[ABOUT_SECTORS.length - 1]}`
     : ABOUT_SECTORS[0];
-import { BOOTCAMP_PROJECTS } from "@/lib/bootcamp";
-import { ROBOTICS_GUIDE, fileSize } from "@/lib/media";
-
-const accentFallback = "from-[var(--gold-primary)] via-[#ff8a1f] to-[#ffd166]";
 
 type Highlight = {
   label: string;
   value: string;
   caption: string;
+  /** Makes the value actionable on /contact's hero panel. */
+  href?: string;
+  external?: boolean;
 };
 
 type Section = {
@@ -35,19 +44,6 @@ type Section = {
   title: string;
   description: string;
   bullets: string[];
-};
-
-type Spotlight = {
-  title: string;
-  description: string;
-  items: { title: string; detail: string }[];
-};
-
-type CaseStudy = {
-  title: string;
-  sector: string;
-  impact: string;
-  summary: string;
 };
 
 type Resource = {
@@ -69,14 +65,13 @@ type PageContent = {
   badge: string;
   title: string;
   description: string;
-  accent?: string;
   highlights: Highlight[];
   sections: Section[];
-  spotlight?: Spotlight;
-  caseStudies?: CaseStudy[];
   resources?: Resource[];
   contactBlocks?: ContactBlock[];
   cta?: { label: string; href: string };
+  /** A second, quieter action beside the main one in the hero. */
+  secondaryCta?: { label: string; href: string; external?: boolean };
 };
 
 const pageContent: Record<string, PageContent> = {
@@ -85,7 +80,6 @@ const pageContent: Record<string, PageContent> = {
     title: "Whatever the problem is, we build for it.",
     description:
       "OKHub Technology trains people and builds systems, out of the same building in Ibadan. Robotics and AI are part of that work. They are not the whole of it.",
-    accent: "from-[var(--gold-primary)] via-[#f97316] to-[#ffcd5a]",
     highlights: [
       {
         label: "Products shipped",
@@ -137,161 +131,16 @@ const pageContent: Record<string, PageContent> = {
       { label: "See the hardware and research work", href: "/portfolio" },
     ],
     cta: { label: "See the products", href: "/products" },
-  },
-  services: {
-    badge: "Offerings",
-    title: "Advisory, build, and managed services for bold African transformations.",
-    description:
-      "From blueprint to deployment, we help governments, enterprises, and ecosystem builders design resilient 4IR programs that deliver measurable returns.",
-    accent: "from-[#ff6f61] via-[#ffb347] to-[#ffd700]",
-    highlights: [
-      {
-        label: "Advisory Playbooks",
-        value: "30+",
-        caption: "Sector-specific compasses for energy, health, mobility, fintech, and creative economies.",
-      },
-      {
-        label: "Delivery Studios",
-        value: "8",
-        caption: "Cross-border teams pairing strategists, engineers, creatives, and growth operators.",
-      },
-      {
-        label: "Support Cycles",
-        value: "18 weeks",
-        caption: "Average time from discovery to operational pilot in market.",
-      },
-    ],
-    sections: [
-      {
-        eyebrow: "Strategy",
-        title: "Boardroom-to-ground advisory",
-        description:
-          "We translate national digital economy goals into pragmatic roadmaps while structuring financing, partnerships, and procurement vehicles.",
-        bullets: [
-          "4IR readiness audits layered with climate, gender, and youth lenses.",
-          "Policy sandboxes and regulatory architecture to unlock frontier sectors.",
-          "Capital stack design including sovereign funds, DFIs, and venture vehicles.",
-        ],
-      },
-      {
-        eyebrow: "Delivery",
-        title: "Integrated build partners",
-        description:
-          "Product, data, and engineering teams stay embedded through co-design, prototyping, deployment, and capability transfer.",
-        bullets: [
-          "Experience labs, digital twins, and immersive simulations to de-risk execution.",
-          "Interoperable architectures built on modern DevOps, security, and observability standards.",
-          "Capacity building programs and workforce academies to sustain operations locally.",
-        ],
-      },
-      {
-        eyebrow: "Managed Services",
-        title: "Run + evolve",
-        description:
-          "OKHub maintains uptime SLAs, delivers continuous optimization, and plugs in specialist squads for advanced analytics, AI, or commercialization.",
-        bullets: [
-          "Command centers with live impact telemetry.",
-          "24/7 support pods covering product, infra, and citizen engagement.",
-          "Venture commercialization, licensing, and export pathways.",
-        ],
-      },
-    ],
-    spotlight: {
-      title: "Engagement flow",
-      description: "A transparent pipeline keeps every stakeholder aligned from intake to scale.",
-      items: [
-        { title: "Discovery", detail: "Immersive fieldwork, ethnography, and data digestion." },
-        { title: "Design", detail: "Experience mapping, architecture decisions, and investment gating." },
-        { title: "Build", detail: "Agile delivery, QA automation, and site-readiness orchestration." },
-        { title: "Transfer", detail: "Capability academies, documentation, and runbooks for local teams." },
-      ],
-    },
-    resources: [
-      { label: "Download service catalog", href: "/contact" },
-      { label: "Request executive briefing", href: "/contact" },
-    ],
-    cta: { label: "Book a strategy call", href: "/contact" },
-  },
-  portfolio: {
-    badge: "Case Studies",
-    title: "Flagship programs proving Africa's 4IR advantage.",
-    description:
-      "Our portfolio spans sovereign infrastructure, cultural economies, and industrial transformation initiatives already live across the continent.",
-    highlights: [
-      {
-        label: "Flagship Deployments",
-        value: "26",
-        caption: "From digital public infrastructure to carbon-negative industrial corridors.",
-      },
-      {
-        label: "Capital Mobilized",
-        value: "$420M",
-        caption: "Blended finance spanning sovereign, catalytic, and private vehicles.",
-      },
-      {
-        label: "Communities Impacted",
-        value: "2.1M",
-        caption: "Entrepreneurs, civil servants, students, and creative workers.",
-      },
-    ],
-    sections: [
-      {
-        eyebrow: "Proof points",
-        title: "From prototype to continental scale",
-        description:
-          "We build for radical practicality: programs only graduate when they show economic uplift and resilience across multiple states.",
-        bullets: [
-          "Climate-positive manufacturing corridors spanning West and East Africa.",
-          "Creative economy pipelines exporting African IP globally.",
-          "GovTech stacks digitizing permitting, licensing, and civic participation.",
-        ],
-      },
-      {
-        eyebrow: "How we measure",
-        title: "Impact telemetry",
-        description:
-          "Our admin dashboard tracks financial, social, and environmental indicators per program, enabling radical accountability.",
-        bullets: [
-          "Impact-weighted scorecards tied to SDGs and Agenda 2063.",
-          "Net-new job creation, inclusion, and gender metrics per cohort.",
-          "Open data rooms for investors and regulators.",
-        ],
-      },
-    ],
-    caseStudies: [
-      {
-        title: "Infinite Rail",
-        sector: "Logistics + Mobility",
-        impact: "32% reduction in inland freight timelines",
-        summary:
-          "A rail automation initiative built with West African transport authorities, featuring predictive maintenance, smart ports, and customs integrations.",
-      },
-      {
-        title: "Nile BioCities",
-        sector: "Green Manufacturing",
-        impact: "150MW renewable micro-grids over five sites",
-        summary:
-          "Circular manufacturing zones activating biotech, agro-processing, and climate innovation with blended finance.",
-      },
-      {
-        title: "Afroverse Campus",
-        sector: "Creative Economy",
-        impact: "65 creative ventures accelerated, 40% led by women",
-        summary:
-          "Immersive media studio, digital fashion lab, and Web3 licensing stack powering cultural exports.",
-      },
-    ],
-    cta: { label: "Discuss a pilot", href: "/contact" },
+    secondaryCta: { label: "Talk to us", href: "/contact" },
   },
   contact: {
     badge: "Contact",
     title: "Tell us what you want to build, or learn.",
     description:
       "One inbox, one number, one team. Whether it is a cohort place, a system you need built, or a programme you want to back, it all comes to the same place and a person reads it.",
-    accent: "from-[#00c6ff] via-[#0072ff] to-[var(--gold-primary)]",
     highlights: [
-      { label: "Call or WhatsApp", value: PHONE_DISPLAY, caption: "Same number for both." },
-      { label: "Email", value: EMAIL, caption: "Reaches the whole team, not a queue." },
+      { label: "Call or WhatsApp", value: PHONE_DISPLAY, caption: "Same number for both.", href: TEL },
+      { label: "Email", value: EMAIL, caption: "Reaches the whole team, not a queue.", href: MAILTO },
       { label: "Find us", value: "Ibadan", caption: LOCATION },
     ],
     sections: [
@@ -355,6 +204,7 @@ const pageContent: Record<string, PageContent> = {
       { label: "Recent work", href: "/portfolio" },
     ],
     cta: { label: `Email ${EMAIL}`, href: MAILTO },
+    secondaryCta: { label: "WhatsApp", href: whatsappLink("Hi OKHub, I would like to talk about "), external: true },
   },
 };
 
@@ -368,16 +218,15 @@ type PageParams = {
 
 export const dynamicParams = false;
 
+// This template serves /about and /contact only. "services" and "portfolio"
+// are in TOP_LEVEL_PAGES but have their own static routes
+// (app/services/page.tsx, app/portfolio/page.tsx), which win the same path.
+// Their old entries in pageContent never rendered and carried figures with no
+// source ($420M mobilised, 2.1M people, 26 deployments), so they are gone.
 export function generateStaticParams() {
   return (Object.keys(pageContent) as PageKey[]).map((page) => ({ page }));
 }
 
-// Cards for the routes app/[page]/page.tsx actually serves. "services" and
-// "portfolio" have entries in pageContent below, but app/services/page.tsx
-// and app/portfolio/page.tsx are static routes that take priority over this
-// dynamic segment for those exact paths, so those two entries never render -
-// dead content, left as-is since removing it is a content decision, not an
-// SEO one. No card is needed for either.
 /**
  * Search titles and descriptions for the routes this template serves. The
  * on-page headline (config.title) is written for a reader already on the
@@ -421,183 +270,183 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   });
 }
 
+/** A heading id from a section title: "How we build" -> "how-we-build". */
+const slugify = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/**
+ * Section order.
+ *  /about:   hero (photo), figures, what we do and how we build, the story
+ *            (AboutSection), further reading, call to action.
+ *  /contact: hero (the three main channels), what to send, the form, every
+ *            direct channel, further reading.
+ *
+ * Theme-safe throughout: the hero and cards are light by day and near-black at
+ * night, and the only dark ground is the scrim on the hero photo.
+ */
 const MarketingPage = async ({ params }: PageParams) => {
   const resolvedParams = await params;
-  const config = pageContent[resolvedParams.page as PageKey];
+  const key = resolvedParams.page as PageKey;
+  const config = pageContent[key];
 
   if (!config) {
     notFound();
   }
 
-  return (
-    <main className="space-y-16 pb-24 pt-12">
-      <section className="container-default section-shell space-y-6">
-        {/*
-          The accent ramp ranges from #ffd700 (light) to #0f2027 (near-black on
-          robotics), so no single text colour reads on all six. A solid fill
-          would need to special-case each one and break again the next time an
-          accent is added. Putting the gradient on a 1px ring instead, with the
-          text on a fixed white/black pill inside it, keeping the per-page colour
-          identity while the text sits on a background this file already knows
-          is legible in both themes.
-        */}
-        <span className={`inline-flex w-fit rounded-full bg-gradient-to-r p-px ${config.accent ?? accentFallback}`}>
-          <span className="rounded-full bg-white px-4 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-black dark:bg-black dark:text-white">
-            {config.badge}
-          </span>
-        </span>
-        <h1 className="max-w-4xl font-display text-4xl leading-tight text-black dark:text-white md:text-5xl">
-          {config.title}
-        </h1>
-        <p className="max-w-3xl text-lg text-black/70 dark:text-white/70">{config.description}</p>
-        {config.cta && (
-          <Link href={config.cta.href} className="btn-primary w-fit">
-            {config.cta.label}
+  const isAbout = key === "about";
+  const isContact = key === "contact";
+
+  const external = (href: string): boolean => /^(https?:|mailto:|tel:)/.test(href);
+
+  const actions = (
+    <>
+      {config.cta &&
+        (external(config.cta.href) ? (
+          <a href={config.cta.href} className="btn-primary">
+            {config.cta.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        ) : (
+          <Link href={config.cta.href} className="btn-primary">
+            {config.cta.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-        )}
-      </section>
-
-      <section className="container-default">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {config.highlights.map((highlight) => (
-            <div key={highlight.label} className="rounded-3xl border border-black/10 bg-white px-6 py-6 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none">
-              <p className="text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">{highlight.label}</p>
-              <p className="mt-3 font-display text-3xl text-black dark:text-white">{highlight.value}</p>
-              <p className="mt-2 text-sm text-black/70 dark:text-white/70">{highlight.caption}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="container-default space-y-10">
-        {config.sections.map((section) => (
-          <div key={section.title} className="rounded-3xl border border-black/10 bg-white p-8 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none">
-            <p className="text-xs uppercase tracking-[0.3em] text-black/50 dark:text-white/50">{section.eyebrow}</p>
-            <h2 className="mt-3 font-display text-2xl text-black dark:text-white">{section.title}</h2>
-            <p className="mt-3 text-black/70 dark:text-white/70">{section.description}</p>
-            <ul className="mt-4 space-y-2 text-black/80 dark:text-white/80">
-              {section.bullets.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-3">
-                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[var(--gold-primary)]" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         ))}
+      {config.secondaryCta &&
+        (config.secondaryCta.external ? (
+          <a href={config.secondaryCta.href} target="_blank" rel="noreferrer" className="btn-secondary">
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> {config.secondaryCta.label}
+          </a>
+        ) : (
+          <Link href={config.secondaryCta.href} className="btn-secondary">
+            {config.secondaryCta.label}
+          </Link>
+        ))}
+    </>
+  );
+
+  return (
+    <div className="pb-8">
+      <PageHero
+        eyebrow={config.badge}
+        title={config.title}
+        intro={<p>{config.description}</p>}
+        actions={actions}
+        aside={isAbout ? <AboutPhoto /> : isContact ? <QuickContactPanel items={config.highlights} /> : undefined}
+      />
+
+      {!isContact && (
+        <section className="container-default pt-6" aria-label="At a glance">
+          <dl className="grid gap-4 md:grid-cols-3">
+            {config.highlights.map((highlight) => (
+              <SpotlightCard key={highlight.label}>
+                <dt className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{highlight.label}</dt>
+                <dd className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-black dark:text-white">
+                  {highlight.value}
+                </dd>
+                <dd className="mt-2 text-sm text-black/65 dark:text-white/65">{highlight.caption}</dd>
+              </SpotlightCard>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <section className={`container-default ${isContact ? "pb-4 pt-12" : "section-shell"}`}>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {config.sections.map((section) => {
+            const id = slugify(section.title);
+            return (
+              <article
+                key={section.title}
+                aria-labelledby={id}
+                className="spotlight-card relative overflow-hidden rounded-3xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-white/5"
+              >
+                <div className="hero-grid absolute inset-0 opacity-30" aria-hidden="true" />
+                <div className="relative">
+                  <p className="text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">{section.eyebrow}</p>
+                  <h2 id={id} className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-black sm:text-3xl dark:text-white">
+                    {section.title}
+                  </h2>
+                  <p className="mt-3 text-black/70 dark:text-white/70">{section.description}</p>
+                  <ul className="mt-6 space-y-3">
+                    {section.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-3 text-black/80 dark:text-white/80">
+                        <span
+                          className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-primary text-black"
+                          aria-hidden="true"
+                        >
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        </span>
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </section>
 
-      {config.spotlight && (
-        <section className="container-default">
-          <div className="grid gap-6 rounded-3xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-transparent dark:bg-gradient-to-br dark:from-white/10 dark:via-white/5 dark:to-transparent dark:shadow-none lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">Spotlight</p>
-              <h3 className="mt-3 font-display text-3xl text-black dark:text-white">{config.spotlight.title}</h3>
-              <p className="mt-3 text-black/70 dark:text-white/70">{config.spotlight.description}</p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {config.spotlight.items.map((item) => (
-                <div key={item.title} className="rounded-2xl border border-black/10 bg-black/[0.04] p-4 dark:border-white/10 dark:bg-black/40">
-                  <p className="text-sm uppercase tracking-[0.2em] text-black/50 dark:text-white/50">{item.title}</p>
-                  <p className="mt-2 text-black/80 dark:text-white/80">{item.detail}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {isContact && <ContactSection />}
 
-      {config.caseStudies && (
-        <section className="container-default space-y-6">
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">Case Studies</p>
-            <h3 className="mt-2 font-display text-3xl text-black dark:text-white">Outcomes across sectors</h3>
-          </div>
-          <div className="grid gap-6 lg:grid-cols-3">
-            {config.caseStudies.map((study) => (
-              <div key={study.title} className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none">
-                <p className="text-sm uppercase tracking-[0.3em] text-black/50 dark:text-white/50">{study.sector}</p>
-                <h4 className="mt-3 font-display text-2xl text-black dark:text-white">{study.title}</h4>
-                <p className="mt-2 text-sm text-gold-ink">{study.impact}</p>
-                <p className="mt-3 text-black/70 dark:text-white/70">{study.summary}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {config.resources && (
-        <section className="container-default space-y-4">
-          <p className="text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">Resources</p>
-          <div className="flex flex-wrap gap-3">
-            {config.resources.map((resource) => (
-              resource.external ? (
-                <a
-                  key={resource.label}
-                  href={resource.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-2xl border border-black/10 px-4 py-2 text-sm text-black hover:border-black/40 dark:border-white/10 dark:text-white dark:hover:border-white/40"
-                >
-                  {resource.label}
-                </a>
-              ) : (
-                <Link
-                  key={resource.label}
-                  href={resource.href}
-                  className="rounded-2xl border border-black/10 px-4 py-2 text-sm text-black hover:border-black/40 dark:border-white/10 dark:text-white dark:hover:border-white/40"
-                >
-                  {resource.label}
-                </Link>
-              )
-            ))}
-          </div>
-        </section>
-      )}
-
-      {config.contactBlocks && (
-        <section className="container-default space-y-4">
-          <p className="text-xs uppercase tracking-[0.3em] text-black/60 dark:text-white/60">Direct channels</p>
-          <div className="grid gap-4 md:grid-cols-2">
-            {config.contactBlocks.map((block) => {
-              const body = (
-                <>
-                  <p className="text-sm uppercase tracking-[0.2em] text-black/60 dark:text-white/60">{block.title}</p>
-                  <p className="mt-2 break-words font-display text-2xl text-black dark:text-white">{block.detail}</p>
-                  <p className="mt-1 text-sm text-black/70 dark:text-white/70">{block.meta}</p>
-                </>
-              );
-              const className = "rounded-3xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none";
-
-              return block.href ? (
-                <a
-                  key={block.title}
-                  href={block.href}
-                  {...(block.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className={`${className} transition hover:border-black/40 dark:hover:border-white/40`}
-                >
-                  {body}
-                </a>
-              ) : (
-                <div key={block.title} className={className}>
-                  {body}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {resolvedParams.page === "contact" && (
-        <div className="pt-4">
-          <ContactSection />
-        </div>
-      )}
+      {config.contactBlocks && <ChannelGrid channels={config.contactBlocks} />}
 
       {/* Moved off the homepage. The story belongs on the page people open
           when they want the story. */}
-      {resolvedParams.page === "about" && <AboutSection />}
-    </main>
+      {isAbout && <AboutSection />}
+
+      {config.resources && (
+        <section className="container-default pb-16" aria-labelledby="further">
+          <SectionHeader id="further" eyebrow="Resources" title="Keep reading" />
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {config.resources.map((resource) => {
+              const inner = (
+                <SpotlightCard className="flex h-full items-center justify-between gap-4 p-5">
+                  <span className="font-medium text-black dark:text-white">{resource.label}</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-black/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-black motion-reduce:transition-none dark:text-white/40 dark:group-hover:text-white"
+                    aria-hidden="true"
+                  />
+                </SpotlightCard>
+              );
+              const linkClass =
+                "group block h-full rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-primary)]";
+              return (
+                <li key={resource.label}>
+                  {resource.external ? (
+                    <a href={resource.href} target="_blank" rel="noreferrer" className={linkClass}>
+                      {inner}
+                    </a>
+                  ) : (
+                    <Link href={resource.href} className={linkClass}>
+                      {inner}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {isAbout && config.cta && (
+        <CtaPanel
+          title="Have a problem that needs building?"
+          actions={
+            <>
+              <Link href={config.cta.href} className="btn-primary">
+                {config.cta.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link href="/contact" className="btn-secondary">
+                Contact us
+              </Link>
+            </>
+          }
+        />
+      )}
+    </div>
   );
 };
 

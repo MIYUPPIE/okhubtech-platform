@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 
 /**
- * app/portfolio/page.tsx is a client component (it fetches /api/portfolio in
- * a useEffect), and a client component cannot export `metadata` - Next drops
- * it silently rather than erroring, which is how this route ended up
- * inheriting the root layout's title, description and share image. A layout
- * has no such restriction and applies to the page beneath it.
+ * Metadata for /portfolio. It lives here because the page used to be a client
+ * component (it fetched /api/portfolio in a useEffect), and a client component
+ * cannot export `metadata`: Next drops it silently, which is how this route
+ * once inherited the root layout's title, description and share image. The
+ * page is static markup now; the metadata stays here so it cannot regress.
  */
 export const metadata: Metadata = pageMetadata({
   path: "/portfolio",

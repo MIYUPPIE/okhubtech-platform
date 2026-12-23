@@ -1,64 +1,55 @@
 import Link from "next/link";
 import { ArrowRight, Youtube } from "lucide-react";
 
-import { BOOTCAMP_ICONS, type BootcampIconName, BOOTCAMP_NAME, BOOTCAMP_PROJECTS, YOUTUBE_CHANNEL } from "@/lib/bootcamp";
+import BootcampProjectLinks from "@/components/bootcamp/BootcampProjectLinks";
+import { BOOTCAMP_NAME, YOUTUBE_CHANNEL } from "@/lib/bootcamp";
+import type { Loaded } from "@/lib/content/types";
 
 /**
- * The current cohort, on the homepage.
+ * The current cohort, on /studio.
  *
- * Deliberately a list and not an essay: six names, six icons, two links. The
- * detail lives on /bootcamp, and the homepage stays short.
+ * Deliberately a list and not an essay: one link per build, two buttons. The
+ * detail lives on /bootcamp. The page passes the build-time projects from
+ * getContent("bootcamp-projects"); the list keeps itself in step with the
+ * admin panel once on screen.
  */
-const BootcampSection = () => (
-  <section className="container-default section-shell">
-    <div className="rounded-3xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-black/50 sm:p-10">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="section-heading">Running now</p>
-          <h2 className="section-title mt-3">{BOOTCAMP_NAME}</h2>
-          <p className="mt-4 max-w-md text-black/70 dark:text-white/70">
-            Six builds this cohort. Each one works by the end.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/bootcamp" className="btn-primary">
-            See the builds <ArrowRight className="h-4 w-4" />
-          </Link>
-          <a
-            href={YOUTUBE_CHANNEL}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-secondary"
-          >
-            <Youtube className="h-4 w-4" /> YouTube
-          </a>
+const BootcampSection = ({ initial }: { initial: Loaded<"bootcamp-projects"> }) => (
+  <section className="container-default section-shell" aria-labelledby="bootcamp-teaser">
+    <div className="moving-border rounded-[2rem] p-[1.5px]">
+      <div className="relative overflow-hidden rounded-[calc(2rem-1.5px)] bg-[#f4f1e8] p-8 sm:p-10 dark:bg-[#090909]">
+        <div className="spotlight-glow" aria-hidden="true" />
+        <div className="hero-grid absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="relative">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-black/50 dark:text-white/50">
+                <span className="h-2 w-2 rounded-full bg-gold-primary" aria-hidden="true" />
+                Running now
+              </p>
+              <h2 id="bootcamp-teaser" className="mt-3 font-display text-3xl font-semibold tracking-[-0.02em] text-black sm:text-4xl dark:text-white">
+                {BOOTCAMP_NAME}
+              </h2>
+              <p className="mt-3 max-w-md text-black/70 dark:text-white/70">
+                Six builds this cohort. Each one works by the end.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/bootcamp" className="btn-primary">
+                See the builds <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a href={YOUTUBE_CHANNEL} target="_blank" rel="noreferrer" className="btn-secondary">
+                <Youtube className="h-4 w-4" /> YouTube
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-10">
+            <BootcampProjectLinks initial={initial} />
+          </div>
         </div>
       </div>
-
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {BOOTCAMP_PROJECTS.map((project) => (
-          <li key={project.id}>
-            <Link
-              href={`/bootcamp#${project.id}`}
-              className="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3 transition hover:border-black/30 dark:border-white/10 dark:hover:border-white/40"
-            >
-              <ProjectIcon
-                name={project.icon}
-                className="h-5 w-5 shrink-0"
-                style={{ color: "var(--gold-ink)" }}
-              />
-              <span className="text-sm text-black dark:text-white">{project.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 );
 
 export default BootcampSection;
-
-function ProjectIcon({ name, ...rest }: { name: BootcampIconName; className?: string; style?: React.CSSProperties }) {
-  const Icon = BOOTCAMP_ICONS[name];
-  return <Icon aria-hidden {...rest} />;
-}
