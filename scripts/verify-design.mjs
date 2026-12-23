@@ -38,10 +38,6 @@ const SKIP = [
   ["components", "nfc"],
   ["components", "office3d"],
   ["app", "api"],
-  // The home session's unused hero draft: imported nowhere, staged in that
-  // session's index, and not this gate's to rewrite. Delete this line if it
-  // is ever imported.
-  ["components", "RedesignHero.tsx"],
 ].map((parts) => parts.join(sep));
 
 export const RULES = [
